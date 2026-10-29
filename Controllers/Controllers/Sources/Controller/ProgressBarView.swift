@@ -16,13 +16,13 @@ struct ProgressBarView: View {
         ZStack {
             Circle()
                 .stroke(lineWidth: lineWidth)
-                .opacity(0.3)
-                .foregroundColor(Color.green)
+                .opacity(0.15)
+                .foregroundColor(AppTheme.batteryColor(progress))
             
             Circle()
-                .trim(from: 0.0, to: CGFloat(self.progress))
+                .trim(from: 0.0, to: CGFloat(min(max(self.progress, 0), 1)))
                 .stroke(style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
-                .foregroundColor(Color.green)
+                .foregroundColor(AppTheme.batteryColor(progress))
                 .rotationEffect(Angle(degrees: 270.0))
                 .animation(.linear(duration: 2.0), value: isAnimating)
         }

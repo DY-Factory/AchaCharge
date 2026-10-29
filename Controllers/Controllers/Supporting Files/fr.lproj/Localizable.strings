@@ -55,3 +55,23 @@
 "Connect Guide Support Note" = "Officiellement compatible : DualSense. Les autres manettes peuvent ne pas afficher la batterie.";
 "No Battery Info" = "Cette manette ne fournit pas d'infos de batterie";
 "Charging" = "En charge";
+
+// MARK: - Charcoal / Mint UI
+"Connected" = "Connecté";
+"Connection Pending" = "En attente";
+"Charge Alerts" = "Alertes de batterie";
+"Alert Below %@" = "Alerte à %@ ou moins";
+"Battery Level" = "Niveau de batterie";
+"Pairing Mode" = "Activez l’appairage";
+"Bluetooth Pairing" = "Connectez en Bluetooth";
+"Connection Complete" = "Connexion établie";
+"App Pro" = "Ah Charge! Pro";
+"Pro Active" = "Pro actif";
+"Free Plan" = "Offre gratuite";
+"Pro Summary" = "Alertes de batterie et utilisation sans publicité";
+"Explore Pro" = "Découvrir Pro";
+"Pro Access Note" = "Disponible avec Pro ou un accès obtenu par publicité.";
+"Purchases and Info" = "Achats et informations";
+"App Info" = "À propos";
+"Battery at a Glance" = "La batterie de la manette en un clin d’œil";
+"Tester Hint" = "Appuyez sur un bouton pour voir son entrée";

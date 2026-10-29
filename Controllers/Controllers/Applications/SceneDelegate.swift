@@ -21,6 +21,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window = UIWindow(windowScene: windowScene)
         window?.windowScene = windowScene
         let rootView = UIHostingController(rootView: MainTabView())
+        rootView.view.backgroundColor = UIColor(named: "AppBackground")
+        window?.backgroundColor = UIColor(named: "AppBackground")
         window?.rootViewController = rootView
         window?.makeKeyAndVisible()
     }

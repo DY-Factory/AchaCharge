@@ -55,3 +55,23 @@
 "Connect Guide Support Note" = "Compatibilidad oficial: DualSense. Es posible que otros mandos no muestren la batería.";
 "No Battery Info" = "Este mando no ofrece información de batería";
 "Charging" = "Cargando";
+
+// MARK: - Charcoal / Mint UI
+"Connected" = "Conectado";
+"Connection Pending" = "Esperando conexión";
+"Charge Alerts" = "Avisos de batería";
+"Alert Below %@" = "Avisar al %@ o menos";
+"Battery Level" = "Nivel de batería";
+"Pairing Mode" = "Activa el modo de enlace";
+"Bluetooth Pairing" = "Conecta por Bluetooth";
+"Connection Complete" = "Conexión completada";
+"App Pro" = "Ah Charge! Pro";
+"Pro Active" = "Pro activo";
+"Free Plan" = "Plan gratuito";
+"Pro Summary" = "Avisos de batería y uso sin anuncios";
+"Explore Pro" = "Descubre Pro";
+"Pro Access Note" = "Disponible con Pro o un pase por ver un anuncio.";
+"Purchases and Info" = "Compras e información";
+"App Info" = "Información de la app";
+"Battery at a Glance" = "La batería del mando de un vistazo";
+"Tester Hint" = "Pulsa un botón para ver la entrada";

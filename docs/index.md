@@ -10,13 +10,14 @@
 |---|---|---|
 | [../CLAUDE.md](../CLAUDE.md) | 빌드/실행 명령, 코드 컨벤션, 자주 쓰는 패턴 | Claude Code · 개발자 |
 | [../ARCHITECTURE.md](../ARCHITECTURE.md) | 아키텍처 결정 기록(ADR-lite), 트레이드오프 | 개발자 · 리뷰어 |
-| [../DESIGN.md](../DESIGN.md) | 디자인 토큰 As-Is 인벤토리 + 토큰화 로드맵 | 개발자 · 디자이너 |
+| [../DESIGN.md](../DESIGN.md) | Charcoal/Mint 디자인 토큰·화면 구성·검증 | 개발자 · 디자이너 |
 | [../README.md](../README.md) | 외부용 앱 소개, 지원 기기 | 외부 방문자 |
 
 ### `docs/` 디렉토리 (보조)
 
 | 파일 | 역할 | 주 독자 |
 |---|---|---|
+| [controller-illustration-prompt.txt](controller-illustration-prompt.txt) | 앱 컨트롤러 일러스트의 생성 도구·원본 프롬프트 | 개발자 · 디자이너 |
 | [store-listing.md](store-listing.md) | App Store 등록 정보 현지화 초안 (로케일별 이름·부제·키워드·설명, 영어 스크린샷 문구) | 운영자 |
 
 향후 다음과 같은 주제별 상세 문서가 추가될 수 있습니다:

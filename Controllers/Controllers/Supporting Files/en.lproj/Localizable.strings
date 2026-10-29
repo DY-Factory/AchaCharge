@@ -9,7 +9,7 @@
 
 "Controller" = "Controller";
 "Tester" = "Tester";
-"Setting" = "Setting";
+"Setting" = "Settings";
 
 "Not connected.." = "Not connected..";
 "Refresh" = "Refresh";
@@ -74,3 +74,23 @@
 "Connect Guide Support Note" = "Officially supported: DualSense. Other controllers may not show battery info.";
 "No Battery Info" = "This controller doesn't provide battery info";
 "Charging" = "Charging";
+
+// MARK: - Charcoal / Mint UI
+"Connected" = "Connected";
+"Connection Pending" = "Waiting";
+"Charge Alerts" = "Charge alerts";
+"Alert Below %@" = "Alert at %@ or below";
+"Battery Level" = "Battery level";
+"Pairing Mode" = "Enable pairing mode";
+"Bluetooth Pairing" = "Pair over Bluetooth";
+"Connection Complete" = "Connection complete";
+"App Pro" = "Ah Charge! Pro";
+"Pro Active" = "Pro active";
+"Free Plan" = "Free plan";
+"Pro Summary" = "Battery alerts and an ad-free experience";
+"Explore Pro" = "Explore Pro";
+"Pro Access Note" = "Available with Pro or a rewarded ad pass.";
+"Purchases and Info" = "Purchases and info";
+"App Info" = "App info";
+"Battery at a Glance" = "Controller battery at a glance";
+"Tester Hint" = "Press a button to see its input";

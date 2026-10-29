@@ -7,10 +7,10 @@
 | 항목 | 선택 | 위치/근거 |
 |---|---|---|
 | UI 프레임워크 | SwiftUI (메인·위젯) + UIKit 일부 화면 | [MainTabView.swift](Controllers/Controllers/Sources/MainTabView.swift), [SettingViewController.swift](Controllers/Controllers/Sources/Setting/SettingViewController.swift) |
-| 네비게이션 | SwiftUI `TabView` 3탭 | `MainTabView.TabType` |
+| 네비게이션 | SwiftUI 선택 상태 + 고정 3탭 바 | `MainTabView.TabType` |
 | 상태 관리 | 화면별 `ObservableObject` + Manager delegate | [ControllerModel.swift](Controllers/Controllers/Sources/Controller/ControllerModel.swift), [TesterModel.swift](Controllers/Controllers/Sources/Tester/TesterModel.swift) |
 | DI | 싱글톤 Manager, 컨테이너 없음 | `GameControllerManager.shared`, `StoreKitManager.shared`, `LiveActivityManager.shared` |
-| 모듈 구조 | 단일 .xcodeproj / 4 타깃 + 로컬 SPM 패키지 `ControllerKit` | [ControllerKit/Package.swift](Controllers/ControllerKit/Package.swift) |
+| 모듈 구조 | 단일 .xcodeproj / 앱·위젯·단위/UI 테스트·macOS 타깃 + 로컬 SPM 패키지 `ControllerKit` | [ControllerKit/Package.swift](Controllers/ControllerKit/Package.swift) |
 | 영속화 | `UserDefaults` (App Group + standard) | [UserDefaults+.swift](Controllers/Controllers/Sources/Extensions/UserDefaults+.swift) |
 | IAP | 구매: SwiftyStoreKit / 구독 판정·복원·가격: StoreKit 2 | [StoreKitManager.swift](Controllers/Controllers/Sources/Models/StoreKitManager.swift), [IAPOnboardingViewController.swift](Controllers/Controllers/Sources/Setting/IAPOnboardingViewController.swift) |
 | 위젯 IPC | App Group `UserDefaults` 단방향 | [ControllersWidget.swift](Controllers/ControllersWidget/ControllersWidget.swift) |
@@ -24,7 +24,7 @@
 
 ## 결정 #1 — UI 프레임워크: SwiftUI 메인 + UIKit 잔존 화면
 
-**결정**: 메인 앱 UI는 SwiftUI로 작성한다. 기존 UIKit 화면(설정, 결제 안내)은 `UIViewControllerRepresentable`로 감싸 유지하며, 신규 화면은 SwiftUI로 작성한다.
+**결정**: 메인 앱 UI는 SwiftUI로 작성한다. 설정 콘텐츠는 SwiftUI로 작성하고 기존 UIKit 컨트롤러에서 구매·복원·정보 모달을 연결한다. 결제 안내는 UIKit을 유지하며, 신규 화면은 SwiftUI로 작성한다.
 
 **경과**:
 - 초기: 메인 앱 UIKit + 위젯 SwiftUI (iOS 14 시점 SwiftUI 성숙도 부족, WidgetKit은 SwiftUI 전용)
@@ -32,8 +32,8 @@
 
 **현재 구조**:
 - `SceneDelegate`가 `UIHostingController(rootView: MainTabView())`를 루트로 설정
-- SwiftUI: `ControllerView`, `TesterView`, `InfoView`, 위젯, Live Activity
-- UIKit: `SettingViewController`(→ `SettingViewRepresentable`), `IAPOnboardingViewController`
+- SwiftUI: `ControllerView`, `TesterView`, `SettingsContent`, `InfoView`, 위젯, Live Activity
+- UIKit: `SettingViewController`(SwiftUI 호스트·기존 모달 연결, → `SettingViewRepresentable`), `IAPOnboardingViewController`
 
 **트레이드오프**:
 - 최소 iOS 15 (1.1.0에서 14 → 15 상향) → `@Observable`(17+), `NavigationStack`(16+) 등은 사용 불가하거나 `#available` 가드 필요
@@ -41,9 +41,9 @@
 
 ---
 
-## 결정 #2 — 네비게이션: SwiftUI `TabView` 3탭
+## 결정 #2 — 네비게이션: SwiftUI 선택 상태 + 고정 3탭 바
 
-**결정**: `MainTabView`의 `TabView` 하나로 화면을 나눈다. Coordinator, `NavigationView` 계층은 도입하지 않는다.
+**결정**: `MainTabView.selection`으로 3개 화면을 선택한다. 승인 시안처럼 하단 바를 화면 폭에 맞추려고 직접 구성한다. 가로 화면에서는 아이콘·제목을 나란히 둔다. Controller/Setting 화면은 ZStack에서 유지하여 탭 이동 중 연결 상태를 잃지 않는다. Tester만 선택할 때 생성하여 가로 방향 잠금이 다른 화면에 적용되지 않게 한다. Coordinator나 push 계층은 도입하지 않는다.
 
 **구조**: `MainTabView.TabType` — `controlelr`(Controller) / `tester`(Tester) / `setting`(Setting). 탭 제목은 로컬라이즈 문자열, 아이콘은 SF Symbols.
 
@@ -333,7 +333,7 @@ GCController 알림 (.GCControllerDidConnect / DidDisconnect)
 - **AccessorySetupKit 도입 여부**: 결정 #9 참조
 - **구매까지 StoreKit 2로 통합 + SwiftyStoreKit 제거**: 결정 #7 — 구독 판정·복원·가격 표시는 전환 완료, 구매만 남음
 - **영수증 검증**: 현재 없음. 클라이언트 단독 vs 서버 사이드 결정 필요
-- **테스트 실행 불가**: `Controllers` scheme TestAction에 `ControllersTests` 미등록 → CI test 단계 비활성화 상태
+- **기존 단위 테스트 scheme 미등록**: `Controllers`의 기존 `ControllersTests`는 여전히 미등록. 새 화면 검증은 별도 `Controllers-UI` scheme의 `ControllersUITests`로 실행한다. CI test 단계는 별도 연결이 필요하다.
 - **오타**: `TabType.controlelr`, `getControlelrInfo()` — 별도 리팩토링 작업
 
 ---

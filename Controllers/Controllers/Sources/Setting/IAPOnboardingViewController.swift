@@ -96,7 +96,7 @@ final class IAPOnboardingViewController: UIViewController {
         button.setTitle("Week Plan".localized, for: .normal)
         button.setTitleColor(.label, for: .normal)
         button.layer.cornerRadius = 10
-        button.backgroundColor = .systemBackground
+        button.backgroundColor = UIColor(named: "CardBackground")
         button.isSelected = true
         return button
     }()
@@ -110,7 +110,7 @@ final class IAPOnboardingViewController: UIViewController {
         button.setTitle("Month Plan".localized, for: .normal)
         button.setTitleColor(.label, for: .normal)
         button.layer.cornerRadius = 10
-        button.backgroundColor = .systemBackground
+        button.backgroundColor = UIColor(named: "CardBackground")
         
         return button
     }()
@@ -124,7 +124,7 @@ final class IAPOnboardingViewController: UIViewController {
         button.setTitle("Year Plan".localized, for: .normal)
         button.setTitleColor(.label, for: .normal)
         button.layer.cornerRadius = 10
-        button.backgroundColor = .systemBackground
+        button.backgroundColor = UIColor(named: "CardBackground")
         
         return button
     }()
@@ -162,8 +162,8 @@ final class IAPOnboardingViewController: UIViewController {
         var configuration = UIButton.Configuration.tinted()
         configuration.image = UIImage(systemName: "play.rectangle.fill")
         configuration.imagePadding = 8
-        configuration.baseBackgroundColor = .systemPink
-        configuration.baseForegroundColor = .systemPink
+        configuration.baseBackgroundColor = UIColor(named: "AccentColor")
+        configuration.baseForegroundColor = UIColor(named: "AccentColor")
         configuration.cornerStyle = .medium
         
         let button = UIButton(configuration: configuration)
@@ -193,7 +193,7 @@ final class IAPOnboardingViewController: UIViewController {
         view.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(startPremiumButton)
         view.addSubview(rewardedPassButton)
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = UIColor(named: "AppBackground")
         return view
     }()
     
@@ -206,7 +206,8 @@ final class IAPOnboardingViewController: UIViewController {
         button.titleLabel?.font = UIFont.boldSystemFont(ofSize: 20)
         button.tintColor = .label
         button.layer.cornerRadius = 10
-        button.backgroundColor = .systemPink
+        button.backgroundColor = UIColor(named: "MintAccent")
+        button.setTitleColor(UIColor(red: 0.04, green: 0.22, blue: 0.18, alpha: 1), for: .normal)
         
         return button
     }()
@@ -272,7 +273,7 @@ final class IAPOnboardingViewController: UIViewController {
 
 extension IAPOnboardingViewController {
     private func initLayout() {
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = UIColor(named: "AppBackground")
         addSubViews()
         addConstraints()
     }

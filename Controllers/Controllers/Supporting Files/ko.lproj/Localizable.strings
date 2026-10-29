@@ -74,3 +74,23 @@
 "Connect Guide Support Note" = "공식 지원: DualSense. 다른 컨트롤러는 배터리 정보가 표시되지 않을 수 있어요.";
 "No Battery Info" = "이 컨트롤러는 배터리 정보를 제공하지 않아요";
 "Charging" = "충전 중";
+
+// MARK: - Charcoal / Mint UI
+"Connected" = "연결됨";
+"Connection Pending" = "연결 대기";
+"Charge Alerts" = "충전 알림";
+"Alert Below %@" = "%@ 이하에서 알림";
+"Battery Level" = "배터리 잔량";
+"Pairing Mode" = "페어링 모드 켜기";
+"Bluetooth Pairing" = "블루투스에서 연결";
+"Connection Complete" = "연결 완료";
+"App Pro" = "아차 충전 Pro";
+"Pro Active" = "Pro 이용 중";
+"Free Plan" = "무료 이용 중";
+"Pro Summary" = "충전 알림과 광고 없는 사용";
+"Explore Pro" = "Pro 알아보기";
+"Pro Access Note" = "Pro 또는 광고 시청 이용권으로 사용할 수 있어요.";
+"Purchases and Info" = "구매 및 정보";
+"App Info" = "앱 정보";
+"Battery at a Glance" = "컨트롤러 배터리를 한눈에";
+"Tester Hint" = "버튼을 누르면 입력이 표시돼요";

@@ -38,10 +38,11 @@ xcodebuild build -project Controllers/Controllers.xcodeproj -scheme Controllers 
 | Scheme | 용도 |
 |---|---|
 | `Controllers` | 메인 iOS 앱 |
+| `Controllers-UI` | 화면 UI 테스트 (fixture, 배터리 상태·설정 저장·테스터·Pro 진입) |
 | `ControllersWidgetExtension` | 홈 화면 위젯 + Live Activity |
 | `Controllers-macOS` | macOS 앱 (템플릿 상태) |
 
-- `ControllersTests` 타깃은 있지만 `Controllers` scheme의 TestAction에 등록되어 있지 않아 `xcodebuild test`가 실패합니다.
+- 기존 `ControllersTests`는 `Controllers` scheme에 등록되어 있지 않습니다. 화면 검증은 새 `Controllers-UI` scheme을 씁니다: `xcodebuild test -project Controllers/Controllers.xcodeproj -scheme Controllers-UI -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -collect-test-diagnostics never CODE_SIGNING_ALLOWED=NO`.
 - 백그라운드 알림 테스트 (LLDB, 앱 일시정지 상태에서):
   `e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.controller.battery"]`
 - 스크린샷·화면 확인용 DEBUG 실행 인자 ([ScreenshotFixture.swift](Controllers/Controllers/Sources/Debug/ScreenshotFixture.swift)): `-ACScreenshot YES`(시작 팝업·광고 생략, 실제 컨트롤러 이벤트 무시) + `-ACMockBattery 0.42`(`-1`이면 배터리 정보 없는 컨트롤러) `-ACMockCharging YES` `-ACMockVendor "<이름>"` `-ACTab controller|tester|setting` `-ACPaywall YES`. 시뮬레이터에는 컨트롤러를 연결할 수 없어 연결 상태는 이것으로 만듭니다. iOS 27 시뮬레이터는 배터리 정보 없는 가상 "Gamepad"를 연결된 것으로 넘겨줍니다
@@ -75,10 +76,10 @@ xcodebuild build -project Controllers/Controllers.xcodeproj -scheme Controllers 
 │   ├── Controllers/                        # 메인 앱 타깃
 │   │   ├── Applications/                   # AppDelegate (BGTask 등록·IAP 트랜잭션), SceneDelegate (루트 뷰·BGTask 스케줄)
 │   │   ├── Sources/
-│   │   │   ├── MainTabView.swift           # 루트 TabView (Controller / Tester / Setting)
+│   │   │   ├── MainTabView.swift           # 고정 3탭 바 + 화면 선택 (Controller / Tester / Setting)
 │   │   │   ├── Controller/                 # ControllerView, ControllerModel, ProgressBarView
 │   │   │   ├── Tester/                     # TesterView, TesterModel, SubViews/ (DPad, Thumbstick, Trigger 등)
-│   │   │   ├── Setting/                    # SettingViewController (UIKit), IAPOnboardingViewController (UIKit), InfoView
+│   │   │   ├── Setting/                    # SettingViewController (SwiftUI 호스트), IAPOnboardingViewController (UIKit), InfoView
 │   │   │   ├── Models/                     # StoreKitManager, FetchGameControllerOperation, LiveActivityManager, ControllerActivityAttributes
 │   │   │   ├── Component/                  # ImageButton
 │   │   │   └── Extensions/                 # StringKey+, UserDefaults+, String+(localized), UIColor+ 등
@@ -97,7 +98,7 @@ xcodebuild build -project Controllers/Controllers.xcodeproj -scheme Controllers 
 
 ### UI 프레임워크
 - **메인 앱은 SwiftUI 기반** (PR #9에서 전환). `SceneDelegate`가 `UIHostingController(rootView: MainTabView())`를 루트로 설정
-- 아직 UIKit으로 남은 화면: `SettingViewController`(`SettingViewRepresentable`로 감쌈), `IAPOnboardingViewController`. UIKit 화면은 SnapKit 없이 `NSLayoutConstraint`로 작성됨
+- `SettingViewController`는 SwiftUI `SettingsContent`를 호스팅하며 기존 구매·복원·정보 모달을 연결합니다. `IAPOnboardingViewController`는 UIKit입니다.
 - **신규 화면은 SwiftUI로 작성**. 최소 iOS 15이므로 iOS 16+/17+ API(`NavigationStack`, `@Observable` 등)는 `#available` 가드 필요
 
 ### 상태 관리
@@ -175,6 +176,7 @@ xcodebuild build -project Controllers/Controllers.xcodeproj -scheme Controllers 
 
 ### 컬러
 - 컬러셋은 `ColorAsset.xcassets`에 정의하고 UIKit에서는 `UIColor.color(name:)` ([UIColor+.swift](Controllers/Controllers/Sources/Extensions/UIColor+.swift))로 접근. 현재 탭바 컬러 2개뿐
+- Charcoal/Mint 공통 컬러와 카드: `Sources/AppTheme.swift`, `Assets.xcassets`. 상세 역할·이미지 출처는 `DESIGN.md` 참조.
 - **다크모드 필수**: 신규 컬러는 Any/Dark Appearance 모두 정의
 
 ### 명명

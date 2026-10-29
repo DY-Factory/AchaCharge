@@ -1,105 +1,111 @@
-//
-//  ControllerView.swift
-//  Controllers
-//
-//  Created by 강동영 on 5/20/24.
-//
-
 import SwiftUI
 import ControllerKit
 
 struct ControllerView: View {
     @StateObject private var model = ControllerModel()
+    @Environment(\.sizeCategory) private var sizeCategory
+    @State private var showsThreshold = false
+    @State private var threshold = UserDefaults.shared.batteryNotificationThreshold
 
     var body: some View {
-        Group {
-            if model.isConnected {
-                connectedView
-            } else {
-                ConnectionGuideView(onRefresh: onRefresh)
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(spacing: 20) {
+                    HStack(alignment: .center) {
+                        Text("Controller".localized).font(.largeTitle.bold())
+                        Spacer()
+                        Button(action: model.updateControllerInfo) {
+                            Image(systemName: "arrow.clockwise")
+                                .font(.title3.weight(.medium))
+                                .frame(width: 48, height: 48)
+                                .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 16))
+                        }
+                        .accessibilityLabel("Refresh".localized)
+                    }
+                    if model.isConnected {
+                        batteryCard(diameter: min(proxy.size.width * 0.48, 190))
+                        Button { showsThreshold = true } label: {
+                            HStack(spacing: 14) {
+                                Image(systemName: "bell").font(.title3).frame(width: 36)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("Charge Alerts".localized).font(.headline)
+                                    Text("Alert Below %@".localized(with: ["\(threshold)%"]))
+                                        .font(.caption).foregroundColor(AppTheme.muted)
+                                }
+                                Spacer()
+                                Text("Pro").font(.caption.bold()).foregroundColor(.accentColor)
+                                    .padding(.horizontal, 10).padding(.vertical, 5)
+                                    .background(AppTheme.mint.opacity(0.16), in: Capsule())
+                                Image(systemName: "chevron.right").font(.caption).foregroundColor(AppTheme.muted)
+                            }
+                            .foregroundColor(.primary).padding(20).appCard()
+                        }
+                        .buttonStyle(.plain)
+                    } else {
+                        ConnectionGuideView(onRefresh: model.updateControllerInfo)
+                    }
+                }
+                .padding(20)
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemBackground))
+        .background(AppTheme.background.ignoresSafeArea())
+        .confirmationDialog("Charge Alert Threshold".localized, isPresented: $showsThreshold, titleVisibility: .visible) {
+            ForEach([10, 20, 30, 50], id: \.self) { option in
+                Button("\(option)%" + (threshold == option ? " ✓" : "")) {
+                    UserDefaults.shared.batteryNotificationThreshold = option
+                    threshold = option
+                }
+            }
+        } message: {
+            Text("Charge Alert Threshold Message".localized)
+        }
+        .onAppear { threshold = UserDefaults.shared.batteryNotificationThreshold }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             model.updateControllerInfo()
         }
     }
 
-    /// 링 지름은 가용 영역에 맞춘다. 아래 글자 자리를 남기려고 높이는 덜 쓴다.
-    private var connectedView: some View {
-        GeometryReader { proxy in
-            let diameter = min(min(proxy.size.width, 500) * 0.7, proxy.size.height * 0.55, 360)
-            ScrollView {
-                VStack(spacing: 16) {
-                    ZStack {
-                        Image(systemName: "gamecontroller.fill")
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
-                            .frame(width: diameter * 0.45)
-                            .foregroundColor(.primary)
-
-                        if model.hasBatteryInfo {
-                            ProgressBarView(
-                                progress: $model.batteryLevel,
-                                isAnimating: true,
-                                lineWidth: max(diameter * 0.03, 6)
-                            )
-                        }
-                    }
-                    // 링이 없으면 아이콘 높이만큼만 차지한다.
-                    .frame(width: diameter, height: model.hasBatteryInfo ? diameter : diameter * 0.5)
-
-                    if model.hasBatteryInfo {
-                        HStack(spacing: 6) {
-                            Text("\(Int((model.batteryLevel) * 100)) %")
-                            if model.isCharging {
-                                Image(systemName: "bolt.fill")
-                                    .foregroundColor(.green)
-                                    .accessibilityLabel("Charging".localized)
-                            }
-                        }
-                        .font(.largeTitle.bold())
-                    } else {
-                        Text("No Battery Info".localized)
-                            .font(.title3.bold())
-                            .multilineTextAlignment(.center)
-                    }
-
-                    Text(model.vendorName)
-                        .font(.headline)
-                        .multilineTextAlignment(.center)
-
-                    if !model.hasBatteryInfo {
-                        Text("Connect Guide Support Note".localized)
-                            .font(.footnote)
-                            .foregroundColor(.secondary)
-                            .multilineTextAlignment(.center)
-                    }
-
-                    Button(action: onRefresh) {
-                        Label("Refresh".localized, systemImage: "arrow.clockwise")
-                            .font(.headline)
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(.primary)
+    private func batteryCard(diameter: CGFloat) -> some View {
+        VStack(spacing: 18) {
+            if sizeCategory.isAccessibilityCategory {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(model.vendorName).font(.headline).fixedSize(horizontal: false, vertical: true)
+                    ConnectionBadge(connected: true)
+                }.frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(alignment: .top) {
+                    Text(model.vendorName).font(.headline).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    ConnectionBadge(connected: true)
                 }
-                .padding()
-                .frame(maxWidth: 500)
-                .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+            }
+            ControllerIllustration().frame(height: diameter * 0.85)
+            if model.hasBatteryInfo {
+                ZStack {
+                    ProgressBarView(progress: $model.batteryLevel, lineWidth: 11)
+                    VStack(spacing: 3) {
+                        Text("\(Int(model.batteryLevel * 100))%")
+                            .font(.system(.largeTitle, design: .rounded).weight(.bold))
+                            .monospacedDigit()
+                            .lineLimit(1).minimumScaleFactor(0.45)
+                            .frame(width: diameter * 0.8)
+                        Text("Battery Level".localized).font(.caption).foregroundColor(AppTheme.muted)
+                    }
+                }
+                .frame(width: diameter, height: diameter)
+                .accessibilityElement(children: .combine)
+                if model.isCharging {
+                    Label("Charging".localized, systemImage: "bolt.fill")
+                        .font(.headline).foregroundColor(.accentColor)
+                }
+            } else {
+                Text("No Battery Info".localized).font(.headline).multilineTextAlignment(.center)
+                Text("Connect Guide Support Note".localized)
+                    .font(.footnote).foregroundColor(AppTheme.muted).multilineTextAlignment(.center)
             }
         }
-    }
-
-    /// 새로고침 버튼 액션
-    private func onRefresh() {
-        model.updateControllerInfo()
+        .padding(22).frame(maxWidth: .infinity).appCard()
     }
 }
-
-
-@available(iOS 17.0, *)
-#Preview {
-    ControllerView()
-}
-

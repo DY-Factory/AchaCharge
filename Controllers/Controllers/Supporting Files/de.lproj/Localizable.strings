@@ -55,3 +55,23 @@
 "Connect Guide Support Note" = "Offiziell unterstützt: DualSense. Andere Controller zeigen den Akku evtl. nicht an.";
 "No Battery Info" = "Dieser Controller liefert keine Akkuinfos";
 "Charging" = "Wird geladen";
+
+// MARK: - Charcoal / Mint UI
+"Connected" = "Verbunden";
+"Connection Pending" = "Warten auf Verbindung";
+"Charge Alerts" = "Akkuwarnungen";
+"Alert Below %@" = "Bei %@ oder weniger warnen";
+"Battery Level" = "Akkustand";
+"Pairing Mode" = "Kopplungsmodus aktivieren";
+"Bluetooth Pairing" = "Per Bluetooth verbinden";
+"Connection Complete" = "Verbindung hergestellt";
+"App Pro" = "Ah Charge! Pro";
+"Pro Active" = "Pro aktiv";
+"Free Plan" = "Kostenlose Nutzung";
+"Pro Summary" = "Akkuwarnungen und werbefreie Nutzung";
+"Explore Pro" = "Pro entdecken";
+"Pro Access Note" = "Mit Pro oder einem Zugang durch Werbung verfügbar.";
+"Purchases and Info" = "Käufe und Informationen";
+"App Info" = "App-Info";
+"Battery at a Glance" = "Controller-Akku auf einen Blick";
+"Tester Hint" = "Drücke eine Taste, um die Eingabe zu sehen";

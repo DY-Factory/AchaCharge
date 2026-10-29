@@ -17,6 +17,7 @@ final class TesterModel: ObservableObject {
     }
     @Published var batteryLevel: Float = 0.0
     @Published var vendorName: String = ""
+    @Published var hasBatteryInfo = false
     
     // 버튼 상태
     @Published var buttonA: Bool = false
@@ -55,6 +56,11 @@ final class TesterModel: ObservableObject {
                 isConnected = true
                 vendorName = mock.vendorName
                 batteryLevel = mock.batteryLevel
+                hasBatteryInfo = mock.hasBatteryInfo
+                if UserDefaults.standard.bool(forKey: "ACMockInput") {
+                    buttonA = true; dpadY = 1; triggerL2 = 0.64
+                    leftStickX = 0.35; leftStickY = 0.3
+                }
             }
             return
         }
@@ -145,6 +151,7 @@ extension TesterModel: GameControllerDelegate {
         if let controller = manager.getControlelrInfo() {
             vendorName = controller.vendorName
             batteryLevel = controller.batteryLevel
+            hasBatteryInfo = !(controller.batteryState == .unknown && controller.batteryLevel == 0)
         }
     }
     

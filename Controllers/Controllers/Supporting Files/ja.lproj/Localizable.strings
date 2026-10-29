@@ -74,3 +74,23 @@
 "Connect Guide Support Note" = "公式サポート: DualSense。他のコントローラーではバッテリー情報が表示されない場合があります。";
 "No Battery Info" = "このコントローラーはバッテリー情報を提供していません";
 "Charging" = "充電中";
+
+// MARK: - Charcoal / Mint UI
+"Connected" = "接続済み";
+"Connection Pending" = "接続待ち";
+"Charge Alerts" = "充電通知";
+"Alert Below %@" = "%@以下で通知";
+"Battery Level" = "バッテリー残量";
+"Pairing Mode" = "ペアリングモードをオン";
+"Bluetooth Pairing" = "Bluetoothで接続";
+"Connection Complete" = "接続完了";
+"App Pro" = "忘れないで！Pro";
+"Pro Active" = "Pro利用中";
+"Free Plan" = "無料プラン";
+"Pro Summary" = "充電通知と広告なしの利用";
+"Explore Pro" = "Proを見る";
+"Pro Access Note" = "Proまたは広告視聴パスで利用できます。";
+"Purchases and Info" = "購入と情報";
+"App Info" = "アプリ情報";
+"Battery at a Glance" = "コントローラーの電池をひと目で";
+"Tester Hint" = "ボタンを押すと入力が表示されます";

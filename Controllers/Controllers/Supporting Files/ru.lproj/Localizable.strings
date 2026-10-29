@@ -55,3 +55,23 @@
 "Connect Guide Support Note" = "Официально поддерживается DualSense. Другие геймпады могут не показывать заряд.";
 "No Battery Info" = "Этот геймпад не передаёт данные о заряде";
 "Charging" = "Зарядка";
+
+// MARK: - Charcoal / Mint UI
+"Connected" = "Подключено";
+"Connection Pending" = "Ожидание подключения";
+"Charge Alerts" = "Оповещения о заряде";
+"Alert Below %@" = "Уведомлять при %@ и ниже";
+"Battery Level" = "Уровень заряда";
+"Pairing Mode" = "Включите сопряжение";
+"Bluetooth Pairing" = "Подключите по Bluetooth";
+"Connection Complete" = "Подключение завершено";
+"App Pro" = "Ah Charge! Pro";
+"Pro Active" = "Pro активен";
+"Free Plan" = "Бесплатный план";
+"Pro Summary" = "Оповещения о заряде и работа без рекламы";
+"Explore Pro" = "Подробнее о Pro";
+"Pro Access Note" = "Доступно с Pro или пропуском за просмотр рекламы.";
+"Purchases and Info" = "Покупки и информация";
+"App Info" = "О приложении";
+"Battery at a Glance" = "Заряд геймпада с первого взгляда";
+"Tester Hint" = "Нажмите кнопку, чтобы увидеть ввод";

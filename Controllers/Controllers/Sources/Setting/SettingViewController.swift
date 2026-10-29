@@ -1,270 +1,194 @@
-//
-//  SettingViewController.swift
-//  Controllers
-//
-//  Created by 강동영 on 2023/08/23.
-//
-
 import UIKit
 import SwiftUI
-import SwiftyStoreKit
 
 final class SettingViewController: UIViewController {
-    
-    // MARK: - Section & TableView
-    enum SectionType: Int {
-        case premium = 0
-        case csInfo = 1
-    }
-    
-    enum PremiumSectionType: String {
-        case premium
-        case restorepurchase
-        case chargeAlertThreshold = "chargealertthreshold"
-    }
-    
-    enum CsInfoSectionType: String {
-        case info
-    }
-    
-    private lazy var tableView: UITableView = {
-        let tableView = UITableView(frame: .zero)
-        tableView.register(SettingItemCell.self, forCellReuseIdentifier: SettingItemCell.reuseIdentifier)
-        tableView.backgroundColor = .systemBackground
-        tableView.rowHeight = 50.0
-        tableView.translatesAutoresizingMaskIntoConstraints = false
-        
-        return tableView
-    }()
-    
-    // MARK: - Property
-    private var sectionType: [SectionType] = [.premium, .csInfo]
-    private var settingItems: [SettingItemDTO] = []
-    
-    private var premiumItems: [SettingItemDTO] = []
-    private var csInfoItems: [SettingItemDTO] = []
-    
     override func viewDidLoad() {
         super.viewDidLoad()
-        
-        fetchJSON()
-        initLayout()
-        configureTableView()
-        // 구매 화면(전체 화면 모달)에서 이용권을 받으면 프리미엄 행을 갱신한다.
-        NotificationCenter.default.addObserver(forName: .proPassGranted, object: nil, queue: .main) { [weak self] _ in
-            self?.tableView.reloadData()
-        }
-    }
-}
-
-extension SettingViewController {
-    private func fetchJSON() {
-        var settingItemsDataDecoder = CustomJSONDecoder<[SettingItemDTO]>()
-        guard let decodedItems = settingItemsDataDecoder.decode(jsonFileName: "SettingItems") else { return }
-        settingItems = decodedItems
-        premiumItems = settingItems.filter { $0.sectionTypeCode == 0 }
-        csInfoItems = settingItems.filter { $0.sectionTypeCode == 1 }
-    }
-    
-    private func initLayout() {
-        title = MainTabView.TabType.setting.title
-        view.backgroundColor = .systemBackground
-        addSubViews()
-        addConstraints()
-    }
-    
-    private func configureTableView() {
-        tableView.delegate = self
-        tableView.dataSource = self
-    }
-
-    private func addSubViews() {
-        [tableView].forEach { view.addSubview($0) }
-    }
-    
-    private func addConstraints() {
+        view.backgroundColor = UIColor(named: "AppBackground")
+        let content = SettingsContent(
+            showPro: { [weak self] in self?.showPro() },
+            restore: { [weak self] in self?.restore() },
+            showInfo: { [weak self] in self?.showInfo() }
+        )
+        let host = UIHostingController(rootView: content)
+        host.view.backgroundColor = UIColor(named: "AppBackground")
+        addChild(host)
+        host.view.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(host.view)
         NSLayoutConstraint.activate([
-            tableView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            tableView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
-            tableView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
-            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            host.view.topAnchor.constraint(equalTo: view.topAnchor),
+            host.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            host.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            host.view.trailingAnchor.constraint(equalTo: view.trailingAnchor)
         ])
+        host.didMove(toParent: self)
     }
-    
-    private func donePurchases() {
-        let alert = UIAlertController(title: "Done".localized,
-                                      message: "Purchase is completed".localized,
-                                      preferredStyle: .alert)
-        let okAction = UIAlertAction(title: "Ok!".localized, style: .default)
-        alert.addAction(okAction)
-        
-        present(alert, animated: true)
-    }
-}
 
-// MARK: - UITableViewDataSource, UITableViewDelegate Method
-extension SettingViewController: UITableViewDataSource, UITableViewDelegate {
-    func numberOfSections(in tableView: UITableView) -> Int {
-        return sectionType.count
-    }
-    
-    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        switch sectionType[section] {
-        case .premium:
-            return premiumItems.count
-        case .csInfo:
-            return csInfoItems.count
-        }
-    }
-    
-    
-    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: SettingItemCell.reuseIdentifier, for: indexPath)
-        guard let convertedCell = cell as? SettingItemCell else { return cell }
-        
-        switch sectionType[indexPath.section] {
-        case .premium:
-            guard let item = premiumItems[safe: indexPath.row] else { return cell }
-            convertedCell.setData(item)
-            if premiumType(of: item) == .chargeAlertThreshold {
-                convertedCell.updateButtonTitle("\(UserDefaults.shared.batteryNotificationThreshold)%")
-            }
-            if premiumType(of: item) == .premium,
-               !StoreKitManager.shared.isSubscribed,
-               RewardedPassManager.isPassActive,
-               let expiration = RewardedPassManager.passExpirationDate {
-                let time = DateFormatter.localizedString(from: expiration, dateStyle: .none, timeStyle: .short)
-                convertedCell.updateButtonTitle("~ \(time)")
-            }
-
-            return convertedCell
-            
-        case .csInfo:
-            guard let item = csInfoItems[safe: indexPath.row] else { return cell }
-            convertedCell.setData(item)
-            
-            return convertedCell
-        }
-    }
-    
-    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        tableView.deselectRow(at: indexPath, animated: true)
-        
-        switch sectionType[indexPath.section] {
-        case .premium:
-
-            guard let item = premiumItems[safe: indexPath.row],
-                  let type = premiumType(of: item) else { return }
-            switch type {
-            case .premium:
-                tappedPurchaseButton()
-                print("premium tapped!")
-            case .restorepurchase:
-                tappedRestoreButton()
-                print("restorepurchase")
-            case .chargeAlertThreshold:
-                presentThresholdPicker(at: indexPath)
-                print("chargeAlertThreshold tapped!")
-            }
-            
-        case .csInfo:
-            guard let title = csInfoItems[safe: indexPath.row]?.title else { return }
-            print("item.title: \(title)")
-            let typeString = title.replacingOccurrences(of: " ", with: "").lowercased()
-            
-            guard let type = CsInfoSectionType(rawValue: typeString) else { return }
-            
-            switch type {
-            case .info:
-                let vc = UIHostingController(rootView: InfoView(
-                    isPresented: { self.dismiss(animated: true)}
-                ))
-                vc.modalPresentationStyle = .pageSheet
-                self.present(vc, animated: true)
-            }
-        }
-    }
-    
-}
-
-// MARK: - User Interaction
-extension SettingViewController {
-    @objc private func tappedPurchaseButton() {
+    private func showPro() {
         guard !StoreKitManager.shared.isSubscribed else {
-            let alert = UIAlertController(title: nil, message: "Already Subscribing !".localized, preferredStyle: .alert)
-            let okAction = UIAlertAction(title: "Ok!".localized, style: .default)
-            alert.addAction(okAction)
-            self.present(alert, animated: true)
-            
+            showMessage("Already Subscribing !".localized)
             return
         }
-        let onboardingVC = IAPOnboardingViewController()
-        onboardingVC.modalPresentationStyle = .overFullScreen
-        
-        self.present(onboardingVC, animated: true)
+        let controller = IAPOnboardingViewController()
+        controller.modalPresentationStyle = .overFullScreen
+        present(controller, animated: true)
     }
-    
-    @objc
-    private func tappedRestoreButton() {
-        Task {
+
+    private func restore() {
+        Task { @MainActor in
             await StoreKitManager.shared.restoreSubscription()
-            guard StoreKitManager.shared.isSubscribed else {
-                let alert = UIAlertController(title: nil, message: "No subscription to restore".localized, preferredStyle: .alert)
-                alert.addAction(UIAlertAction(title: "Ok!".localized, style: .default))
-                present(alert, animated: true)
-                return
-            }
-            donePurchases()
+            showMessage((StoreKitManager.shared.isSubscribed ? "Purchase is completed" : "No subscription to restore").localized)
         }
     }
-}
 
-// MARK: - Charge Alert Threshold
-extension SettingViewController {
-    /// 설정 행의 title 을 PremiumSectionType 으로 변환한다.
-    private func premiumType(of item: SettingItemDTO) -> PremiumSectionType? {
-        let typeString = item.title.replacingOccurrences(of: " ", with: "").lowercased()
-        return PremiumSectionType(rawValue: typeString)
-    }
-
-    /// 충전 알림 임계값(10/20/30/50%)을 선택하는 액션시트를 띄운다.
-    private func presentThresholdPicker(at indexPath: IndexPath) {
-        let options = [10, 20, 30, 50]
-        let current = UserDefaults.shared.batteryNotificationThreshold
-
-        let alert = UIAlertController(title: "Charge Alert Threshold".localized,
-                                      message: "Charge Alert Threshold Message".localized,
-                                      preferredStyle: .actionSheet)
-
-        options.forEach { option in
-            let checkMark = option == current ? "  ✓" : ""
-            let action = UIAlertAction(title: "\(option)%\(checkMark)", style: .default) { [weak self] _ in
-                UserDefaults.shared.batteryNotificationThreshold = option
-                self?.tableView.reloadRows(at: [indexPath], with: .none)
-            }
-            alert.addAction(action)
-        }
-        alert.addAction(UIAlertAction(title: "Cancel".localized, style: .cancel))
-
-        // iPad 대응: 액션시트는 popover 로 표시되므로 sourceView 지정 필요
-        if let popover = alert.popoverPresentationController {
-            popover.sourceView = tableView
-            popover.sourceRect = tableView.rectForRow(at: indexPath)
-        }
-
+    private func showMessage(_ text: String) {
+        let alert = UIAlertController(title: nil, message: text, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Ok!".localized, style: .default))
         present(alert, animated: true)
     }
+
+    private func showInfo() {
+        let controller = UIHostingController(rootView: InfoView(isPresented: { [weak self] in self?.dismiss(animated: true) }))
+        controller.modalPresentationStyle = .pageSheet
+        present(controller, animated: true)
+    }
 }
 
+private struct SettingsContent: View {
+    let showPro: () -> Void
+    let restore: () -> Void
+    let showInfo: () -> Void
+    @AppStorage(StringKey.BATTERY_NOTIFICATION_THRESHOLD, store: UserDefaults.shared) private var threshold = 20
+    @AppStorage(StringKey.IS_SUBSCRIBED) private var subscribed = false
+    @State private var showsThreshold = false
+    @State private var now = Date()
+    private let timer = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
+
+    private var passActive: Bool { (RewardedPassManager.passExpirationDate ?? .distantPast) > now }
+    private var accessText: String {
+        if subscribed { return "Pro Active".localized }
+        if passActive, let expiry = RewardedPassManager.passExpirationDate {
+            return "Pro Pass Active %@".localized(with: [expiry.formatted(date: .omitted, time: .shortened)])
+        }
+        return "Free Plan".localized
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 26) {
+                Text("Setting".localized).font(.largeTitle.bold())
+                VStack(alignment: .leading, spacing: 18) {
+                    HStack(alignment: .top, spacing: 14) {
+                        Image(systemName: "crown.fill").font(.title2).foregroundColor(.accentColor)
+                            .frame(width: 52, height: 52)
+                            .background(AppTheme.mint.opacity(0.18), in: RoundedRectangle(cornerRadius: 16))
+                        VStack(alignment: .leading, spacing: 7) {
+                            Text("App Pro".localized).font(.title3.bold())
+                            Text(accessText).font(.caption.weight(.semibold)).foregroundColor(.accentColor)
+                        }
+                    }
+                    Text("Pro Summary".localized).font(.subheadline).foregroundColor(AppTheme.muted)
+                    Button(action: showPro) {
+                        HStack {
+                            Spacer()
+                            Text((subscribed ? "Pro Active" : "Explore Pro").localized).font(.headline)
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.caption.bold())
+                        }
+                        .padding(16).foregroundColor(Color(red: 0.04, green: 0.22, blue: 0.18))
+                        .background(AppTheme.mint, in: RoundedRectangle(cornerRadius: 16))
+                    }
+                    .accessibilityIdentifier("settings.pro")
+                }
+                .padding(20).appCard()
+
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Charge Alerts".localized).font(.title3.bold())
+                    Button { showsThreshold = true } label: {
+                        HStack(alignment: .top, spacing: 14) {
+                            Image(systemName: "bell").font(.title3).frame(width: 36, height: 36)
+                            VStack(alignment: .leading, spacing: 8) {
+                                HStack {
+                                    Text("Charge Alert Threshold".localized).font(.headline)
+                                    Spacer()
+                                    Text("\(threshold)%").font(.headline).foregroundColor(.accentColor).fixedSize()
+                                    Image(systemName: "chevron.right").font(.caption).foregroundColor(AppTheme.muted)
+                                }
+                                Text("Charge Alert Threshold Message".localized).font(.footnote).foregroundColor(AppTheme.muted)
+                            }
+                        }
+                        .foregroundColor(.primary).padding(20).appCard()
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("settings.threshold")
+                    Text("Pro Access Note".localized).font(.caption).foregroundColor(AppTheme.muted)
+                }
+
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Purchases and Info".localized).font(.title3.bold())
+                    VStack(spacing: 0) {
+                        settingsRow("restorepurchase".localized, icon: "arrow.clockwise", action: restore).accessibilityIdentifier("settings.restore")
+                        Divider().padding(.leading, 64)
+                        settingsRow("App Info".localized, icon: "info.circle", value: Bundle.main.versionString, action: showInfo).accessibilityIdentifier("settings.info")
+                    }
+                    .appCard()
+                }
+                VStack(spacing: 10) {
+                    Image(systemName: "gamecontroller.fill").font(.title).foregroundColor(.accentColor)
+                    Text("Controllers".localized).font(.headline)
+                    Text("Battery at a Glance".localized).font(.caption).foregroundColor(AppTheme.muted)
+                }
+                .frame(maxWidth: .infinity).padding(.vertical, 12)
+                SettingsLegalLinks()
+            }
+            .padding(20).frame(maxWidth: 560).frame(maxWidth: .infinity)
+        }
+        .background(AppTheme.background.ignoresSafeArea())
+        .confirmationDialog("Charge Alert Threshold".localized, isPresented: $showsThreshold, titleVisibility: .visible) {
+            ForEach([10, 20, 30, 50], id: \.self) { option in
+                Button("\(option)%" + (threshold == option ? " ✓" : "")) { threshold = option }
+            }
+        } message: { Text("Charge Alert Threshold Message".localized) }
+        .onReceive(timer) { now = $0 }
+        .onReceive(NotificationCenter.default.publisher(for: .proPassGranted)) { _ in now = Date() }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in now = Date() }
+    }
+
+    private func settingsRow(_ title: String, icon: String, value: String = "", action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                Image(systemName: icon).font(.title3).frame(width: 30)
+                Text(title).font(.body.weight(.medium))
+                Spacer()
+                Text(value).font(.subheadline).foregroundColor(AppTheme.muted)
+                Image(systemName: "chevron.right").font(.caption).foregroundColor(AppTheme.muted)
+            }
+            .foregroundColor(.primary).padding(20).frame(minHeight: 60)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct SettingsLegalLinks: View {
+    var body: some View {
+        VStack(spacing: 12) {
+            Button { open("https://dy-solution.kr/privacy.html#acha-charge") } label: {
+                Text("privacy Policy".localized).frame(minHeight: 44)
+            }
+            Button { open("https://dy-solution.kr/terms.html") } label: {
+                Text("termOfUse".localized).frame(minHeight: 44)
+            }
+        }
+        .font(.caption).foregroundColor(AppTheme.muted).frame(maxWidth: .infinity)
+    }
+    private func open(_ url: String) {
+        AppOpenAdManager.shared.skipNextAd()
+        UIApplication.shared.open(URL(string: url)!)
+    }
+}
 
 struct SettingViewRepresentable: UIViewControllerRepresentable {
-    typealias UIViewControllerType = UIViewController
-    func makeUIViewController(context: Self.Context) -> UIViewController {
-        return SettingViewController()
-    }
-
-    func updateUIViewController(_ uiViewController: UIViewController, context: Self.Context) {
-        
-    }
-    
+    func makeUIViewController(context: Context) -> SettingViewController { SettingViewController() }
+    func updateUIViewController(_ controller: SettingViewController, context: Context) {}
 }
