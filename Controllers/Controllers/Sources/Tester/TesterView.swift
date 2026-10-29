@@ -76,38 +76,76 @@ struct TesterView: View {
 
     /// 좌표는 시안을 옮긴 660pt 폭 기준이다. `extent`는 다이어그램 위쪽부터 카드 아래까지의 높이(시안 좌표).
     private func diagram(scale s: CGFloat, extent: CGFloat) -> some View {
-        ZStack(alignment: .topLeading) {
-            TesterBody(extent: extent)
+        let xbox = model.layout == .xbox
+        return ZStack(alignment: .topLeading) {
+            TesterBody(layout: model.layout, extent: extent)
                 .frame(width: TesterLayout.width * s, height: extent * s)
-            TriggerButtonView(label: "L2", value: model.triggerL2, scale: s)
+            TriggerButtonView(label: xbox ? "LT" : "L2", value: model.triggerL2, scale: s)
                 .testerFrame(x: 121, y: 21, width: 182, height: 20, scale: s)
-            TriggerButtonView(label: "R2", value: model.triggerR2, scale: s)
+            TriggerButtonView(label: xbox ? "RT" : "R2", value: model.triggerR2, scale: s)
                 .testerFrame(x: 539, y: 21, width: 182, height: 20, scale: s)
-            ControllerButton(systemName: "l1.button.roundedbottom.horizontal", isPressed: model.buttonL1)
+            ControllerButton(glyph: .text(xbox ? "LB" : "L1"), label: xbox ? "LB" : "L1",
+                             isShoulder: true, glyphScale: 0.46, isPressed: model.buttonL1)
                 .testerFrame(x: 79.5, y: 56, width: 105, height: 32, scale: s)
-            ControllerButton(systemName: "r1.button.roundedbottom.horizontal", isPressed: model.buttonR1)
+            ControllerButton(glyph: .text(xbox ? "RB" : "R1"), label: xbox ? "RB" : "R1",
+                             isShoulder: true, glyphScale: 0.46, isPressed: model.buttonR1)
                 .testerFrame(x: 580.5, y: 56, width: 105, height: 32, scale: s)
-            DPadView(xValue: model.dpadX, yValue: model.dpadY)
-                .testerFrame(x: 169.5, y: 141, width: 100, height: 100, scale: s)
-            ControllerButton(systemName: "minus", isPressed: model.buttonOptions)
-                .testerFrame(x: 268, y: 123, width: 28, height: 20, scale: s)
-            ControllerButton(systemName: "line.horizontal.3", isPressed: model.buttonMenu)
-                .testerFrame(x: 392, y: 123, width: 28, height: 20, scale: s)
-            ControllerButton(systemName: "playstation.logo", isPressed: model.buttonHome)
-                .testerFrame(x: 330, y: 136, width: 38, height: 38, scale: s)
-            ThumbstickView(direction: .left, xValue: model.leftStickX, yValue: model.leftStickY)
-                .testerFrame(x: 263.5, y: 193, width: 83, height: 83, scale: s)
-            ThumbstickView(direction: .right, xValue: model.rightStickX, yValue: model.rightStickY)
-                .testerFrame(x: 396.5, y: 193, width: 83, height: 83, scale: s)
-            ControllerButton(systemName: "triangle.circle", isPressed: model.buttonY)
-                .testerFrame(x: 490.5, y: 105, width: 36, height: 36, scale: s)
-            ControllerButton(systemName: "square.circle", isPressed: model.buttonX)
-                .testerFrame(x: 454.5, y: 141, width: 36, height: 36, scale: s)
-            ControllerButton(systemName: "circle.circle", isPressed: model.buttonB)
-                .testerFrame(x: 526.5, y: 141, width: 36, height: 36, scale: s)
-            ControllerButton(systemName: "x.circle", isPressed: model.buttonA)
-                .testerFrame(x: 490.5, y: 177, width: 36, height: 36, scale: s)
+            if xbox {
+                xboxControls(scale: s)
+            } else {
+                playStationControls(scale: s)
+            }
         }
+    }
+
+    /// DualSense: 위쪽에 방향키·버튼, 아래 가운데에 두 스틱
+    @ViewBuilder private func playStationControls(scale s: CGFloat) -> some View {
+        DPadView(xValue: model.dpadX, yValue: model.dpadY)
+            .testerFrame(x: 169.5, y: 141, width: 100, height: 100, scale: s)
+        ControllerButton(glyph: .symbol("minus"), label: "Create", glyphScale: 0.5, isPressed: model.buttonOptions)
+            .testerFrame(x: 268, y: 123, width: 28, height: 20, scale: s)
+        ControllerButton(glyph: .symbol("line.horizontal.3"), label: "Options", glyphScale: 0.5, isPressed: model.buttonMenu)
+            .testerFrame(x: 392, y: 123, width: 28, height: 20, scale: s)
+        ControllerButton(glyph: .symbol("playstation.logo"), label: "PS", glyphScale: 0.5, isPressed: model.buttonHome)
+            .testerFrame(x: 330, y: 136, width: 38, height: 38, scale: s)
+        ThumbstickView(direction: .left, xValue: model.leftStickX, yValue: model.leftStickY)
+            .testerFrame(x: 263.5, y: 193, width: 83, height: 83, scale: s)
+        ThumbstickView(direction: .right, xValue: model.rightStickX, yValue: model.rightStickY)
+            .testerFrame(x: 396.5, y: 193, width: 83, height: 83, scale: s)
+        ControllerButton(glyph: .symbol("triangle"), label: "△", isPressed: model.buttonY)
+            .testerFrame(x: 490.5, y: 105, width: 36, height: 36, scale: s)
+        ControllerButton(glyph: .symbol("square"), label: "□", isPressed: model.buttonX)
+            .testerFrame(x: 454.5, y: 141, width: 36, height: 36, scale: s)
+        ControllerButton(glyph: .symbol("circle"), label: "○", isPressed: model.buttonB)
+            .testerFrame(x: 526.5, y: 141, width: 36, height: 36, scale: s)
+        ControllerButton(glyph: .symbol("xmark"), label: "×", glyphScale: 0.46, isPressed: model.buttonA)
+            .testerFrame(x: 490.5, y: 177, width: 36, height: 36, scale: s)
+    }
+
+    /// Xbox: 왼쪽 스틱이 위, 방향키와 오른쪽 스틱이 아래에 있는 비대칭 배치
+    @ViewBuilder private func xboxControls(scale s: CGFloat) -> some View {
+        ThumbstickView(direction: .left, xValue: model.leftStickX, yValue: model.leftStickY)
+            .testerFrame(x: 175, y: 130, width: 83, height: 83, scale: s)
+        DPadWell()
+            .testerFrame(x: 262, y: 192, width: 90, height: 90, scale: s)
+        DPadView(xValue: model.dpadX, yValue: model.dpadY)
+            .testerFrame(x: 262, y: 192, width: 84, height: 84, scale: s)
+        ControllerButton(glyph: .symbol("xbox.logo"), label: "Xbox", glyphScale: 0.52, isPressed: model.buttonHome)
+            .testerFrame(x: 330, y: 100, width: 40, height: 40, scale: s)
+        ControllerButton(glyph: .symbol("rectangle.on.rectangle"), label: "View", glyphScale: 0.5, isPressed: model.buttonOptions)
+            .testerFrame(x: 288, y: 136, width: 28, height: 20, scale: s)
+        ControllerButton(glyph: .symbol("line.horizontal.3"), label: "Menu", glyphScale: 0.5, isPressed: model.buttonMenu)
+            .testerFrame(x: 372, y: 136, width: 28, height: 20, scale: s)
+        ThumbstickView(direction: .right, xValue: model.rightStickX, yValue: model.rightStickY)
+            .testerFrame(x: 398, y: 192, width: 83, height: 83, scale: s)
+        ControllerButton(glyph: .text("Y"), label: "Y", glyphScale: 0.5, isPressed: model.buttonY)
+            .testerFrame(x: 485, y: 94, width: 36, height: 36, scale: s)
+        ControllerButton(glyph: .text("X"), label: "X", glyphScale: 0.5, isPressed: model.buttonX)
+            .testerFrame(x: 449, y: 130, width: 36, height: 36, scale: s)
+        ControllerButton(glyph: .text("B"), label: "B", glyphScale: 0.5, isPressed: model.buttonB)
+            .testerFrame(x: 521, y: 130, width: 36, height: 36, scale: s)
+        ControllerButton(glyph: .text("A"), label: "A", glyphScale: 0.5, isPressed: model.buttonA)
+            .testerFrame(x: 485, y: 166, width: 36, height: 36, scale: s)
     }
 }
 
@@ -164,6 +202,7 @@ extension View {
 
 /// 컨트롤러 몸체. 어깨는 범퍼와 안쪽 선의 이중 윤곽, 그립은 카드 아래로 이어지며 흐려진다.
 private struct TesterBody: View {
+    let layout: ControllerLayout
     let extent: CGFloat
     @Environment(\.colorScheme) private var scheme
 
@@ -171,8 +210,9 @@ private struct TesterBody: View {
         let palette = TesterPalette(scheme: scheme)
         let fadeStart = max(min((TesterLayout.controlsBottom + 10) / extent, 0.95), 0)
         ZStack {
-            TesterShell(outline: false).fill(palette.bodyFill)
-            TesterShell(outline: true).stroke(palette.outline, style: StrokeStyle(lineWidth: 1.2, lineCap: .round, lineJoin: .round))
+            TesterShell(layout: layout, outline: false).fill(palette.bodyFill)
+            TesterShell(layout: layout, outline: true)
+                .stroke(palette.outline, style: StrokeStyle(lineWidth: 1.2, lineCap: .round, lineJoin: .round))
         }
         .mask(LinearGradient(stops: [.init(color: .black, location: fadeStart), .init(color: .clear, location: 1)],
                              startPoint: .top, endPoint: .bottom))
@@ -180,21 +220,28 @@ private struct TesterBody: View {
     }
 }
 
+/// 왼쪽 절반만 그리고 x = 330 기준으로 뒤집어 붙인다.
 private struct TesterShell: Shape {
+    let layout: ControllerLayout
     /// true면 선만, false면 칠할 닫힌 면
     let outline: Bool
 
     func path(in rect: CGRect) -> Path {
         let mirror = CGAffineTransform(a: -1, b: 0, c: 0, d: 1, tx: TesterLayout.width, ty: 0)
-        let half = outline ? strokes : fillHalf
+        let half: Path
+        switch layout {
+        case .playStation: half = outline ? Self.playStationStrokes : Self.playStationFill
+        case .xbox: half = outline ? Self.xboxStrokes : Self.xboxFill
+        }
         var p = half
         p.addPath(half.applying(mirror))
         let s = rect.width / TesterLayout.width
         return p.applying(CGAffineTransform(scaleX: s, y: s))
     }
 
-    /// 왼쪽 절반의 선. 오른쪽은 x = 330 기준으로 뒤집는다.
-    private var strokes: Path {
+    // MARK: DualSense
+
+    private static var playStationStrokes: Path {
         var p = Path()
         // 어깨 범퍼(L1 아래)
         p.move(to: pt(141, 73))
@@ -223,7 +270,7 @@ private struct TesterShell: Shape {
     }
 
     /// 왼쪽 절반의 면(가운데 330에서 닫힌다).
-    private var fillHalf: Path {
+    private static var playStationFill: Path {
         var p = Path()
         p.move(to: pt(330, 62.5))
         p.addCurve(to: pt(224, 68), control1: pt(300, 62.5), control2: pt(262, 64.5))
@@ -242,7 +289,67 @@ private struct TesterShell: Shape {
         return p
     }
 
-    private func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }
+    // MARK: Xbox
+
+    private static var xboxStrokes: Path {
+        var p = Path()
+        // 어깨 범퍼(LB 아래). DualSense보다 넓고 둥글게 감싼다.
+        p.move(to: pt(122, 84))
+        p.addCurve(to: pt(150, 60), control1: pt(127, 72), control2: pt(137, 62))
+        p.addCurve(to: pt(222, 58), control1: pt(175, 57), control2: pt(200, 56))
+        p.addCurve(to: pt(246, 70), control1: pt(234, 59), control2: pt(242, 63))
+        // 상판 윗변. 가운데 Xbox 버튼 자리가 살짝 솟는다.
+        p.addCurve(to: pt(300, 74), control1: pt(265, 75), control2: pt(285, 75))
+        p.addCurve(to: pt(330, 66), control1: pt(312, 73), control2: pt(318, 66))
+        // 안쪽 어깨선
+        p.move(to: pt(114, 96))
+        p.addCurve(to: pt(146, 73), control1: pt(121, 84), control2: pt(131, 75))
+        p.addLine(to: pt(222, 72))
+        p.addCurve(to: pt(252, 71.3), control1: pt(236, 72), control2: pt(246, 72))
+        // 바깥 그립
+        p.move(to: pt(122, 84))
+        p.addCurve(to: pt(100, 130), control1: pt(112, 97), control2: pt(105, 112))
+        p.addCurve(to: pt(82, 212), control1: pt(93, 158), control2: pt(88, 186))
+        p.addCurve(to: pt(60, 340), control1: pt(74, 250), control2: pt(64, 300))
+        // 그립 안쪽 → 방향키 홈
+        p.move(to: pt(150, 340))
+        p.addCurve(to: pt(168, 262), control1: pt(152, 305), control2: pt(158, 280))
+        p.addCurve(to: pt(224, 216.5), control1: pt(180, 240), control2: pt(200, 222))
+        return p
+    }
+
+    private static var xboxFill: Path {
+        var p = Path()
+        p.move(to: pt(330, 66))
+        p.addCurve(to: pt(300, 74), control1: pt(318, 66), control2: pt(312, 73))
+        p.addCurve(to: pt(246, 70), control1: pt(285, 75), control2: pt(265, 75))
+        p.addCurve(to: pt(222, 58), control1: pt(242, 63), control2: pt(234, 59))
+        p.addCurve(to: pt(150, 60), control1: pt(200, 56), control2: pt(175, 57))
+        p.addCurve(to: pt(122, 84), control1: pt(137, 62), control2: pt(127, 72))
+        p.addCurve(to: pt(100, 130), control1: pt(112, 97), control2: pt(105, 112))
+        p.addCurve(to: pt(82, 212), control1: pt(93, 158), control2: pt(88, 186))
+        p.addCurve(to: pt(60, 340), control1: pt(74, 250), control2: pt(64, 300))
+        p.addLine(to: pt(150, 340))
+        p.addCurve(to: pt(168, 262), control1: pt(152, 305), control2: pt(158, 280))
+        p.addCurve(to: pt(224, 216.5), control1: pt(180, 240), control2: pt(200, 222))
+        p.addCurve(to: pt(330, 262), control1: pt(240, 250), control2: pt(296, 262))
+        p.closeSubpath()
+        return p
+    }
+
+    private static func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }
+}
+
+/// Xbox 방향키가 놓이는 둥근 홈
+private struct DPadWell: View {
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        Circle()
+            .fill(scheme == .dark ? AppTheme.background.opacity(0.55) : AppTheme.border.opacity(0.45))
+            .overlay(Circle().stroke(TesterPalette(scheme: scheme).outline, lineWidth: 1))
+            .accessibilityHidden(true)
+    }
 }
 
 /// 배터리 외곽선 안을 잔량만큼 채운다.

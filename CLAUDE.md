@@ -9,7 +9,7 @@
 - **핵심 기능**: 컨트롤러 배터리 모니터링 · 버튼 입력 테스터 · 백그라운드 저전력 알림 · 홈 화면 위젯 · Live Activity · 월 구독(IAP) · 광고 시청 Pro 이용권
 - **지원 OS**: 앱/위젯 iOS 15.0 이상 (1.1.0부터 — Xcode 27이 지원하는 최소값). 테스트 타깃 16.4, Live Activity 16.1+ 런타임 가드. macOS 타깃(14.1)은 템플릿만 존재
 - **외부 의존성**: [SwiftyStoreKit](https://github.com/bizz84/SwiftyStoreKit) 0.16.4, Google Mobile Ads 13.x, Google UMP 3.x (모두 SPM) + 로컬 패키지 `ControllerKit`
-- **공식 지원 컨트롤러**: Sony PlayStation DualSense Wireless Controller
+- **공식 지원 컨트롤러**: Sony PlayStation DualSense Wireless Controller. 테스터 탭은 Xbox 컨트롤러가 연결되면 Xbox 배치로 그립니다 (`ControllerKit` `Controller.layout`)
 
 상세 슬로건·외부 소개는 [README.md](README.md) 참조.
 
@@ -45,7 +45,7 @@ xcodebuild build -project Controllers/Controllers.xcodeproj -scheme Controllers 
 - 기존 `ControllersTests`는 `Controllers` scheme에 등록되어 있지 않습니다. 화면 검증은 새 `Controllers-UI` scheme을 씁니다: `xcodebuild test -project Controllers/Controllers.xcodeproj -scheme Controllers-UI -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -collect-test-diagnostics never CODE_SIGNING_ALLOWED=NO`.
 - 백그라운드 알림 테스트 (LLDB, 앱 일시정지 상태에서):
   `e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.controller.battery"]`
-- 스크린샷·화면 확인용 DEBUG 실행 인자 ([ScreenshotFixture.swift](Controllers/Controllers/Sources/Debug/ScreenshotFixture.swift)): `-ACScreenshot YES`(시작 팝업·광고 생략, 실제 컨트롤러 이벤트 무시) + `-ACMockBattery 0.42`(`-1`이면 배터리 정보 없는 컨트롤러) `-ACMockCharging YES` `-ACMockVendor "<이름>"` `-ACTab controller|tester|setting` `-ACPaywall YES`. 시뮬레이터에는 컨트롤러를 연결할 수 없어 연결 상태는 이것으로 만듭니다. iOS 27 시뮬레이터는 배터리 정보 없는 가상 "Gamepad"를 연결된 것으로 넘겨줍니다
+- 스크린샷·화면 확인용 DEBUG 실행 인자 ([ScreenshotFixture.swift](Controllers/Controllers/Sources/Debug/ScreenshotFixture.swift)): `-ACScreenshot YES`(시작 팝업·광고 생략, 실제 컨트롤러 이벤트 무시) + `-ACMockBattery 0.42`(`-1`이면 배터리 정보 없는 컨트롤러) `-ACMockCharging YES` `-ACMockVendor "<이름>"`(이름에 Xbox가 들어가면 테스터가 Xbox 배치) `-ACTab controller|tester|setting` `-ACPaywall YES`. 시뮬레이터에는 컨트롤러를 연결할 수 없어 연결 상태는 이것으로 만듭니다. iOS 27 시뮬레이터는 배터리 정보 없는 가상 "Gamepad"를 연결된 것으로 넘겨줍니다
 
 ### CI
 

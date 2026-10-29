@@ -23,4 +23,12 @@ final class ControllerKitTests: XCTestCase {
         XCTAssertEqual([first.connected, second.connected], [1, 1])
         XCTAssertEqual([first.disconnected, second.disconnected], [1, 1])
     }
+
+    /// 이름에 Xbox가 들어가면 Xbox 배치, 나머지(가상 Gamepad 포함)는 PlayStation 배치다.
+    func testLayoutFromProductName() {
+        XCTAssertEqual(ControllerLayout(productName: "Xbox Wireless Controller"), .xbox)
+        XCTAssertEqual(ControllerLayout(productName: "Xbox One"), .xbox)
+        XCTAssertEqual(ControllerLayout(productName: "DualSense Wireless Controller"), .playStation)
+        XCTAssertEqual(ControllerLayout(productName: "Gamepad"), .playStation)
+    }
 }

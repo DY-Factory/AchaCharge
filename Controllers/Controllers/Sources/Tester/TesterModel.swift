@@ -18,6 +18,8 @@ final class TesterModel: ObservableObject {
     @Published var batteryLevel: Float = 0.0
     @Published var vendorName: String = ""
     @Published var hasBatteryInfo = false
+    /// 연결된 컨트롤러의 버튼 배치. 연결 전에는 PlayStation 배치로 보여 준다.
+    @Published var layout: ControllerLayout = .playStation
     
     // 버튼 상태
     @Published var buttonA: Bool = false
@@ -57,6 +59,7 @@ final class TesterModel: ObservableObject {
                 vendorName = mock.vendorName
                 batteryLevel = mock.batteryLevel
                 hasBatteryInfo = mock.hasBatteryInfo
+                layout = ControllerLayout(productName: mock.vendorName)
                 if UserDefaults.standard.bool(forKey: "ACMockInput") {
                     buttonA = true; dpadY = 1; triggerL2 = 0.64
                     leftStickX = 0.35; leftStickY = 0.3
@@ -152,6 +155,7 @@ extension TesterModel: GameControllerDelegate {
             vendorName = controller.vendorName
             batteryLevel = controller.batteryLevel
             hasBatteryInfo = !(controller.batteryState == .unknown && controller.batteryLevel == 0)
+            layout = controller.layout
         }
     }
     

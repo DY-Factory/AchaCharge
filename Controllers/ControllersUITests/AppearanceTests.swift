@@ -6,9 +6,9 @@ final class AppearanceTests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
-    private func launch(tab: String = "controller", battery: String? = nil) -> XCUIApplication {
+    private func launch(tab: String = "controller", battery: String? = nil, vendor: String = "DualSense") -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-ACScreenshot", "YES", "-ACTab", tab, "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-ACMockVendor", "DualSense"]
+        app.launchArguments = ["-ACScreenshot", "YES", "-ACTab", tab, "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-ACMockVendor", vendor]
         if let battery { app.launchArguments += ["-ACMockBattery", battery] }
         app.launch()
         return app
@@ -80,6 +80,18 @@ final class AppearanceTests: XCTestCase {
         image.name = "Tester landscape"
         image.lifetime = .keepAlways
         add(image)
+        app.terminate()
+    }
+
+    func testXboxTesterUsesXboxLayout() {
+        let app = launch(tab: "tester", battery: "0.72", vendor: "Xbox Wireless Controller")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let controls = app.descendants(matching: .any)
+        XCTAssertTrue(controls["RB"].waitForExistence(timeout: 10))
+        XCTAssertTrue(controls["Xbox"].exists)
+        XCTAssertTrue(controls["View"].exists)
+        XCTAssertFalse(controls["R1"].exists)
+        XCTAssertFalse(controls["PS"].exists)
         app.terminate()
     }
 }

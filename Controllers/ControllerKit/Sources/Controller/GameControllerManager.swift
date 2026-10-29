@@ -257,7 +257,8 @@ extension GameControllerManager {
         return Controller(controllerCount: count,
                           batteryLevel: batteryLevel,
                           batteryState: state ?? .unknown,
-                          vendorName: vendorName)
+                          vendorName: vendorName,
+                          layout: ControllerLayout(controller))
     }
     
     @objc
@@ -277,6 +278,26 @@ public struct Controller {
     public let batteryLevel: Float
     public let batteryState: BatteryState
     public let vendorName: String
+    public let layout: ControllerLayout
+}
+
+/// 테스터가 그릴 버튼 배치. Xbox가 아니면 PlayStation 배치로 그린다.
+public enum ControllerLayout {
+    case playStation
+    case xbox
+
+    /// 기기 이름만 알 때(스크린샷 fixture 등) 쓴다.
+    public init(productName: String) {
+        self = productName.localizedCaseInsensitiveContains("xbox") ? .xbox : .playStation
+    }
+
+    init(_ controller: GCController) {
+        if controller.extendedGamepad is GCXboxGamepad {
+            self = .xbox
+        } else {
+            self = ControllerLayout(productName: "\(controller.productCategory) \(controller.vendorName ?? "")")
+        }
+    }
 }
 
 public enum BatteryState: Int, CustomStringConvertible {
