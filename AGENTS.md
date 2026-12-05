@@ -1,0 +1,162 @@
+# AGENTS.md
+
+> AchaCharge 프로젝트의 에이전트 공용 지침(Single Source of Truth). 특정 AI 도구(Claude Code, Codex, Antigravity/Gemini 등)에 의존하지 않으며, 모든 에이전트와 개발자가 작업 전에 이 문서와 [MEMORY.md](MEMORY.md)를 기준으로 삼습니다.
+
+## 프로젝트 개요
+
+**AchaCharge** ("아차! 충전 까먹었다")는 무선 게임 컨트롤러의 배터리 잔량·충전 시기를 알려 주고, 버튼·스틱·트리거 입력을 점검할 수 있는 크로스플랫폼(iOS · Android) 앱입니다.
+
+- **홈 화면 표시명**: ko `아차 충전 !` / en `Ah Charge!` / ja `忘れないで！`
+- **핵심 기능**: 컨트롤러 배터리 모니터링 · 버튼/스틱/트리거 입력 테스터(PlayStation/Xbox 배치) · 백그라운드 저전력 알림(기준값 10/20/30/50%) · 홈 화면 위젯 · Live Activity/Dynamic Island(iOS 16.1+) · iOS Pro 평생 구매·기존 구독 지원 · 보상형 광고 Pro 이용권(iOS)
+- **워크스페이스 구성** (`AchaCharge-Workspace/`):
+  - `AchaCharge/` — iOS(주 저장소, Xcode 프로젝트 `Controllers`)
+  - `../AchaCharge-android/` — 독립 Kotlin Android 저장소 ([Android AGENTS.md](../AchaCharge-android/AGENTS.md))
+  - `../AchaCharge-store/` — App Store ASO 기준 문서(`aso-asis.md`, `aso-tobe.md`) 및 스크린샷 자료
+- **지원 OS (iOS)**: 앱/위젯 iOS 15.0+, 테스트 타깃 16.4, Live Activity 16.1+ 런타임 가드. macOS 타깃(14.1)은 템플릿 상태
+- **외부 의존성 (iOS)**: SwiftyStoreKit 0.16.4, Google Mobile Ads 13.x, Google UMP 3.x (모두 SPM) + 로컬 패키지 `ControllerKit`
+- **지원 컨트롤러**: Sony PlayStation DualSense 공식 지원. 테스터 탭은 Xbox 컨트롤러 연결 시 Xbox 배치로 표시 (`ControllerKit` `Controller.layout`)
+
+운영·스토어·출시 이력 및 최신 지표는 [MEMORY.md](MEMORY.md)를 참조하세요.
+
+## 필수 문서 지도
+
+| 문서 | 역할 |
+|---|---|
+| [AGENTS.md](AGENTS.md) | 빌드/테스트 명령, 코드 컨벤션, 브랜치 정책, 작업 규칙 (본 문서) |
+| [MEMORY.md](MEMORY.md) | 스토어 ID, 출시 현황, 수익/광고 설정, 지표 스냅샷, 미해결 운영 항목 |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | 아키텍처 의사결정 기록(ADR-lite) 및 트레이드오프 |
+| [DESIGN.md](DESIGN.md) | Charcoal/Mint 디자인 토큰, 화면 규칙, 이미지 출처, 검증 기준 |
+| [docs/index.md](docs/index.md) | 전체 문서 카탈로그 및 문서 작성 컨벤션 |
+| [reports/](reports/) | 시장·수요·지표·BM 분석 리포트 |
+| [../AchaCharge-android/AGENTS.md](../AchaCharge-android/AGENTS.md) | Android 저장소 빌드/테스트 및 기능 대응 규칙 |
+
+> `CLAUDE.md`와 `GEMINI.md`는 도구 호환성을 위한 얇은 포인터입니다. 프로젝트 규칙을 수정할 때는 **반드시 `AGENTS.md`만 수정**하세요.
+
+## 빌드 / 실행 / 테스트 (iOS)
+
+Tuist 미사용. `Controllers/Controllers.xcodeproj`를 사용하며 패키지는 Xcode SPM 통합으로 관리합니다.
+
+```bash
+open Controllers/Controllers.xcodeproj
+
+# CLI 빌드 (CI와 동일)
+xcodebuild build -project Controllers/Controllers.xcodeproj -scheme Controllers \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -configuration Debug \
+  CODE_SIGNING_ALLOWED=NO
+
+# 화면 UI 테스트 (Controllers-UI)
+xcodebuild test -project Controllers/Controllers.xcodeproj -scheme Controllers-UI \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+  -collect-test-diagnostics never CODE_SIGNING_ALLOWED=NO
+
+# 로컬 패키지 ControllerKit 단위 테스트
+swift test --package-path Controllers/ControllerKit
+```
+
+### Scheme 목록 (shared)
+
+| Scheme | 용도 |
+|---|---|
+| `Controllers` | 메인 iOS 앱 |
+| `Controllers-UI` | 화면 UI 테스트 (fixture 기반 배터리·설정·테스터·Pro 진입 검증) |
+| `ControllersWidgetExtension` | 홈 화면 위젯 + Live Activity |
+| `Controllers-macOS` | macOS 앱 (템플릿 상태) |
+
+- 기존 `ControllersTests`는 `Controllers` scheme에 등록되어 있지 않습니다. 화면 검증은 `Controllers-UI`, 패키지 검증은 `ControllerKit` 테스트를 사용합니다.
+- 백그라운드 알림 테스트 (LLDB, 앱 일시정지 상태에서):
+  `e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.controller.battery"]`
+- DEBUG 실행 인자 ([ScreenshotFixture.swift](Controllers/Controllers/Sources/Debug/ScreenshotFixture.swift)):
+  - `-ACScreenshot YES`: 시작 팝업·광고 생략, 실제 컨트롤러 이벤트 무시
+  - `-ACMockBattery 0.42` (`-1`이면 배터리 정보 없음), `-ACMockCharging YES`, `-ACMockVendor "<이름>"` (Xbox 포함 시 Xbox 배치), `-ACTab controller|tester|setting`, `-ACPaywall YES`, `-ACMockInput YES`
+  - `-ACReviewTest YES`: 평가 요청 쿨다운(`REVIEW_NEXT_ALLOWED_DATE`)을 지우고 `batteryChecked` 모먼트를 한 번 실행. `-ACScreenshot` 없이 실행해야 시작 흐름이 끝나 시트가 뜬다. 로그 `Review requested (moment: batteryChecked)` 확인
+  - `-ACScreenshot YES`는 모든 자동 평가 요청을 막는다(`-ACMockInput YES` 테스터 입력이 점검 완료 문턱 6개를 넘어도 요청하지 않음)
+
+### CI
+
+[.github/workflows/ios.yml](.github/workflows/ios.yml) — `main`/`develop` push·PR 시 `macos-15`(Xcode 16+)에서 `Controllers` scheme 빌드 수행.
+
+### 주요 식별자 (요약)
+
+| 항목 | 값 |
+|---|---|
+| iOS 메인 번들 ID / App Group | `com.arex.achaCharge` / `group.arex.achaCharge` |
+| iOS 위젯 번들 ID | `com.arex.achaCharge.widget` |
+| macOS 번들 ID | `com.arex.Controllers-macOS` |
+| IAP 상품 ID ([ProductIDs.plist](Controllers/Controllers/Supporting%20Files/ProductIDs.plist)) | 평생 구매 `pro.lifetime`, 기존 구독 `weekly`, `monthly.10percent`, `yearly.25percent` |
+| BG Task ID | `com.controller.battery` |
+
+스토어 ID·AdMob ID·Android 식별자는 [MEMORY.md](MEMORY.md) 참조.
+
+## 디렉토리 구조 (iOS)
+
+```text
+.
+├── .github/workflows/ios.yml               # CI (빌드 전용)
+├── Controllers/                            # Xcode 프로젝트 루트
+│   ├── Controllers.xcodeproj
+│   ├── ControllerKit/                      # 로컬 SPM 패키지 (GameControllerManager, ControllerInput)
+│   ├── Controllers/                        # 메인 앱 타깃
+│   │   ├── Applications/                   # AppDelegate (BGTask·IAP), SceneDelegate (루트 뷰·런치 플로우)
+│   │   ├── Sources/
+│   │   │   ├── AppTheme.swift              # Charcoal/Mint 테마 토큰
+│   │   │   ├── MainTabView.swift           # 고정 3탭 바 (Controller / Tester / Setting)
+│   │   │   ├── Controller/                 # ControllerView, ControllerModel, ProgressBarView
+│   │   │   ├── Tester/                     # TesterView, TesterModel, SubViews/
+│   │   │   ├── Setting/                    # SettingViewController (SwiftUI 호스트), IAPOnboardingViewController (UIKit), InfoView
+│   │   │   ├── Models/                     # StoreKitManager, FetchGameControllerOperation, LiveActivityManager, RewardedPassManager, AdConsentManager, ProPromotionManager, WidgetSharedState
+│   │   │   ├── Debug/                      # ScreenshotFixture
+│   │   │   ├── Component/                  # ImageButton
+│   │   │   └── Extensions/                 # StringKey+, UserDefaults+, String+(localized), UIColor+
+│   │   └── Supporting Files/               # Info.plist, ProductIDs.plist, Assets, 9개 언어 .lproj
+│   ├── ControllersWidget/                  # 위젯 타깃 (홈 위젯 + ControllerLiveActivity)
+│   ├── Controllers-macOS/                  # macOS 타깃 (템플릿)
+│   ├── ControllersTests/                   # IAP 단위 테스트
+│   └── ControllersUITests/                 # 화면 UI 테스트
+├── AGENTS.md                               # 에이전트 공용 지침 (본 문서)
+├── MEMORY.md                               # 프로젝트 공용 운영 메모리
+├── CLAUDE.md / GEMINI.md                   # 도구 호환 포인터
+├── ARCHITECTURE.md                         # 아키텍처 의사결정 기록
+├── DESIGN.md                               # 디자인 토큰·화면 규칙
+├── docs/                                   # 문서 인덱스·스토어 메타 초안·일러스트 프롬프트
+└── reports/                                # 시장·지표·BM 분석 리포트
+```
+
+## 코드베이스 컨벤션
+
+### UI 프레임워크 & 상태 관리
+- **메인 앱은 SwiftUI 기반** (`SceneDelegate` → `UIHostingController(rootView: MainTabView())`). 신규 화면은 SwiftUI로 작성합니다. 최소 iOS 15이므로 iOS 16+/17+ API(`NavigationStack`, `@Observable` 등)는 `#available` 가드 필수.
+- `SettingViewController`는 SwiftUI `SettingsContent`를 호스팅하며 모달(구매·복원·정보)을 연결합니다. `IAPOnboardingViewController`는 UIKit 유지 중.
+- 상태 관리는 화면별 `ObservableObject` + `@Published`(`ControllerModel`, `TesterModel`)와 `GameControllerManager` delegate(`addDelegate(_:)` 다중, `inputDelegate` 단일).
+- DI 컨테이너 없이 싱글톤 패턴 유지 (`GameControllerManager.shared`, `StoreKitManager.shared`, `LiveActivityManager.shared`, `RewardedPassManager.shared`, `AdConsentManager.shared`, `ProPromotionManager.shared`).
+
+### 영속화 & 위젯 공유
+- **`UserDefaults.shared`** (`group.arex.achaCharge`): 위젯과 공유하는 컨트롤러 상태·알림 기준값. 쓰기는 [WidgetSharedState.swift](Controllers/Controllers/Sources/Models/WidgetSharedState.swift) 한곳으로 통일.
+- **`UserDefaults.standard`**: 유료 구매 권한 캐시(`IS_SUBSCRIBED`), 광고 이용권 만료(`PRO_PASS_EXPIRATION`), 연결 카운트, 리뷰 요청 상태.
+- 키는 모두 `StringKey` 네임스페이스에 정의.
+- `PrivacyInfo.xcprivacy`(앱 `CA92.1`+`1C8F.1`, 위젯 `1C8F.1`): required reason API 추가 시 앱·위젯 양쪽을 함께 갱신.
+- 시뮬레이터에서 App Group 공유 확인 시 `CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES` 필요. 위젯 → 앱 통신/푸시 발송 재도입 금지.
+
+### IAP · 광고 · 평가 요청
+- **IAP**: 구매는 SwiftyStoreKit(SK1), 평생 구매·기존 구독 판정, 복원·현지 가격은 StoreKit 2([StoreKitManager.swift](Controllers/Controllers/Sources/Models/StoreKitManager.swift)). 상품 ID 하드코딩 금지(`ProductIDs.plist` 사용), 가격 하드코딩 금지(`Product.displayPrice` 사용). 유료 권한 판정은 반드시 **`PremiumAccess.isActive`** 사용.
+- **광고 (AdMob)**: `!PremiumAccess.isActive` 사용자에게만 노출.
+  - 시작 시 알림 권한 응답과 StoreKit 권한 갱신 후 Pro 소개를 허용한다. 앱 오프닝 광고는 1.3.0에서 제거했다.
+  - 사용자가 보상형 광고 버튼을 누르면 UMP 동의 → ATT → SDK 시작 → 광고 로드 순으로 진행한다.
+  - DEBUG 빌드는 Google 테스트 광고 단위 사용. 실제 광고 단위로 클릭 금지.
+- **평가 요청**: App Store / Google Play 정책 준수 필수(리뷰 보상 제공 금지, 부정 리뷰 차단/게이팅 금지, 시스템 리뷰 API + 명시적 사용자 주도 평가 버튼만 사용).
+
+### 로컬라이제이션 & 디자인
+- **9개 언어 필수**: `ko`, `en`, `ja`, `es`, `pt-BR`, `ru`, `tr`, `fr`, `de` (`Localizable.strings` + 위젯 `.lproj`). 신규 사용자 노출 문구는 반드시 9개 언어 모두 추가하고 키 집합을 `ko`와 일치시킵니다. 하드코딩 금지.
+- **컬러 & 다크모드**: Charcoal/Mint 토큰(`AppTheme.swift`, `Assets.xcassets`, `DESIGN.md`) 준수, 신규 컬러는 Light/Dark 모두 정의.
+- **알려진 오타(임의 수정 금지, 별도 리팩토링 분리)**: `MainTabView.TabType.controlelr`, `GameControllerManager.getControlelrInfo()`.
+
+## 브랜치 및 출시 정책
+
+1. **`develop`이 통합 브랜치**(GitHub 기본 브랜치). 작업 브랜치는 `Feature/*`, `fix/*`, `docs/*` → `develop` PR.
+2. **브랜치 prefix 대소문자 혼용 금지**: macOS 파일시스템 대소문자 미구분 이슈 때문에 반드시 `Feature/` 사용(`feature/` 금지).
+3. 출시 시 `develop` → `release` fast-forward push → Xcode Cloud `pre-release` 워크플로가 자동 아카이브·ASC 업로드.
+4. 심사 통과 후 `release` → `main` PR + 버전 annotated tag (예: `1.2.0`), 머지된 작업 브랜치 삭제.
+5. **로컬 미커밋 변경 보호**: 작업 시작 전 항상 `git status`를 확인하고, 지시받지 않은 기존 미커밋 변경을 되돌리거나 덮어쓰지 마세요.
+
+---
+
+*최종 갱신: 2026-12-05*

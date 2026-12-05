@@ -373,6 +373,38 @@ Optionen: wöchentlich, monatlich, jährlich
 
 저전력 알림 장은 Pro 기능입니다. 헤드라인에 가격·수치·과장 표현을 쓰지 않았습니다.
 
+## 다음 버전 제출 때 반영할 것 (2026-11-10)
+
+위 9개 언어 등록 정보는 1.2.0에 반영되어 라이브입니다. 아래는 그 뒤에 정한 변경입니다.
+
+### en-US 키워드 교체안
+
+키워드는 새 버전 제출 때만 바꿀 수 있습니다. 11/02~08 미국 노출 728회에 페이지 조회 7회, 다운로드 0건이라 검색어 적합도를 높이려는 교체입니다.
+
+| | 값 | 수 |
+|---|---|---|
+| 현재 | `gamepad,ps5,xbox,genshin,low,level,widget,tester,input,notification,remind,joystick,lock,screen` | 95/100바이트 |
+| 교체안 | `gamepad,ps5,ps4,playstation,dualshock,xbox,tester,test,checker,monitor,widget,joystick,charging` | 95/100바이트 |
+
+- 뺀 것: `genshin`(앱과 무관한 검색), `low`·`level`·`input`·`notification`·`remind`·`lock`·`screen`(단독으로는 검색 의도가 약함).
+- 넣은 것: `ps4`·`playstation`·`dualshock`(기기 검색어), `test`·`checker`·`monitor`·`charging`(기능 검색어).
+- ASC는 검색어별 수치를 주지 않아 교체안은 추정입니다. 반영 뒤 미국 노출 대비 페이지 조회율로 평가합니다.
+
+### 구독 상품 표시 이름
+
+2026-11-10에 ASC에 8개 언어를 등록했습니다(상태: 제출 준비 중, 심사 제출 전). ko는 기존 값 그대로입니다.
+
+| 로케일 | 그룹 이름 | 주간 / 월간 / 연간 | 설명 |
+|---|---|---|---|
+| en-US | Ah Charge! Pro | Ah Charge! Pro Weekly / Monthly / Yearly | Low-battery alerts, Live Activity, no ads |
+| fr-FR | Ah Charge! Pro | Ah Charge! Pro hebdomadaire / mensuel / annuel | Alertes batterie, Live Activity, sans pub |
+| de-DE | Ah Charge! Pro | Ah Charge! Pro wöchentlich / monatlich / jährlich | Akku-Warnungen, Live Activity, werbefrei |
+| es-MX | Ah Charge! Pro | Ah Charge! Pro semanal / mensual / anual | Alertas de batería baja y sin anuncios |
+| pt-BR | Ah Charge! Pro | Ah Charge! Pro semanal / mensal / anual | Alertas de bateria fraca e sem anúncios |
+| ru | Ah Charge! Pro | Ah Charge! Pro на неделю / на месяц / на год | Уведомления о заряде без рекламы |
+| tr | Ah Charge! Pro | Ah Charge! Pro Haftalık / Aylık / Yıllık | Pil uyarıları, Live Activity, reklamsız |
+| ja | 忘れないで！Pro | 忘れないで！Pro 週額 / 月額 / 年額 | 電池残量の通知、Live Activity、広告なし |
+
 ---
 
-*기준 브랜치: `feature/store-listing` · 최종 갱신: 2026-10-27*
+*기준 브랜치: `feature/store-listing` · 최종 갱신: 2026-11-10*

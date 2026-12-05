@@ -12,13 +12,14 @@
 | DI | 싱글톤 Manager, 컨테이너 없음 | `GameControllerManager.shared`, `StoreKitManager.shared`, `LiveActivityManager.shared` |
 | 모듈 구조 | 단일 .xcodeproj / 앱·위젯·단위/UI 테스트·macOS 타깃 + 로컬 SPM 패키지 `ControllerKit` | [ControllerKit/Package.swift](Controllers/ControllerKit/Package.swift) |
 | 영속화 | `UserDefaults` (App Group + standard) | [UserDefaults+.swift](Controllers/Controllers/Sources/Extensions/UserDefaults+.swift) |
-| IAP | 구매: SwiftyStoreKit / 구독 판정·복원·가격: StoreKit 2 | [StoreKitManager.swift](Controllers/Controllers/Sources/Models/StoreKitManager.swift), [IAPOnboardingViewController.swift](Controllers/Controllers/Sources/Setting/IAPOnboardingViewController.swift) |
+| IAP | 구매: SwiftyStoreKit / 평생 구매·기존 구독 판정·복원·가격: StoreKit 2 | [StoreKitManager.swift](Controllers/Controllers/Sources/Models/StoreKitManager.swift), [IAPOnboardingViewController.swift](Controllers/Controllers/Sources/Setting/IAPOnboardingViewController.swift) |
 | 위젯 IPC | App Group `UserDefaults` 단방향 | [ControllersWidget.swift](Controllers/ControllersWidget/ControllersWidget.swift) |
 | 컨트롤러 페어링·입력 | `GameController` 프레임워크 (ControllerKit으로 래핑) | [GameControllerManager.swift](Controllers/ControllerKit/Sources/Controller/GameControllerManager.swift) |
 | 백그라운드 알림 | `BGAppRefreshTask` + 로컬 알림 + 사용자 설정 기준값 | [FetchGameControllerOperation.swift](Controllers/Controllers/Sources/Models/FetchGameControllerOperation.swift) |
 | 잠금화면 노출 | ActivityKit Live Activity (iOS 16.1+) | [LiveActivityManager.swift](Controllers/Controllers/Sources/Models/LiveActivityManager.swift) |
 | 광고 이용권 | AdMob 보상형 광고 → 기기 안에서 시간제 Pro | [RewardedPassManager.swift](Controllers/Controllers/Sources/Models/RewardedPassManager.swift) |
-| 비구독자 광고·Pro 유도 | 앱 오프닝 광고(복귀 시) + 컨트롤러 연결 시 Pro 팝업 | [AppOpenAdManager.swift](Controllers/Controllers/Sources/Models/AppOpenAdManager.swift), [ProPromotionManager.swift](Controllers/Controllers/Sources/Models/ProPromotionManager.swift) |
+| Pro 소개 | 첫 컨트롤러 연결 시 평생 구매 또는 보상형 이용권 안내 | [ProPromotionManager.swift](Controllers/Controllers/Sources/Models/ProPromotionManager.swift) |
+| 평가 요청 | 긍정 모먼트 + 날짜 쿨다운 + Pro 팝업 양보, 설정 수동 평가 링크 | [ReviewPromptManager.swift](Controllers/Controllers/Sources/Models/ReviewPromptManager.swift) |
 
 ---
 
@@ -136,7 +137,7 @@ GCController 알림 (.GCControllerDidConnect / DidDisconnect)
 | 저장소 | 키 (`StringKey`) | 용도 |
 |---|---|---|
 | `UserDefaults.shared` (App Group `group.arex.achaCharge`) | `CONTROLLER_CONNECTED`, `BATTERY_LEVEL`, `BATTERY_NOTIFICATION_THRESHOLD` | 위젯과 공유하는 컨트롤러 상태, 알림 기준값 |
-| `UserDefaults.standard` | `IS_SUBSCRIBED` | 구독 여부 (앱 전용) |
+| `UserDefaults.standard` | `IS_SUBSCRIBED` | 평생 구매 또는 기존 활성 구독 여부 (앱 전용) |
 
 `UserDefaults+.swift`에 `shared` 인스턴스와 `batteryNotificationThreshold`(기본 20%) 같은 계산 프로퍼티를 둔다.
 
@@ -165,7 +166,7 @@ GCController 알림 (.GCControllerDidConnect / DidDisconnect)
 | 구독 화면 가격 | `StoreKitManager.displayPrices()` — `Product.displayPrice` (현지 통화) |
 | 상품 ID | `StoreKitManager` — `ProductIDs.plist` 로드 |
 
-**상품 ID**: `weekly`, `monthly.10percent`, `yearly.25percent` — [ProductIDs.plist](Controllers/Controllers/Supporting%20Files/ProductIDs.plist)
+**상품 ID**: `pro.lifetime`, `weekly`, `monthly.10percent`, `yearly.25percent` — [ProductIDs.plist](Controllers/Controllers/Supporting%20Files/ProductIDs.plist)
 
 **근거**:
 - 도입 당시 iOS 14 배포 타깃 → StoreKit 2(iOS 15+) 사용 불가. 1.1.0에서 iOS 15로 올라가 이 제약은 해소됨
@@ -227,14 +228,14 @@ GCController 알림 (.GCControllerDidConnect / DidDisconnect)
 
 ## 결정 #10 — 백그라운드 알림: BGAppRefreshTask + 로컬 알림 + 사용자 설정 기준값
 
-**결정**: 구독자에 한해 백그라운드에서 배터리를 확인하고, 사용자가 정한 기준값 이하이면 로컬 알림을 보낸다. 서버 Push는 쓰지 않는다.
+**결정**: Pro 권한이 있으면 백그라운드에서 배터리를 확인하고, 사용자가 정한 기준값 이하이면 로컬 알림을 보낸다. 서버 Push는 쓰지 않는다.
 
 **흐름**:
 1. `AppDelegate` — 알림 권한 요청, BGTask(`com.controller.battery`) 등록
-2. `SceneDelegate.sceneDidEnterBackground` — 구독자일 때만 `scheduleAppRefresh()`
-3. 작업 실행 → `FetchGameControllerOperation.main()`
-   - 배터리 조회, Live Activity 갱신 (결정 #11)
-   - `level <= UserDefaults.shared.batteryNotificationThreshold`일 때만 `UNUserNotificationCenter`에 알림 등록
+2. `SceneDelegate.sceneDidEnterBackground` — Pro 권한이 있을 때만 `scheduleAppRefresh()`
+3. 작업 실행 시 Pro 권한을 확인해 다음 작업을 예약 → `FetchGameControllerOperation.main()`
+   - 현재 컨트롤러의 배터리를 다시 조회하고 Live Activity 갱신 (결정 #11)
+   - 방전 중이고 `level <= UserDefaults.shared.batteryNotificationThreshold`일 때만 `UNUserNotificationCenter`에 알림 등록
 4. 기준값은 설정 화면 "충전 알림 기준" 행에서 10/20/30/50% 중 선택 (기본 20%)
 
 **근거**:
@@ -251,11 +252,11 @@ GCController 알림 (.GCControllerDidConnect / DidDisconnect)
 
 ## 결정 #11 — Live Activity: ActivityKit 로컬 갱신, iOS 16.1+ 가드
 
-**결정**: 잠금화면·Dynamic Island에 배터리를 표시하는 Live Activity를 구독자 전용으로 제공한다. 배포 타깃(iOS 15)은 올리지 않고 ActivityKit 코드는 가용성 가드로 감싼다. 갱신은 로컬(ActivityKit)만 사용한다.
+**결정**: 잠금화면·Dynamic Island에 배터리를 표시하는 Live Activity를 Pro 전용으로 제공한다. 배포 타깃(iOS 15)은 올리지 않고 ActivityKit 코드는 가용성 가드로 감싼다. 갱신은 로컬(ActivityKit)만 사용한다.
 
 **구성**:
 - `ControllerActivityAttributes` — 고정 값 `vendorName`, 변하는 값 `batteryLevel`/`batteryState`. **앱 + 위젯 두 타깃 멤버십**
-- `LiveActivityManager` (앱) — `start` / `update` / `end`. 구독 여부와 `areActivitiesEnabled` 확인. iOS 16.2+ API와 16.1 API 분기
+- `LiveActivityManager` (앱) — `start` / `update` / `end`. Pro 권한과 `areActivitiesEnabled` 확인. iOS 16.2+ API와 16.1 API 분기
 - `ControllerLiveActivity` (위젯) — 잠금화면 뷰 + Dynamic Island compact/minimal/expanded
 - `Info.plist` — `NSSupportsLiveActivities = YES`
 
@@ -273,12 +274,12 @@ GCController 알림 (.GCControllerDidConnect / DidDisconnect)
 
 ## 결정 #12 — 광고 이용권: AdMob 보상형 광고 + 기기 안 만료 시각
 
-**결정**: 구독하지 않은 사용자도 보상형 광고를 끝까지 보면 `RewardedPassManager.passDuration` 동안 유료 기능(백그라운드 충전 알림, Live Activity)을 쓴다. 유료 기능 판정은 `PremiumAccess.isActive`(구독 중 ‖ 이용권 남음) 한 곳으로 모은다.
+**결정**: 구독하지 않은 사용자도 보상형 광고를 끝까지 보면 `RewardedPassManager.passDuration` 동안 유료 기능(백그라운드 충전 알림, Live Activity)을 쓴다. 유료 기능 판정은 `PremiumAccess.isActive`(평생 구매 ‖ 기존 활성 구독 ‖ 광고 이용권 남음) 한 곳으로 모은다.
 
 | 항목 | 구현 |
 |---|---|
 | 광고 SDK | Google Mobile Ads 13.x + UMP 3.x (SPM) |
-| 광고 요청 순서 | UMP 동의 갱신·필요 시 동의 화면 → ATT 요청 → `MobileAds.start` → `RewardedAd.load` → 표시. 동의·ATT는 `AdConsentManager`가 맡고 앱 시작 때도 묻는다(결정 #13) |
+| 광고 요청 순서 | UMP 동의 갱신·필요 시 동의 화면 → ATT 요청 → `MobileAds.start` → `RewardedAd.load` → 표시. 동의·ATT는 `AdConsentManager`가 보상형 광고를 선택한 시점에 처리한다(결정 #13) |
 | 이용권 저장 | 만료 시각을 `UserDefaults.standard`(`StringKey.PRO_PASS_EXPIRATION`)에 저장. 시청 중에는 다시 받을 수 없음(누적 없음) |
 | 유료 기능 판정 | BGTask 실행·예약, Live Activity 시작·갱신, 앱 활성화 시 Live Activity 정리 모두 `PremiumAccess.isActive` |
 | 광고 단위 | DEBUG는 Google 테스트 단위, Release는 AdMob 'pro_pass_rewarded'. 앱 ID는 Info.plist `GADApplicationIdentifier` |
@@ -299,29 +300,49 @@ GCController 알림 (.GCControllerDidConnect / DidDisconnect)
 
 ---
 
-## 결정 #13 — 비구독자 광고: 앱 오프닝 광고 + 컨트롤러 연결 시 Pro 팝업
+## 결정 #13 — 앱 오프닝 광고·시작 시점 동의 팝업 제거
 
-**결정**: 유료 기능을 쓰지 않는 사용자(`!PremiumAccess.isActive`)에게 두 가지를 보여 준다. 구독자·광고 이용권 사용자에게는 보이지 않으며, 이로써 "광고 제거"가 Pro 혜택이 된다.
+1.3.0에서는 Bluetooth 설정에서 앱으로 돌아오는 사용자가 컨트롤러 상태를 바로 확인할 수 있다. 기존 앱 오프닝 광고는 48일 동안 116회 노출되어 $0.96의 수익을 냈다. 이 지면을 제거한 뒤 첫 실행 이탈 지표를 다시 확인한다. [BM 전략](reports/bm-strategy-2026-12.md)
+
+- 앱 시작 시 알림 권한 응답을 기다린 뒤 StoreKit 권한을 갱신하고 Pro 소개 팝업을 허용한다.
+- UMP 동의, ATT 및 광고 SDK 초기화는 사용자가 보상형 광고 시청을 선택할 때 진행한다.
+- 첫 컨트롤러 연결 시 기존 Pro 사용자와 평가 요청 대상자는 소개 팝업을 건너뛴다.
+
+---
+
+## 결정 #14 — 평가 요청: 긍정 모먼트 + 날짜 쿨다운 + Pro 팝업 양보
+
+**결정**: 시스템 평가 요청(`AppStore.requestReview(in:)`, iOS 15는 `SKStoreReviewController`)을 "누적 연결 3회째, 버전당 1번"에서 **긍정 모먼트 + 날짜 기반 쿨다운**으로 바꾼다. 로직은 `ReviewPromptManager`(싱글톤) 한곳에 둔다. 상세 스펙: [reports/review-improvement-spec.md](reports/review-improvement-spec.md)
 
 | 항목 | 구현 |
 |---|---|
-| 앱 시작 흐름 | `SceneDelegate.runLaunchFlow` (실행당 1회): 알림 권한 답(최대 10초 대기) → 비구독자면 UMP 동의·ATT·SDK 시작 → 앱 오프닝 광고 미리 로드 → Pro 팝업 허용 |
-| 앱 오프닝 광고 | 백그라운드에서 돌아올 때만(`sceneDidBecomeActive`에서 직전에 `sceneDidEnterBackground`를 거쳤는지로 판단). 마지막 노출 후 15분(`AppOpenAdManager.minimumInterval`, `UserDefaults.standard`에 저장), 불러온 지 4시간 지난 광고는 버림 |
-| 앱 오프닝 광고를 건너뛰는 경우 | 약관 링크·광고 클릭으로 앱이 사용자를 밖으로 보낸 직후 1회(`skipNextAd()`), 다른 광고·팝업(`UIAlertController`)이 떠 있을 때 |
-| Pro 팝업 | 앱 실행 후 첫 컨트롤러 연결 때 1회(날짜와 무관, 메모리 플래그). 앱 시작 흐름이 끝나고 다른 광고·팝업이 없을 때 표시. 구매 화면을 보고 있으면 생략 |
-| 광고 단위 | 앱 오프닝 'app_open_foreground'. DEBUG는 Google 테스트 단위 |
+| 모먼트 M1 `testerFinished` | 테스터 한 번 방문에서 서로 다른 입력 6개 이상(`ControllerInput.testedControl`, ControllerKit)을 쓰고 탭을 떠날 때. 1초 뒤부터 시도 |
+| 모먼트 M2 `batteryChecked` | 누적 연결 2회 이상 + 배터리 정보를 정상으로 받은 연결. 3초 뒤부터 시도 |
+| 제외 | 배터리 정보 없는 컨트롤러를 본 실행 전체(`sawUnsupportedController`), 스크린샷 모드, 시작 흐름·광고·모달이 떠 있을 때(최대 30초 기다리고 못 띄우면 소비 안 함) |
+| 쿨다운 | `REVIEW_NEXT_ALLOWED_DATE` 하나. 자동 요청 시 +60일, 설정 "앱 평가하기" 시 +365일. 버전과 무관 |
+| Pro 팝업 | `ReviewPromptManager.isDue`인 실행에서는 Pro 팝업을 건너뛴다 → 한 실행에서 둘은 서로 배타적 |
+| 수동 경로 | 설정 "구매 및 정보" 카드의 "앱 평가하기" → `itms-apps://…?action=write-review` 딥링크(API를 버튼으로 부르지 않음) |
+| Android | 같은 규칙(`Rules.reviewDue(nextAllowedAt, now, unsupported)`, `InputState.tested`, 설정 `rate_app` → `market://`). Pro 팝업 없음 |
 
 **근거**:
-- AdMob 정책상 앱 로드·복귀 시점에 전면(interstitial) 광고는 금지. 이 시점용 형식이 앱 오프닝 광고
-- 컨트롤러를 연결한 순간이 백그라운드 충전 알림이 가장 와닿는 때. 기존에는 Pro 진입점이 설정 탭 한 곳뿐이었음
-- 알림 권한 팝업이 떠 있으면 앱이 비활성이라 ATT 팝업이 무시됨 → 순서를 코드로 강제
+- 사용자당 실행이 2회 남짓이라 3회차 문턱에 대부분 도달하지 못했다. 1·2회차에는 Pro 팝업이 먼저 떴다
+- "패드를 다 눌러 보고 정상이네" · "두 번째로 배터리 값을 받음"은 앱의 가치를 확인한 순간이다. 배터리 정보 없는 패드를 본 사용자는 앱이 '안 되는' 순간이라 1★ 위험
+- 버전당 1회는 Apple이 시트를 안 띄워도 기회를 소비해 출시 주기가 길면 몇 달씩 묻지 못한다. 실제 표시는 Apple(365일 3회)·Google 할당량이 다시 거른다
+- 정책: App Review 5.6.1(시스템 API만), 3.2.2(보상과 엮지 않음 — 보상형 이용권 획득 직후는 트리거 아님), 5.6.3(감정 사전 질문 게이팅 없음), Play In-App Review 가이드(버튼으로 API 호출 금지)
 
 **트레이드오프**:
-- 배터리만 잠깐 확인하고 나가는 사용자에게 광고가 끼어듦 → 간격 15분으로 완화
-- Pro 팝업은 컨트롤러를 켠 채 앱을 실행할 때마다 뜸(연결 이벤트가 실행 직후 옴)
-- 알림 권한 팝업이 10초 안에 뜨지 않으면 다음 단계로 넘어감. 그 뒤에 뜨더라도 `AdConsentManager.prepare()`가 앱이 다시 활성화될 때까지 기다리므로 ATT와 겹치지 않음
+- 한 번만 실행하고 떠나는 신규 사용자는 Pro 팝업을 못 본다(평가 요청을 한 번 시도할 때까지 Pro 팝업 생략). 90일 IAP 3건 규모라 손실은 작다고 판단
+- 앱 안에 분석 SDK가 없어 시트가 실제로 떴는지 알 수 없다
 
-**재검토 기준**: 리뷰·별점에서 광고 불만이 늘면 간격을 늘리거나 앱 오프닝 광고를 끔. 팝업이 성가시다는 의견이 많으면 하루 1회로 제한.
+**재검토 기준**: 출시 후 1·2점 비율이 오르면 M2(`count >= 2` 분기)부터 끄고 M1만 남긴다. Pro 팝업을 우선하려면 `ProPromotionManager.controllerDidConnect()`의 `isDue` 조건 한 줄을 바꾼다.
+
+---
+
+## 결정 #15 — 일회성 평생 이용권 `pro.lifetime` 전환 및 기존 구독자 권한 유지
+
+iOS 구매 화면에서 비소모성 평생 이용권 하나를 판매한다. 짧게 사용하는 배터리 유틸리티에 맞춰 한 번 결제하는 방식을 채택했다. 판매 상품과 기존 구독 ID는 `ProductIDs.plist`에 구분해 기록한다. 가격은 해당 스토어의 `Product.displayPrice`를 표시한다.
+
+평생 구매와 주·월·연 구독 모두 StoreKit 2의 검증된 `Transaction.currentEntitlements`로 판정한다. 기존 사용자는 결제 기간 동안 Pro를 유지하며 설정과 구매 화면에서 복원할 수 있다. 구매·복원 성공 시 연결된 컨트롤러의 Live Activity를 시작한다. 보상형 광고 이용권은 기기에 저장한 만료 시각으로 별도 판정한다.
 
 ---
 
