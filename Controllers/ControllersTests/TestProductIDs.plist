@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
-<array>
-	<string>yearly.30percent</string>
-	<string>yearly.25percent</string>
-	<string>monthly.10percent</string>
-	<string>weekly</string>
-</array>
+<dict>
+	<key>lifetime</key>
+	<string>pro.lifetime</string>
+	<key>subscriptions</key>
+	<array>
+		<string>yearly.30percent</string>
+		<string>yearly.25percent</string>
+		<string>monthly.10percent</string>
+		<string>weekly</string>
+	</array>
+</dict>
 </plist>

@@ -42,12 +42,22 @@ final class TesterModel: ObservableObject {
     @Published var leftStickY: Float = 0.0
     @Published var rightStickX: Float = 0.0
     @Published var rightStickY: Float = 0.0
+    @Published var buttonL3: Bool = false
+    @Published var buttonR3: Bool = false
+
+    // 터치패드 (DualSense·DualShock). 손가락이 닿지 않으면 nil
+    @Published var touchPrimary: CGPoint?
+    @Published var touchSecondary: CGPoint?
+    @Published var touchpadPressed: Bool = false
     
     // 기타 버튼
     @Published var buttonOptions: Bool = false
     @Published var buttonMenu: Bool = false
     @Published var buttonHome: Bool = false
     
+    /// 이번 방문에서 확실히 써 본 입력. 평가 요청의 '점검 완료' 판단에 쓴다.
+    private(set) var testedControls = Set<String>()
+
     private let manager = GameControllerManager.shared
     
     init() {
@@ -61,8 +71,18 @@ final class TesterModel: ObservableObject {
                 hasBatteryInfo = mock.hasBatteryInfo
                 layout = ControllerLayout(productName: mock.vendorName)
                 if UserDefaults.standard.bool(forKey: "ACMockInput") {
-                    buttonA = true; dpadY = 1; triggerL2 = 0.64
-                    leftStickX = 0.35; leftStickY = 0.3
+                    // 실제 입력과 같은 상태 갱신 경로로 화면을 검증한다.
+                    let inputs: [ControllerInput] = [
+                        .faceButton(button: .a, pressed: true), .dpad(x: 0, y: 1),
+                        .trigger(button: .l2, value: 0.64),
+                        .thumbstick(x: 0.35, y: 0.3, isLeft: true),
+                        .thumbstickButton(isLeft: true, pressed: true),
+                        .thumbstickButton(isLeft: false, pressed: true),
+                        .touchpad(x: 0.45, y: 0.2, isPrimary: true),
+                        .touchpad(x: -0.4, y: -0.35, isPrimary: false),
+                        .touchpadButton(pressed: true)
+                    ]
+                    inputs.forEach { didUpdateControllerInput(input: $0) }
                 }
             }
             return
@@ -77,10 +97,25 @@ final class TesterModel: ObservableObject {
         }
     }
     
+    /// 테스터가 보이는 동안 Create·홈 버튼 입력을 시스템 제스처 판단 없이 바로 받는다.
     func setupController() {
+        manager.allowsSystemGestures = false
         manager.setupControllerInputHandlers()
     }
     
+    func restoreSystemGestures() {
+        manager.allowsSystemGestures = true
+    }
+
+    /// 테스터 탭을 떠날 때 시스템 제스처를 돌려주고, 충분히 점검했으면 평가 요청 모먼트로 넘긴다.
+    func finishTesting() {
+        restoreSystemGestures()
+        let testedCount = testedControls.count
+        Task { @MainActor in
+            ReviewPromptManager.shared.testerDidFinish(testedControls: testedCount)
+        }
+    }
+
     // MARK: - 버튼 상태 업데이트 함수
     
     private func updateFaceButtonState(button: FaceButton, pressed: Bool) {
@@ -141,6 +176,11 @@ final class TesterModel: ObservableObject {
         leftStickY = 0.0
         rightStickX = 0.0
         rightStickY = 0.0
+        buttonL3 = false
+        buttonR3 = false
+        touchPrimary = nil
+        touchSecondary = nil
+        touchpadPressed = false
         buttonOptions = false
         buttonMenu = false
         buttonHome = false
@@ -170,6 +210,7 @@ extension TesterModel: ControllerInputDelegate {
     func didUpdateControllerInput(input: ControllerInput) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
+            if let control = input.testedControl { self.testedControls.insert(control) }
             
             switch input {
             case .faceButton(let button, let pressed):
@@ -194,11 +235,26 @@ extension TesterModel: ControllerInputDelegate {
                     self.rightStickY = y
                 }
                 
+            case .thumbstickButton(let isLeft, let pressed):
+                if isLeft {
+                    self.buttonL3 = pressed
+                } else {
+                    self.buttonR3 = pressed
+                }
+
+            case .touchpad(let x, let y, let isPrimary):
+                let point = x == 0 && y == 0 ? nil : CGPoint(x: CGFloat(x), y: CGFloat(y))
+                if isPrimary {
+                    self.touchPrimary = point
+                } else {
+                    self.touchSecondary = point
+                }
+
+            case .touchpadButton(let pressed):
+                self.touchpadPressed = pressed
+
             case .auxiliary(let button, let pressed):
                 self.updateAuxiliaryButtonState(button: button, pressed: pressed)
-                
-            default:
-                break
             }
         }
     }

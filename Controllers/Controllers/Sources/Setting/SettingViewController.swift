@@ -26,7 +26,7 @@ final class SettingViewController: UIViewController {
 
     private func showPro() {
         guard !StoreKitManager.shared.isSubscribed else {
-            showMessage("Already Subscribing !".localized)
+            showMessage("Already Pro".localized)
             return
         }
         let controller = IAPOnboardingViewController()
@@ -36,8 +36,12 @@ final class SettingViewController: UIViewController {
 
     private func restore() {
         Task { @MainActor in
-            await StoreKitManager.shared.restoreSubscription()
-            showMessage((StoreKitManager.shared.isSubscribed ? "Purchase is completed" : "No subscription to restore").localized)
+            do {
+                try await StoreKitManager.shared.restoreSubscription()
+                showMessage((StoreKitManager.shared.isSubscribed ? "Purchase is completed" : "No purchases to restore").localized)
+            } catch {
+                showMessage(error.localizedDescription)
+            }
         }
     }
 
@@ -129,6 +133,9 @@ private struct SettingsContent: View {
                     VStack(spacing: 0) {
                         settingsRow("restorepurchase".localized, icon: "arrow.clockwise", action: restore).accessibilityIdentifier("settings.restore")
                         Divider().padding(.leading, 64)
+                        settingsRow("Rate App".localized, icon: "star", action: { ReviewPromptManager.shared.openWriteReview() })
+                            .accessibilityIdentifier("settings.rate")
+                        Divider().padding(.leading, 64)
                         settingsRow("App Info".localized, icon: "info.circle", value: Bundle.main.versionString, action: showInfo).accessibilityIdentifier("settings.info")
                     }
                     .appCard()
@@ -183,7 +190,6 @@ private struct SettingsLegalLinks: View {
         .font(.caption).foregroundColor(AppTheme.muted).frame(maxWidth: .infinity)
     }
     private func open(_ url: String) {
-        AppOpenAdManager.shared.skipNextAd()
         UIApplication.shared.open(URL(string: url)!)
     }
 }

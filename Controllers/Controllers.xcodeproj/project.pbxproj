@@ -7,13 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AC2026120500000000000015 /* AchaCharge.storekit in Resources */ = {isa = PBXBuildFile; fileRef = B51D8AEA30719E2C00937CD8 /* AchaCharge.storekit */; };
 		AC2026102900000000000001 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2026102900000000000002 /* AppTheme.swift */; };
 		ACDB0003000000000000B002 /* WidgetSharedState.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACDB0003000000000000B001 /* WidgetSharedState.swift */; };
 		ACDB0003000000000000B004 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = ACDB0003000000000000B003 /* Localizable.strings */; };
 		ACDBACDB000000000000F002 /* ScreenshotFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACDBACDB000000000000F001 /* ScreenshotFixture.swift */; };
 		ADADADAD000000000000C004 /* AdConsentManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADADADAD000000000000C003 /* AdConsentManager.swift */; };
-		ADADADAD000000000000C006 /* AppOpenAdManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADADADAD000000000000C005 /* AppOpenAdManager.swift */; };
 		ADADADAD000000000000C008 /* ProPromotionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADADADAD000000000000C007 /* ProPromotionManager.swift */; };
+		ADADADAD000000000000C00A /* ReviewPromptManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADADADAD000000000000C009 /* ReviewPromptManager.swift */; };
 		ADADADAD000000000000C002 /* RewardedPassManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADADADAD000000000000C001 /* RewardedPassManager.swift */; };
 		ADADADAD000000000000D003 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = ADADADAD000000000000D002 /* GoogleMobileAds */; };
 		ADADADAD000000000000D013 /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = ADADADAD000000000000D012 /* GoogleUserMessagingPlatform */; };
@@ -82,6 +83,7 @@
 		EF9362622A9E2D3E0009E8E8 /* String+.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF9362612A9E2D3E0009E8E8 /* String+.swift */; };
 		EFC1A1342A83D6E00023754E /* ControllersTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFC1A1332A83D6E00023754E /* ControllersTests.swift */; };
 		AC2026102900000000000013 /* AppearanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2026102900000000000011; };
+		AC2026120500000000000002 /* ReviewEntryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2026120500000000000001; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -124,8 +126,8 @@
 		ACDB0003000000000000B007 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/Localizable.strings; sourceTree = "<group>"; };
 		ACDBACDB000000000000F001 /* ScreenshotFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotFixture.swift; sourceTree = "<group>"; };
 		ADADADAD000000000000C003 /* AdConsentManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdConsentManager.swift; sourceTree = "<group>"; };
-		ADADADAD000000000000C005 /* AppOpenAdManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppOpenAdManager.swift; sourceTree = "<group>"; };
 		ADADADAD000000000000C007 /* ProPromotionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProPromotionManager.swift; sourceTree = "<group>"; };
+		ADADADAD000000000000C009 /* ReviewPromptManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewPromptManager.swift; sourceTree = "<group>"; };
 		ADADADAD000000000000C001 /* RewardedPassManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewardedPassManager.swift; sourceTree = "<group>"; };
 		369B34082A4C511E00DBCC29 /* ProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressBar.swift; sourceTree = "<group>"; };
 		369B340B2A4D13B300DBCC29 /* StringKey+.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "StringKey+.swift"; sourceTree = "<group>"; };
@@ -217,6 +219,7 @@
 		ACDB0004000000000000C034 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		ACDB0004000000000000C035 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
 		AC2026102900000000000011 /* AppearanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControllersUITests/AppearanceTests.swift; sourceTree = SOURCE_ROOT; };
+		AC2026120500000000000001 /* ReviewEntryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControllersUITests/ReviewEntryTests.swift; sourceTree = SOURCE_ROOT; };
 		AC2026102900000000000012 /* ControllersUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = ControllersUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -319,6 +322,7 @@
 				EF789B912A30ABFA006EC6D8 /* ControllersWidget */,
 				EFC1A1322A83D6E00023754E /* ControllersTests */,
 				AC2026102900000000000011 /* AppearanceTests.swift */,
+				AC2026120500000000000001 /* ReviewEntryTests.swift */,
 				B5BE54222BF9D992009BD3EF /* Controllers-macOS */,
 				EF789B8C2A30ABFA006EC6D8 /* Frameworks */,
 				EF789B6F2A24D6DC006EC6D8 /* Products */,
@@ -446,8 +450,8 @@
 				ACACACAC000000000000B001 /* LiveActivityManager.swift */,
 				ADADADAD000000000000C001 /* RewardedPassManager.swift */,
 				ADADADAD000000000000C003 /* AdConsentManager.swift */,
-				ADADADAD000000000000C005 /* AppOpenAdManager.swift */,
 				ADADADAD000000000000C007 /* ProPromotionManager.swift */,
+				ADADADAD000000000000C009 /* ReviewPromptManager.swift */,
 				ACDB0003000000000000B001 /* WidgetSharedState.swift */,
 			);
 			path = Models;
@@ -667,7 +671,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		AC2026102900000000000016 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		AC2026102900000000000016 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (AC2026120500000000000015 /* AchaCharge.storekit in Resources */,); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -715,8 +719,8 @@
 				ACACACAC000000000000B002 /* LiveActivityManager.swift in Sources */,
 				ADADADAD000000000000C002 /* RewardedPassManager.swift in Sources */,
 				ADADADAD000000000000C004 /* AdConsentManager.swift in Sources */,
-				ADADADAD000000000000C006 /* AppOpenAdManager.swift in Sources */,
 				ADADADAD000000000000C008 /* ProPromotionManager.swift in Sources */,
+				ADADADAD000000000000C00A /* ReviewPromptManager.swift in Sources */,
 				ACDB0003000000000000B002 /* WidgetSharedState.swift in Sources */,
 				EF38A0972A4C745A00DF1AF9 /* UserDefaults+.swift in Sources */,
 				B5E3BDC72DCF901F000622FD /* ProgressBarView.swift in Sources */,
@@ -752,7 +756,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		AC2026102900000000000014 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (AC2026102900000000000013,); runOnlyForDeploymentPostprocessing = 0; };
+		AC2026102900000000000014 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (AC2026102900000000000013, AC2026120500000000000002,); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -984,7 +988,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.3.0;
 				OTHER_LDFLAGS = "-ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.arex.achaCharge;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1017,7 +1021,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.arex.achaCharge.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -1132,7 +1136,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.3.0;
 				OTHER_LDFLAGS = "-ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.arex.achaCharge;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1166,7 +1170,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 1.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.arex.achaCharge.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;

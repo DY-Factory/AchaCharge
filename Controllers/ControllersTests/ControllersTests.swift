@@ -6,6 +6,7 @@
 //
 
 import XCTest
+@testable import Controllers
 
 final class ControllersTests: XCTestCase {
     override func setUpWithError() throws {
@@ -26,7 +27,7 @@ final class ControllersTests: XCTestCase {
         let identifiers = fetchingProductIdentifiers(with: .success)
         XCTAssertTrue(identifiers.count != 0)
         XCTAssertTrue(productType.count == identifiers.count)
-        XCTAssertTrue(productType.contains(identifiers))
+        XCTAssertEqual(Set(productType), Set(identifiers))
     }
     
     func testInvalidProductIdentifiers() {
@@ -34,7 +35,7 @@ final class ControllersTests: XCTestCase {
         let identifiers = fetchingProductIdentifiers(with: .fail)
         XCTAssertTrue(identifiers.count != 0)
         XCTAssertFalse(productType.count == identifiers.count)
-        XCTAssertFalse(productType.contains(identifiers))
+        XCTAssertNotEqual(Set(productType), Set(identifiers))
     }
     
     func testMonthRequestProduct() {
@@ -60,17 +61,14 @@ final class ControllersTests: XCTestCase {
     }
     
     private func getProductIdentifiers(with type: FetchingProductIDType) -> Result<[String], Error> {
-        var productIDs: [String] = []
         guard let url = Bundle.main.url(forResource: type.rawValue, withExtension: "plist") else {
             fatalError("Unable to resolve url for in the bundle.")
         }
         
         do {
             let data = try Data(contentsOf: url)
-            let productIdentifiers = try PropertyListSerialization.propertyList(from: data, options: .mutableContainersAndLeaves, format: nil) as? [String]
-            productIDs = productIdentifiers ?? []
-            
-            return .success(productIDs)
+            let catalog = try PropertyListDecoder().decode(ProductIdentifiers.self, from: data)
+            return .success(catalog.all)
         } catch let error as NSError {
             return .failure(error)
         }

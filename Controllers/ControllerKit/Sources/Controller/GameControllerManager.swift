@@ -23,8 +23,22 @@ public final class GameControllerManager {
     private let delegates = NSHashTable<AnyObject>.weakObjects()
     public weak var inputDelegate: ControllerInputDelegate?
 
-    private init() {
+    /// 테스터처럼 버튼 입력을 바로 보여 줘야 할 때 false로 둔다.
+    /// 켜져 있으면 시스템이 Create(공유)·홈 버튼의 제스처를 판별한 뒤 앱에 입력을 넘길 수 있다.
+    public var allowsSystemGestures = true {
+        didSet { applySystemGestureState() }
+    }
+
+    private let getCurrentController: () -> Controller?
+    private let currentLock = NSLock()
+
+    private convenience init() {
+        self.init(getCurrentController: Self.readCurrentController)
         addObserver()
+    }
+
+    init(getCurrentController: @escaping () -> Controller?) {
+        self.getCurrentController = getCurrentController
     }
 
     public func addDelegate(_ delegate: GameControllerDelegate) {
@@ -39,11 +53,14 @@ public final class GameControllerManager {
     private var current: Controller?
     
     public func getControlelrInfo() -> Controller? {
+        currentLock.lock()
+        defer { currentLock.unlock() }
+        current = getCurrentController()
         return current
     }
     
     public func getBatteryInfo() -> (level: Float, state: Int)? {
-        guard let current = current else { return nil }
+        guard let current = getControlelrInfo() else { return nil }
         
         print("current gamepad's batteryLevel = \(current.batteryLevel)")
         print("current gamepad's batteryState = \(current.batteryState)")
@@ -52,9 +69,12 @@ public final class GameControllerManager {
     }
     
     public func setupControllerInputHandlers() {
-        guard let controller = GCController.current, let gamepad = controller.extendedGamepad else {
-            return
-        }
+        guard let controller = GCController.current else { return }
+        setupControllerInputHandlers(for: controller)
+    }
+
+    func setupControllerInputHandlers(for controller: GCController) {
+        guard let gamepad = controller.extendedGamepad else { return }
         
         // 전체 입력 핸들러 설정
         gamepad.valueChangedHandler = { [weak self] gamepad, element in
@@ -69,6 +89,14 @@ public final class GameControllerManager {
         setupShoulderButtonHandlers(gamepad)
         setupTriggerHandlers(gamepad)
         setupDirectionalInputHandlers(gamepad)
+        setupTouchpadHandlers(controller.physicalInputProfile)
+        applySystemGestureState(to: controller)
+    }
+
+    private func applySystemGestureState(to controller: GCController? = GCController.current) {
+        guard let gamepad = controller?.extendedGamepad else { return }
+        let state: GCControllerElement.SystemGestureState = allowsSystemGestures ? .enabled : .disabled
+        [gamepad.buttonOptions, gamepad.buttonHome].forEach { $0?.preferredSystemGestureState = state }
     }
     
     private func setupFaceButtonHandlers(_ gamepad: GCExtendedGamepad) {
@@ -131,6 +159,27 @@ public final class GameControllerManager {
         // 오른쪽 스틱
         gamepad.rightThumbstick.valueChangedHandler = { [weak self] _, xValue, yValue in
             self?.inputDelegate?.didUpdateControllerInput(input: .thumbstick(x: xValue, y: yValue, isLeft: false))
+        }
+
+        // 스틱 누르기 (L3 / R3)
+        gamepad.leftThumbstickButton?.pressedChangedHandler = { [weak self] _, _, pressed in
+            self?.inputDelegate?.didUpdateControllerInput(input: .thumbstickButton(isLeft: true, pressed: pressed))
+        }
+        gamepad.rightThumbstickButton?.pressedChangedHandler = { [weak self] _, _, pressed in
+            self?.inputDelegate?.didUpdateControllerInput(input: .thumbstickButton(isLeft: false, pressed: pressed))
+        }
+    }
+
+    /// DualSense·DualShock 터치패드. 다른 컨트롤러에는 이 입력이 없다.
+    private func setupTouchpadHandlers(_ profile: GCPhysicalInputProfile) {
+        profile.dpads[GCInputDualShockTouchpadOne]?.valueChangedHandler = { [weak self] _, xValue, yValue in
+            self?.inputDelegate?.didUpdateControllerInput(input: .touchpad(x: xValue, y: yValue, isPrimary: true))
+        }
+        profile.dpads[GCInputDualShockTouchpadTwo]?.valueChangedHandler = { [weak self] _, xValue, yValue in
+            self?.inputDelegate?.didUpdateControllerInput(input: .touchpad(x: xValue, y: yValue, isPrimary: false))
+        }
+        profile.buttons[GCInputDualShockTouchpadButton]?.pressedChangedHandler = { [weak self] _, _, pressed in
+            self?.inputDelegate?.didUpdateControllerInput(input: .touchpadButton(pressed: pressed))
         }
     }
     
@@ -231,19 +280,18 @@ extension GameControllerManager {
     @objc
     private func didConnectedController() {
         NSLog("Connected Game Controller !!)")
-        if let controller = getCurrentController() {
+        if let controller = getControlelrInfo() {
             NSLog("Connected Controller's count: \(controller.controllerCount)")
             NSLog("current Controller's vendorName: \(controller.vendorName)")
             NSLog("current Controller's batteryLevel: \(controller.batteryLevel * 100)%")
             NSLog("current Controller's batteryState: \(controller.batteryState), \(controller.batteryState.description)")
-            current = controller
             setupControllerInputHandlers()
         }
         
         allDelegates.forEach { $0.didConnectedController() }
     }
     
-    private func getCurrentController() -> Controller? {
+    private static func readCurrentController() -> Controller? {
         guard let controller = GCController.current else {
             return nil
         }
@@ -265,7 +313,7 @@ extension GameControllerManager {
     private func didDisConnectedController() {
         NSLog("Disconnected Game Controller !!)")
         // 남은 컨트롤러가 없으면 nil 이 되어, 해제 후 이전 컨트롤러 정보가 남지 않는다.
-        current = getCurrentController()
+        _ = getControlelrInfo()
         allDelegates.forEach { $0.didDisConnectedController() }
     }
 }

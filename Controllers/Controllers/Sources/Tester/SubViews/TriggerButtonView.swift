@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 트리거 이름 · 캡슐 게이지 · 값. 시안 좌표 182 × 20을 scale 배로 그린다.
+/// 트리거 이름 · 캡슐 게이지 · 값. 시안 좌표 190 × 20을 scale 배로 그린다(값 칸은 "100%"가 들어가는 폭).
 struct TriggerButtonView: View {
     let label: String
     let value: Float
@@ -22,7 +22,7 @@ struct TriggerButtonView: View {
             .frame(width: 108 * s, height: 14 * s)
             Text("\(Int(value * 100))%").font(.system(size: 14.5 * s, weight: .semibold).monospacedDigit())
                 .padding(.leading, 8 * s)
-                .frame(width: 44 * s, alignment: .leading)
+                .frame(width: 52 * s, alignment: .leading)
         }
         .lineLimit(1)
         .accessibilityElement(children: .combine)

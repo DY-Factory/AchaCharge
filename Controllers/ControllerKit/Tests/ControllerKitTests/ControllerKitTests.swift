@@ -31,4 +31,87 @@ final class ControllerKitTests: XCTestCase {
         XCTAssertEqual(ControllerLayout(productName: "DualSense Wireless Controller"), .playStation)
         XCTAssertEqual(ControllerLayout(productName: "Gamepad"), .playStation)
     }
+
+    func testBatteryReadsReflectChangesAndDisconnection() throws {
+        let initial = Controller(controllerCount: 1, batteryLevel: 0.80, batteryState: .discharging,
+                                 vendorName: "DualSense", layout: .playStation)
+        let changed = Controller(controllerCount: 2, batteryLevel: 0.45, batteryState: .charging,
+                                 vendorName: "Xbox", layout: .xbox)
+        var snapshot: Controller? = initial
+        let manager = GameControllerManager { snapshot }
+        XCTAssertEqual(manager.getControlelrInfo()?.batteryLevel, initial.batteryLevel)
+        snapshot = changed
+        let battery = try XCTUnwrap(manager.getBatteryInfo())
+        XCTAssertEqual(battery.level, changed.batteryLevel)
+        XCTAssertEqual(battery.state, BatteryState.charging.rawValue)
+        snapshot = initial
+        XCTAssertEqual(manager.getBatteryInfo()?.state, BatteryState.discharging.rawValue)
+        snapshot = changed
+        let info = try XCTUnwrap(manager.getControlelrInfo())
+        XCTAssertEqual(info.batteryLevel, changed.batteryLevel)
+        XCTAssertEqual(info.batteryState, .charging)
+        XCTAssertEqual(info.controllerCount, 2)
+        XCTAssertEqual(info.vendorName, "Xbox")
+        XCTAssertEqual(info.layout, .xbox)
+        snapshot = nil
+        XCTAssertNil(manager.getControlelrInfo())
+        XCTAssertNil(manager.getBatteryInfo())
+    }
+
+    private final class InputSpy: ControllerInputDelegate {
+        var inputs: [ControllerInput] = []
+        var onInput: (() -> Void)?
+        func didUpdateControllerInput(input: ControllerInput) {
+            inputs.append(input)
+            onInput?()
+        }
+    }
+
+    func testThumbstickClicksSendIndependentPressAndReleaseEvents() throws {
+        let manager = GameControllerManager.shared
+        let previousDelegate = manager.inputDelegate
+        defer { manager.inputDelegate = previousDelegate }
+        let spy = InputSpy()
+        manager.inputDelegate = spy
+        let controller = GCController.withExtendedGamepad()
+        let gamepad = try XCTUnwrap(controller.extendedGamepad)
+        let left = try XCTUnwrap(gamepad.leftThumbstickButton)
+        let right = try XCTUnwrap(gamepad.rightThumbstickButton)
+        manager.setupControllerInputHandlers(for: controller)
+
+        let received = expectation(description: "L3 and R3 press and release")
+        received.expectedFulfillmentCount = 4
+        spy.onInput = { received.fulfill() }
+        left.setValue(1)
+        right.setValue(1)
+        left.setValue(0)
+        right.setValue(0)
+        wait(for: [received], timeout: 3)
+        XCTAssertEqual(spy.inputs, [
+            .thumbstickButton(isLeft: true, pressed: true),
+            .thumbstickButton(isLeft: false, pressed: true),
+            .thumbstickButton(isLeft: true, pressed: false),
+            .thumbstickButton(isLeft: false, pressed: false)
+        ])
+    }
+
+    func testTesterGesturePolicyIsAppliedAndCanBeRestored() throws {
+        let manager = GameControllerManager.shared
+        let previousState = manager.allowsSystemGestures
+        defer { manager.allowsSystemGestures = previousState }
+        let controller = GCController.withExtendedGamepad()
+        let gamepad = try XCTUnwrap(controller.extendedGamepad)
+        let create = try XCTUnwrap(gamepad.buttonOptions)
+        let home = try XCTUnwrap(gamepad.buttonHome)
+
+        manager.allowsSystemGestures = false
+        manager.setupControllerInputHandlers(for: controller)
+        XCTAssertEqual(create.preferredSystemGestureState, .disabled)
+        XCTAssertEqual(home.preferredSystemGestureState, .disabled)
+
+        manager.allowsSystemGestures = true
+        manager.setupControllerInputHandlers(for: controller)
+        XCTAssertEqual(create.preferredSystemGestureState, .enabled)
+        XCTAssertEqual(home.preferredSystemGestureState, .enabled)
+    }
 }

@@ -13,7 +13,7 @@ final class ProPromotionManager {
 
     static let shared = ProPromotionManager()
 
-    /// 앱 시작 때 알림 권한·광고 동의·ATT를 묻는 동안은 팝업을 미룬다.
+    /// 앱 시작 때 알림 권한과 구매 상태를 확인하는 동안은 팝업을 미룬다.
     var isLaunchFlowFinished = false {
         didSet { presentIfNeeded() }
     }
@@ -27,8 +27,8 @@ final class ProPromotionManager {
 
     func controllerDidConnect() {
         guard !isDone else { return }
-        // 평가 요청은 버전당 한 번이라, 그 차례인 실행에서는 Pro 팝업을 건너뛴다.
-        if ControllerModel.isReviewRequestDue {
+        // 평가 요청 차례인 실행에서는 Pro 팝업을 건너뛴다. 한 실행에 두 가지를 같이 띄우지 않는다.
+        if ReviewPromptManager.shared.isDue {
             NSLog("Pro promo skipped for review request")
             finish()
             return
@@ -45,8 +45,7 @@ final class ProPromotionManager {
             finish()
             return
         }
-        guard !AppOpenAdManager.shared.isShowingAd,
-              !RewardedPassManager.shared.isShowingAd,
+        guard !RewardedPassManager.shared.isShowingAd,
               let topViewController = UIApplication.topViewController(),
               !(topViewController is UIAlertController) else { return }
 
@@ -70,7 +69,7 @@ final class ProPromotionManager {
                                           style: .default) { [weak self] _ in
             self?.showRewardedAd(from: viewController)
         }
-        let plansAction = UIAlertAction(title: "See Pro Plans".localized, style: .default) { _ in
+        let plansAction = UIAlertAction(title: "Explore Pro".localized, style: .default) { _ in
             let onboardingVC = IAPOnboardingViewController()
             onboardingVC.modalPresentationStyle = .overFullScreen
             viewController.present(onboardingVC, animated: true)

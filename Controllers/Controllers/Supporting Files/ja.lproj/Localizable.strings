@@ -31,10 +31,6 @@
 "Purchase is completed" = "購入が完了しました。";
 
 // MARK: - IAP
-"/week" = "/週";
-"/month" = "/月";
-"/year" = "/年";
-"No subscription to restore" = "復元できるサブスクリプションがありません。";
 
 // MARK: - Rewarded Pro Pass
 "Watch Ad Pro Pass %@" = "広告を見て%@無料でProを使う";
@@ -46,23 +42,15 @@
 
 // MARK: - Pro Promotion
 "Pro Promo Title" = "ゲーム中もバッテリーをお知らせ";
-"Pro Promo Message %@" = "Proなら、他のアプリを使っている間もコントローラーのバッテリーが%@以下になるとお知らせします。広告も表示されません。";
-"See Pro Plans" = "Proプランを見る";
+"Pro Promo Message %@" = "コントローラの残量が%@以下になると通知します。ライブアクティビティでも残量を確認できます。";
 "Not Now" = "あとで";
-"Pro No Ads" = "広告なしでご利用いただけます。";
 
 // MARK: - Tester & Paywall
 "%@ connected" = "%@に接続中";
 "Controller not connected" = "コントローラー未接続";
 "Upgrade to Pro" = "Proにアップグレード";
-"Already Subscribing !" = "すでに登録済みです！";
-"Month Plan" = "月額プラン";
-"Notifications can also be sent to the controller's battery information during game play" = "ゲームのプレイ中でも、コントローラーのバッテリー残量を通知でお知らせします。";
 "privacy Policy" = "プライバシーポリシー";
-"Start Premium" = "プレミアムを始める";
 "termOfUse" = "利用規約";
-"Week Plan" = "週額プラン";
-"Year Plan" = "年額プラン";
 
 // MARK: - Connection Guide
 "Connect Guide Title" = "コントローラーを接続してください";
@@ -87,10 +75,21 @@
 "App Pro" = "忘れないで！Pro";
 "Pro Active" = "Pro利用中";
 "Free Plan" = "無料プラン";
-"Pro Summary" = "充電通知と広告なしの利用";
+"Pro Summary" = "充電通知とライブアクティビティ";
 "Explore Pro" = "Proを見る";
 "Pro Access Note" = "Proまたは広告視聴パスで利用できます。";
 "Purchases and Info" = "購入と情報";
 "App Info" = "アプリ情報";
 "Battery at a Glance" = "コントローラーの電池をひと目で";
 "Tester Hint" = "ボタンを押すと入力が表示されます";
+"Touchpad" = "タッチパッド";
+"Rate App" = "アプリを評価する";
+"Lifetime Pro" = "Pro 永久ライセンス";
+"One-Time Purchase Forever" = "一度の購入でずっと使えます。";
+"Pro Benefits" = "バッテリー残量が10%、20%、30%、50%のうち選んだ値まで減ると通知します。ライブアクティビティで、ロック画面やDynamic Islandからも残量を確認できます。";
+"Buy Lifetime Pro" = "永久ライセンスを購入";
+"Already Pro" = "すでにProをご利用中です。";
+"No purchases to restore" = "復元できる購入履歴はありません。";
+"Price unavailable" = "価格を取得できません";
+"Retry Price" = "価格を再読み込み";
+"Purchase pending" = "購入の承認を待っています。";
