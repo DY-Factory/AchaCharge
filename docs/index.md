@@ -1,6 +1,6 @@
 # docs/
 
-> AchaCharge 프로젝트의 문서 카탈로그. 루트의 핵심 문서(`CLAUDE.md`, `ARCHITECTURE.md`, `DESIGN.md`)와 본 디렉토리에 누적되는 보조 문서들의 인덱스 역할을 합니다.
+> AchaCharge 프로젝트의 문서 카탈로그. 루트의 에이전트 공용 핵심 문서(`AGENTS.md`, `MEMORY.md`, `ARCHITECTURE.md`, `DESIGN.md`)와 본 디렉토리·리포트에 누적되는 보조 문서들의 인덱스 역할을 합니다.
 
 ## 어디에 무엇이 있나
 
@@ -8,15 +8,19 @@
 
 | 파일 | 역할 | 주 독자 |
 |---|---|---|
-| [../CLAUDE.md](../CLAUDE.md) | 빌드/실행 명령, 코드 컨벤션, 자주 쓰는 패턴 | Claude Code · 개발자 |
+| [../AGENTS.md](../AGENTS.md) | 에이전트 공용 지침 — 빌드/테스트 명령, 코드 컨벤션, 브랜치 정책 | 모든 AI 에이전트 · 개발자 |
+| [../MEMORY.md](../MEMORY.md) | 프로젝트 공용 운영 메모리 — 스토어 ID, 출시 이력, 수익/광고 설정, 지표 스냅샷 | 모든 AI 에이전트 · 운영자 |
+| [../CLAUDE.md](../CLAUDE.md) / [../GEMINI.md](../GEMINI.md) | 도구 호환용 얇은 포인터 (`AGENTS.md` · `MEMORY.md` 참조) | Claude Code · Gemini/Antigravity |
 | [../ARCHITECTURE.md](../ARCHITECTURE.md) | 아키텍처 결정 기록(ADR-lite), 트레이드오프 | 개발자 · 리뷰어 |
-| [../DESIGN.md](../DESIGN.md) | 디자인 토큰 As-Is 인벤토리 + 토큰화 로드맵 | 개발자 · 디자이너 |
+| [../DESIGN.md](../DESIGN.md) | Charcoal/Mint 디자인 토큰·화면 구성·검증 | 개발자 · 디자이너 |
 | [../README.md](../README.md) | 외부용 앱 소개, 지원 기기 | 외부 방문자 |
+| [../reports/](../reports/) | 시장·수요·지표·BM 분석 리포트 | 기획 · 운영 · 개발 |
 
 ### `docs/` 디렉토리 (보조)
 
 | 파일 | 역할 | 주 독자 |
 |---|---|---|
+| [controller-illustration-prompt.txt](controller-illustration-prompt.txt) | 앱 컨트롤러 일러스트의 생성 도구·원본 프롬프트 | 개발자 · 디자이너 |
 | [store-listing.md](store-listing.md) | App Store 등록 정보 현지화 초안 (로케일별 이름·부제·키워드·설명, 영어 스크린샷 문구) | 운영자 |
 
 향후 다음과 같은 주제별 상세 문서가 추가될 수 있습니다:
@@ -38,7 +42,9 @@
 |---|---|
 | 새 아키텍처 결정 (UI 프레임워크, DI, 영속화, IAP 등) | `ARCHITECTURE.md`에 "결정 #N" 형식으로 추가 |
 | 새 디자인 토큰 / 컴포넌트 도입 | `DESIGN.md`의 As-Is 인벤토리 + 명명 규칙 갱신 |
-| 새 빌드 명령 / scheme / 환경 변수 | `CLAUDE.md`의 "빌드 / 실행 / 테스트" 섹션 |
+| 새 빌드 명령 / scheme / 환경 변수 | `AGENTS.md`의 "빌드 / 실행 / 테스트" 섹션 |
+| 출시 이력 / 스토어 설정 / 지표 스냅샷 / 운영 이슈 | `MEMORY.md` |
+| 시장·지표·도메인·BM 분석 리포트 | `reports/{주제}.md` |
 | 특정 주제의 상세 가이드 (시퀀스, FAQ, 트러블슈팅 등) | `docs/{주제}.md` 신규 작성 + 본 인덱스에 등록 |
 | 외부 사용자 안내 (앱 다운로드, 지원 기기 등) | `README.md` |
 
@@ -78,4 +84,4 @@
 
 ---
 
-*기준 브랜치: `claude/happy-chaum-c8de73` · 최종 갱신: 2026-05-20*
+*기준 브랜치: `Feature/charcoal-mint-ui` · 최종 갱신: 2026-12-05*

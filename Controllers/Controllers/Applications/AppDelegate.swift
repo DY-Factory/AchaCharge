@@ -14,8 +14,7 @@ import SwiftyStoreKit
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
     var orientationLock = UIInterfaceOrientationMask.all
-    /// 알림 권한 팝업에 답했는지. SceneDelegate의 앱 시작 흐름이 이 값을 보고 광고 동의·ATT를 묻는다.
-    private(set) var isNotificationAuthorizationAnswered = false
+    private(set) var notificationAuthorizationTask: Task<Void, Never>?
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         registBackgroundTask()
         StoreKitManager.shared.observeTransactionUpdates()
@@ -27,9 +26,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                         SwiftyStoreKit.finishTransaction(purchase.transaction)
                     }
                 case .failed, .purchasing, .deferred:
-                    BGTaskScheduler.shared.cancelAllTaskRequests()
+                    break
                 @unknown default:
-                    BGTaskScheduler.shared.cancelAllTaskRequests()
+                    break
                 }
             }
         }
@@ -37,16 +36,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         #if DEBUG
         // 스크린샷을 찍을 때는 알림 권한 팝업을 띄우지 않는다.
         if ScreenshotFixture.isEnabled {
-            isNotificationAuthorizationAnswered = true
             return true
         }
         #endif
-        Task {
+        notificationAuthorizationTask = Task {
             await requestNotificationAuthorization()
-            isNotificationAuthorizationAnswered = true
         }
         
-        let isSubscribed = UserDefaults.standard.value(forKey: StringKey.IS_SUBSCRIBED) as? Bool
         return true
     }
     
@@ -103,27 +99,23 @@ extension AppDelegate {
     }
     
     private func handleAppRefreshTask(task: BGAppRefreshTask) {
-        // STEP2
-        // Perform background fetch here
-            
-        // Be sure to call the completion handler when the task is complete
-//        scheduleAppRefresh()
+        if PremiumAccess.isActive {
+            scheduleAppRefresh()
+        }
         let queue = OperationQueue()
-        queue.maxConcurrentOperationCount = 1
-        
         let operation = FetchGameControllerOperation(manager: GameControllerManager.shared)
-        queue.addOperation(operation)
         
         task.expirationHandler = {
-            // After all operations are cancelled, the completion block below is called to set the task to complete.
-            queue.cancelAllOperations()
+            operation.cancel()
         }
 
-        operation.completionBlock = {
-            task.setTaskCompleted(success: !operation.isCancelled)
+        operation.completionBlock = { [weak operation] in
+            let completed = operation?.isCancelled == false
+            task.expirationHandler = nil
+            task.setTaskCompleted(success: completed)
         }
 
-        queue.waitUntilAllOperationsAreFinished()
+        queue.addOperation(operation)
     }
     
     // STEP3

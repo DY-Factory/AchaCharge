@@ -8,20 +8,6 @@
 import Foundation
 import StoreKit
 
-enum SubscriptionType: Int {
-    case week = 0
-    case month
-    case yearly
-    
-    var identifier: String {
-        switch self {
-        case .week: "weekly"
-        case .month: "monthly.10percent"
-        case .yearly: "yearly.25percent"
-        }
-    }
-}
-
 public protocol InAppRequest: AnyObject {
     func start()
     func cancel()
@@ -34,7 +20,9 @@ final class StoreKitManager: NSObject {
         return UserDefaults.standard.value(forKey: StringKey.IS_SUBSCRIBED) as? Bool ?? false
     }
     
-    var productIDs: [String] = []
+    private let catalog: ProductIdentifiers
+    var lifetimeProductID: String { catalog.lifetime }
+    var productIDs: [String] { catalog.all }
     private var transactionUpdatesTask: Task<Void, Never>?
 
     private var isAuthorizedForPayments: Bool {
@@ -43,29 +31,18 @@ final class StoreKitManager: NSObject {
     }
     
     private override init() {
-        super.init()
-        print(#function, "StoreKitManager")
-        getProductIdentifiers()
-    }
-}
-
-// MARK: - StoreKit Private Method
-extension StoreKitManager {
-    private func getProductIdentifiers() {
-        guard let url = Bundle.main.url(forResource: "ProductIDs", withExtension: "plist") else { fatalError("Unable to resolve url for in the bundle.") }
-        do {
-            let data = try Data(contentsOf: url)
-            let productIdentifiers = try PropertyListSerialization.propertyList(from: data, options: .mutableContainersAndLeaves, format: nil) as? [String]
-            print("productIdentifiers: \(productIdentifiers)")
-            productIDs = productIdentifiers ?? []
-        } catch let error as NSError {
-            print("\(error.localizedDescription)")
+        guard let url = Bundle.main.url(forResource: "ProductIDs", withExtension: "plist"),
+              let data = try? Data(contentsOf: url),
+              let catalog = try? PropertyListDecoder().decode(ProductIdentifiers.self, from: data) else {
+            preconditionFailure("Missing or invalid ProductIDs.plist")
         }
+        self.catalog = catalog
+        super.init()
     }
 }
 
 // MARK: - Subscription Status (StoreKit 2)
-// 구매는 SwiftyStoreKit(StoreKit 1)로 하고, 구독 여부는 Apple이 서명한 현재 권한으로 판단한다.
+// 구매는 SwiftyStoreKit(StoreKit 1)로 하고, 평생 구매·기존 구독 권한은 Apple이 서명한 현재 권한으로 판단한다.
 // StoreKit 1로 산 구독도 StoreKit 2에서 그대로 조회된다.
 extension StoreKitManager {
     /// 만료·환불된 구독은 currentEntitlements에 포함되지 않는다. 해지했어도 결제 기간이 남았으면 포함된다.
@@ -88,14 +65,16 @@ extension StoreKitManager {
         }
     }
 
-    func restoreSubscription() async {
-        try? await AppStore.sync()
+    @MainActor
+    func restoreSubscription() async throws {
+        try await AppStore.sync()
         await refreshSubscriptionStatus()
+        if isSubscribed { NotificationCenter.default.post(name: .proPassGranted, object: nil) }
     }
 
-    /// 상품 ID별 현지 통화 가격 (예: "$2.99", "€2,99")
+    /// 구매 화면에 표시할 평생 이용권의 현지 가격.
     func displayPrices() async -> [String: String] {
-        let products = (try? await Product.products(for: productIDs)) ?? []
+        let products = (try? await Product.products(for: [lifetimeProductID])) ?? []
         return Dictionary(uniqueKeysWithValues: products.map { ($0.id, $0.displayPrice) })
     }
 }

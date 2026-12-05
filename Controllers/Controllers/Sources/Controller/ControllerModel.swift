@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import StoreKit
 import ControllerKit
 
 final class ControllerModel: ObservableObject {
@@ -28,11 +27,10 @@ final class ControllerModel: ObservableObject {
         addControllerObservers()
         #if DEBUG
         applyScreenshotFixture()
-        // -ACReviewTest YES: 누적 연결 횟수를 2로 맞추고 연결을 한 번 흉내 내 평가 요청 경로를 탄다.
+        // -ACReviewTest YES: 쿨다운을 지우고 배터리 조회 모먼트를 한 번 흉내 내 평가 요청 경로를 탄다.
         if UserDefaults.standard.bool(forKey: "ACReviewTest") {
-            UserDefaults.standard.set(2, forKey: StringKey.CONTROLLER_CONNECT_COUNT)
-            UserDefaults.standard.removeObject(forKey: StringKey.LAST_REVIEW_REQUEST_VERSION)
-            countConnectionAndRequestReview()
+            UserDefaults.standard.removeObject(forKey: StringKey.REVIEW_NEXT_ALLOWED_DATE)
+            Task { @MainActor in ReviewPromptManager.shared.record(.batteryChecked) }
         }
         #endif
     }
@@ -105,10 +103,17 @@ extension ControllerModel: GameControllerDelegate {
         isConnected = true
         updateControllerInfo()
         startLiveActivity()
-        // 횟수를 먼저 세야 Pro 팝업이 이번 실행에 평가 요청 차례인지 알 수 있다.
-        countConnectionAndRequestReview()
-        // 유료 기능을 쓰지 않는 사용자에게 앱 실행 후 첫 연결 때 Pro 소개 팝업을 띄운다.
+        // updateControllerInfo()가 먼저 돌아 hasBatteryInfo가 정해진 뒤 연결 횟수를 센다.
+        let defaults = UserDefaults.standard
+        let count = defaults.integer(forKey: StringKey.CONTROLLER_CONNECT_COUNT) + 1
+        defaults.set(count, forKey: StringKey.CONTROLLER_CONNECT_COUNT)
+        let hasBatteryInfo = self.hasBatteryInfo
         Task { @MainActor in
+            let review = ReviewPromptManager.shared
+            // 배터리 정보가 없는 컨트롤러는 앱이 '안 되는' 순간이라 이번 실행에서는 묻지 않는다.
+            if !hasBatteryInfo { review.sawUnsupportedController = true }
+            else if count >= 2 { review.record(.batteryChecked) }
+            // 평가 차례(isDue)가 먼저 정해진 뒤, 유료 기능을 쓰지 않는 사용자에게 Pro 소개 팝업을 띄울지 정한다.
             ProPromotionManager.shared.controllerDidConnect()
         }
     }
@@ -117,54 +122,6 @@ extension ControllerModel: GameControllerDelegate {
         isConnected = false
         updateControllerInfo()
         LiveActivityManager.shared.end()
-    }
-}
-
-// MARK: - Review Request
-extension ControllerModel {
-    /// 누적 연결 3회 이상이고 이번 버전에 아직 요청하지 않았으면 true.
-    /// 이 값이 true인 실행은 Pro 팝업보다 평가 요청을 먼저 한다. (ProPromotionManager도 이 값을 본다)
-    static var isReviewRequestDue: Bool {
-        let defaults = UserDefaults.standard
-        return defaults.integer(forKey: StringKey.CONTROLLER_CONNECT_COUNT) >= 3
-            && defaults.string(forKey: StringKey.LAST_REVIEW_REQUEST_VERSION) != Bundle.main.versionString
-    }
-
-    /// 연결 횟수를 세고, 세 번째 연결부터 버전당 한 번 평가를 요청한다.
-    private func countConnectionAndRequestReview() {
-        let defaults = UserDefaults.standard
-        let count = defaults.integer(forKey: StringKey.CONTROLLER_CONNECT_COUNT) + 1
-        defaults.set(count, forKey: StringKey.CONTROLLER_CONNECT_COUNT)
-        guard Self.isReviewRequestDue else { return }
-
-        // 연결 직후 2초 기다린 뒤, 시작 흐름(알림·광고 동의·ATT)·광고·다른 화면이 끝나기를 최대 30초 더 기다린다.
-        // 끝내 못 띄우면 횟수를 소모하지 않아 다음 연결에서 다시 시도한다.
-        Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 2_000_000_000)
-            for _ in 0..<60 {
-                if let windowScene = Self.reviewPresentableScene() {
-                    let version = Bundle.main.versionString
-                    defaults.set(version, forKey: StringKey.LAST_REVIEW_REQUEST_VERSION)
-                    NSLog("Review requested (connect count: \(count), version: \(version))")
-                    SKStoreReviewController.requestReview(in: windowScene)
-                    return
-                }
-                try? await Task.sleep(nanoseconds: 500_000_000)
-            }
-            NSLog("Review request skipped (connect count: \(count))")
-        }
-    }
-
-    /// 앱이 활성 상태이고 시작 흐름·광고·모달이 없을 때만 평가를 띄울 화면을 돌려준다.
-    @MainActor
-    private static func reviewPresentableScene() -> UIWindowScene? {
-        guard ProPromotionManager.shared.isLaunchFlowFinished,
-              !AppOpenAdManager.shared.isShowingAd,
-              !RewardedPassManager.shared.isShowingAd,
-              UIApplication.shared.applicationState == .active,
-              let topViewController = UIApplication.topViewController(),
-              topViewController.presentingViewController == nil else { return nil }
-        return topViewController.view.window?.windowScene
     }
 }
 

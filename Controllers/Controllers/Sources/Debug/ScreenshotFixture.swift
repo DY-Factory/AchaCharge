@@ -18,7 +18,7 @@ enum ScreenshotFixture {
     /// 실행 인자는 UserDefaults 의 argument 도메인으로 들어온다.
     private static let arguments = UserDefaults.standard
 
-    /// 켜져 있으면 시작 흐름(알림 권한·광고 동의·ATT·광고·Pro 팝업)을 건너뛴다.
+    /// 켜져 있으면 시작 흐름(알림 권한·구매 상태 갱신·Pro 팝업)을 건너뛴다.
     static var isEnabled: Bool {
         arguments.bool(forKey: "ACScreenshot")
     }

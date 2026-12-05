@@ -22,8 +22,6 @@ class FetchGameControllerOperation: Operation {
             info.controllerCount > 0
         else { return }
 
-        let level = Int(info.batteryLevel * 100)
-
         WidgetSharedState.save(isConnected: true, batteryLevel: info.batteryLevel,
                                batteryState: info.batteryState.rawValue, vendorName: info.vendorName)
 
@@ -31,6 +29,9 @@ class FetchGameControllerOperation: Operation {
         LiveActivityManager.shared.update(batteryLevel: info.batteryLevel,
                                           batteryState: info.batteryState.rawValue)
 
+        guard !isCancelled, info.batteryState == .discharging,
+              (0...1).contains(info.batteryLevel) else { return }
+        let level = Int(info.batteryLevel * 100)
         let threshold = UserDefaults.shared.batteryNotificationThreshold
 
         // 배터리가 사용자가 설정한 임계값 이하일 때만 알림을 발송한다.

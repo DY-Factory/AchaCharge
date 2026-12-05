@@ -13,12 +13,14 @@ enum FetchingProductIDType: String {
 }
 
 enum TestProductIDs: CaseIterable {
+    case lifetime
     case year
     case month
     case week
     
     var identifier: String {
         switch self {
+        case .lifetime: "pro.lifetime"
         case .year: "yearly.25percent"
         case .month: "monthly.10percent"
         case .week: "weekly"

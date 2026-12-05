@@ -14,7 +14,61 @@
 
   ],
   "products" : [
-
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : false,
+      "internalID" : "3287A2F1",
+      "localizations" : [
+        {
+          "description" : "Battery alerts and Live Activities",
+          "displayName" : "Lifetime Pro",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "충전 알림 · 실시간 현황",
+          "displayName" : "Pro 평생 이용권",
+          "locale" : "ko"
+        },
+        {
+          "description" : "充電通知とライブアクティビティ",
+          "displayName" : "Pro 永久ライセンス",
+          "locale" : "ja"
+        },
+        {
+          "description" : "Avisos de batería y actividades en directo",
+          "displayName" : "Pro de por vida",
+          "locale" : "es_MX"
+        },
+        {
+          "description" : "Alertas de bateria e Atividades ao Vivo",
+          "displayName" : "Pro vitalício",
+          "locale" : "pt_BR"
+        },
+        {
+          "description" : "Уведомления о заряде и Эфир активности",
+          "displayName" : "Pro навсегда",
+          "locale" : "ru"
+        },
+        {
+          "description" : "Pil uyarıları ve Canlı Etkinlikler",
+          "displayName" : "Ömür Boyu Pro",
+          "locale" : "tr"
+        },
+        {
+          "description" : "Alertes de batterie et activités en direct",
+          "displayName" : "Pro à vie",
+          "locale" : "fr_FR"
+        },
+        {
+          "description" : "Akkuwarnungen und Live-Aktivitäten",
+          "displayName" : "Pro auf Lebenszeit",
+          "locale" : "de_DE"
+        }
+      ],
+      "productID" : "pro.lifetime",
+      "referenceName" : "AchaCharge Pro Lifetime",
+      "type" : "NonConsumable"
+    }
   ],
   "settings" : {
     "_applicationInternalID" : "6450749898",

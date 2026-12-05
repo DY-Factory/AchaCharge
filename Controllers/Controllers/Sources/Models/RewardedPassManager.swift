@@ -2,14 +2,14 @@
 //  RewardedPassManager.swift
 //  Controllers
 //
-//  보상형 광고를 끝까지 보면 일정 시간 동안 프리미엄 기능(백그라운드 충전 알림, Live Activity, 광고 제거)을 열어 준다.
+//  보상형 광고를 끝까지 보면 일정 시간 동안 프리미엄 기능(백그라운드 충전 알림, Live Activity)을 열어 준다.
 //  광고를 요청하기 전의 동의·ATT는 AdConsentManager가 맡는다.
 //
 
 import UIKit
 import GoogleMobileAds
 
-/// 유료 기능을 쓸 수 있는지. 구독 중이거나 광고 이용권이 남아 있으면 true
+/// 유료 기능을 쓸 수 있는지. 평생 구매·활성 구독 또는 광고 이용권이 남아 있으면 true
 enum PremiumAccess {
     static var isActive: Bool {
         StoreKitManager.shared.isSubscribed || RewardedPassManager.isPassActive
@@ -17,7 +17,7 @@ enum PremiumAccess {
 }
 
 extension Notification.Name {
-    /// 광고 이용권을 받아 유료 기능이 새로 열렸을 때
+    /// 구매·복원·광고 이용권으로 유료 기능이 새로 열렸을 때
     static let proPassGranted = Notification.Name("proPassGranted")
 }
 
@@ -49,7 +49,7 @@ final class RewardedPassManager: NSObject {
     private var didEarnReward = false
     private var dismissContinuation: CheckedContinuation<Outcome, Never>?
 
-    /// 광고를 불러오거나 보여 주는 동안 true. 이때는 앱 오프닝 광고·Pro 팝업을 띄우지 않는다.
+    /// 광고를 불러오거나 보여 주는 동안 true. 이때는 Pro 팝업을 띄우지 않는다.
     private(set) var isShowingAd = false
 
     private override init() {
@@ -89,6 +89,7 @@ extension RewardedPassManager {
     /// 동의·ATT를 거쳐 광고를 불러와 보여 준다. 끝까지 보면 이용권을 저장한다.
     @MainActor
     func showRewardedAd(from viewController: UIViewController) async -> Outcome {
+        guard !PremiumAccess.isActive, !isShowingAd else { return .unavailable }
         isShowingAd = true
         defer { isShowingAd = false }
         guard await AdConsentManager.shared.prepare(from: viewController) else { return .unavailable }
@@ -131,12 +132,6 @@ extension RewardedPassManager {
 
 // MARK: - FullScreenContentDelegate
 extension RewardedPassManager: FullScreenContentDelegate {
-    @MainActor
-    func adDidRecordClick(_ ad: FullScreenPresentingAd) {
-        // 광고를 눌러 App Store 등에 갔다 돌아올 때 앱 오프닝 광고가 바로 뜨지 않게 한다.
-        AppOpenAdManager.shared.skipNextAd()
-    }
-
     @MainActor
     func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) {
         finishPresentation(didEarnReward ? .rewarded : .dismissedEarly)
