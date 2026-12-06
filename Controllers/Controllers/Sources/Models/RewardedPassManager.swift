@@ -109,6 +109,32 @@ extension RewardedPassManager {
         return outcome
     }
 
+    /// 로딩 인디케이터와 결과 안내창까지 포함해 보상형 광고 흐름을 한 번에 실행한다.
+    @MainActor
+    func presentRewardedAdFlow(from viewController: UIViewController? = UIApplication.topViewController(),
+                               completion: ((Outcome) -> Void)? = nil) {
+        guard let presenter = viewController else { return }
+        let indicatorView = UIActivityIndicatorView(style: .large)
+        indicatorView.color = .white
+        indicatorView.backgroundColor = UIColor.black.withAlphaComponent(0.4)
+        if let window = presenter.view.window {
+            indicatorView.frame = window.bounds
+            indicatorView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            window.addSubview(indicatorView)
+        }
+        indicatorView.startAnimating()
+
+        Task {
+            let outcome = await showRewardedAd(from: presenter)
+            indicatorView.removeFromSuperview()
+            let alert = UIAlertController(title: nil, message: outcome.message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "Ok!".localized, style: .default) { _ in
+                completion?(outcome)
+            })
+            presenter.present(alert, animated: true)
+        }
+    }
+
     @MainActor
     private func present(_ ad: RewardedAd, from viewController: UIViewController) async -> Outcome {
         await withCheckedContinuation { continuation in

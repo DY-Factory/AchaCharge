@@ -67,7 +67,7 @@ swift test --package-path Controllers/ControllerKit
   `e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.controller.battery"]`
 - DEBUG 실행 인자 ([ScreenshotFixture.swift](Controllers/Controllers/Sources/Debug/ScreenshotFixture.swift)):
   - `-ACScreenshot YES`: 시작 팝업·광고 생략, 실제 컨트롤러 이벤트 무시
-  - `-ACMockBattery 0.42` (`-1`이면 배터리 정보 없음), `-ACMockCharging YES`, `-ACMockVendor "<이름>"` (Xbox 포함 시 Xbox 배치), `-ACTab controller|tester|setting`, `-ACPaywall YES`, `-ACMockInput YES`
+  - `-ACMockBattery 0.42` (`-1`이면 배터리 정보 없음), `-ACMockCharging YES`, `-ACMockVendor "<이름>"` (Xbox 포함 시 Xbox 배치), `-ACTab controller|tester|setting`, `-ACPaywall YES`, `-ACMockInput YES`, `-ACMockLiveActivity YES`
   - `-ACReviewTest YES`: 평가 요청 쿨다운(`REVIEW_NEXT_ALLOWED_DATE`)을 지우고 `batteryChecked` 모먼트를 한 번 실행. `-ACScreenshot` 없이 실행해야 시작 흐름이 끝나 시트가 뜬다. 로그 `Review requested (moment: batteryChecked)` 확인
   - `-ACScreenshot YES`는 모든 자동 평가 요청을 막는다(`-ACMockInput YES` 테스터 입력이 점검 완료 문턱 6개를 넘어도 요청하지 않음)
 

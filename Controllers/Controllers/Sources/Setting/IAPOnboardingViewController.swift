@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import SwiftUI
 import SwiftyStoreKit
 
 final class IAPOnboardingViewController: UIViewController {
@@ -66,7 +67,9 @@ final class IAPOnboardingViewController: UIViewController {
         label.adjustsFontForContentSizeCategory = true
         label.textAlignment = .center
         label.textColor = .label
-        label.font = IAPOnboardingViewController.boldFont(.largeTitle)
+        label.font = IAPOnboardingViewController.boldFont(.title1)
+        label.setContentCompressionResistancePriority(.required, for: .vertical)
+        label.setContentHuggingPriority(.required, for: .vertical)
         
         return label
     }()
@@ -79,11 +82,24 @@ final class IAPOnboardingViewController: UIViewController {
         label.numberOfLines = 0
         label.lineBreakMode = .byWordWrapping
         label.textAlignment = .center
-        label.textColor = .label
-        label.font = .preferredFont(forTextStyle: .title3)
+        label.textColor = .secondaryLabel
+        label.font = .preferredFont(forTextStyle: .subheadline)
         label.adjustsFontForContentSizeCategory = true
+        label.setContentCompressionResistancePriority(.required, for: .vertical)
+        label.setContentHuggingPriority(.required, for: .vertical)
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         
         return label
+    }()
+
+    private lazy var previewHost: UIHostingController<LiveActivityPreviewCard> = {
+        let host = UIHostingController(rootView: LiveActivityPreviewCard())
+        host.view.backgroundColor = .clear
+        host.view.translatesAutoresizingMaskIntoConstraints = false
+        if #available(iOS 16.0, *) {
+            host.sizingOptions = [.intrinsicContentSize]
+        }
+        return host
     }()
     
     private let priceLabel = UILabel()
@@ -100,14 +116,16 @@ final class IAPOnboardingViewController: UIViewController {
             label.textAlignment = .center
             label.numberOfLines = 0
             label.adjustsFontForContentSizeCategory = true
+            label.setContentCompressionResistancePriority(.required, for: .vertical)
+            label.setContentHuggingPriority(.required, for: .vertical)
         }
         let card = UIStackView(arrangedSubviews: [title, detail, priceLabel])
         card.axis = .vertical
-        card.spacing = 8
+        card.spacing = 6
         card.isLayoutMarginsRelativeArrangement = true
-        card.directionalLayoutMargins = .init(top: 20, leading: 16, bottom: 20, trailing: 16)
+        card.directionalLayoutMargins = .init(top: 16, leading: 16, bottom: 16, trailing: 16)
         card.backgroundColor = UIColor(named: "CardBackground")
-        card.layer.cornerRadius = 12
+        card.layer.cornerRadius = 16
         return card
     }()
 
@@ -148,14 +166,17 @@ final class IAPOnboardingViewController: UIViewController {
     
     /// 광고를 끝까지 보면 일정 시간 Pro 기능을 쓸 수 있다.
     private lazy var rewardedPassButton: UIButton = {
-        var configuration = UIButton.Configuration.plain()
+        var configuration = UIButton.Configuration.tinted()
         configuration.image = UIImage(systemName: "play.rectangle.fill")
         configuration.imagePadding = 8
-        configuration.baseForegroundColor = .secondaryLabel
+        configuration.baseForegroundColor = UIColor(named: "AccentColor") ?? .label
+        configuration.baseBackgroundColor = UIColor(named: "MintAccent")?.withAlphaComponent(0.22)
         configuration.cornerStyle = .medium
+        configuration.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 14, bottom: 10, trailing: 14)
         
         let button = UIButton(configuration: configuration)
         button.translatesAutoresizingMaskIntoConstraints = false
+        button.accessibilityIdentifier = "paywall.rewardedPass"
         button.addTarget(self, action: #selector(tappedRewardedPassButton), for: .touchUpInside)
         
         return button
@@ -211,6 +232,14 @@ final class IAPOnboardingViewController: UIViewController {
     private let store = StoreKitManager.shared
     private var hasPrice = false
 
+    @MainActor
+    static func present(from viewController: UIViewController? = UIApplication.topViewController()) {
+        guard let presenter = viewController, !(presenter is IAPOnboardingViewController) else { return }
+        let controller = IAPOnboardingViewController()
+        controller.modalPresentationStyle = .overFullScreen
+        presenter.present(controller, animated: true)
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         initLayout()
@@ -243,14 +272,16 @@ extension IAPOnboardingViewController {
     }
 
     private func addConstraints() {
+        addChild(previewHost)
         let links = UIStackView(arrangedSubviews: [restoreButton, termOfUseButton, privacyPolicyButton, adPrivacyButton])
         links.axis = .vertical
         links.alignment = .center
-        let content = UIStackView(arrangedSubviews: [titleLabel, infoLabel, lifetimeCard, links])
+        let content = UIStackView(arrangedSubviews: [titleLabel, infoLabel, previewHost.view, lifetimeCard, links])
         content.axis = .vertical
-        content.spacing = 20
+        content.spacing = 16
         content.translatesAutoresizingMaskIntoConstraints = false
         scrollContentsView.addSubview(content)
+        previewHost.didMove(toParent: self)
         let safe = view.safeAreaLayoutGuide
         let preferredWidth = content.widthAnchor.constraint(equalTo: safe.widthAnchor, constant: -32)
         preferredWidth.priority = .defaultHigh
@@ -272,6 +303,7 @@ extension IAPOnboardingViewController {
             content.bottomAnchor.constraint(equalTo: scrollContentsView.bottomAnchor, constant: -12),
             content.centerXAnchor.constraint(equalTo: scrollContentsView.centerXAnchor),
             content.widthAnchor.constraint(lessThanOrEqualToConstant: 560),
+            content.widthAnchor.constraint(lessThanOrEqualTo: safe.widthAnchor, constant: -32),
             preferredWidth,
             premiumContentsView.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
             premiumContentsView.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
@@ -280,11 +312,11 @@ extension IAPOnboardingViewController {
             startPremiumButton.centerXAnchor.constraint(equalTo: premiumContentsView.centerXAnchor),
             startPremiumButton.widthAnchor.constraint(equalTo: content.widthAnchor),
             startPremiumButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 52),
-            rewardedPassButton.topAnchor.constraint(equalTo: startPremiumButton.bottomAnchor, constant: 4),
+            rewardedPassButton.topAnchor.constraint(equalTo: startPremiumButton.bottomAnchor, constant: 8),
             rewardedPassButton.leadingAnchor.constraint(equalTo: startPremiumButton.leadingAnchor),
             rewardedPassButton.trailingAnchor.constraint(equalTo: startPremiumButton.trailingAnchor),
-            rewardedPassButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
-            rewardedPassButton.bottomAnchor.constraint(equalTo: premiumContentsView.bottomAnchor, constant: -4),
+            rewardedPassButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 46),
+            rewardedPassButton.bottomAnchor.constraint(equalTo: premiumContentsView.bottomAnchor, constant: -6),
             dimmedView.topAnchor.constraint(equalTo: view.topAnchor),
             dimmedView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             dimmedView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
