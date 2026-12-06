@@ -29,17 +29,67 @@
 "Ok!" = "확인";
 "Done" = "완료";
 "Purchase is completed" = "구매가 완료되었습니다.";
-"Already Subscribing !" = "이미 구독하셨습니다 !";
 // MARK: - IAP
-"Notifications can also be sent to the controller's battery information during game play" = "게임 플레이 중에도 컨트롤러의 배터리를 알림을 통해 전달 받을 수 있습니다.";
 
-"Week Plan" = "주간 플랜";
-"Month Plan" = "월간 플랜";
-"Year Plan" = "연간 플랜";
-"Start Premium" = "프리미엄 시작하기";
 "termOfUse" = "이용약관";
 "privacy Policy" = "개인정보 처리방침";
-"/week" = "/주";
-"/month" = "/월";
-"/year" = "/연";
-"No subscription to restore" = "복원할 구독이 없습니다.";
+
+// MARK: - Rewarded Pro Pass
+"Watch Ad Pro Pass %@" = "광고 보고 %@ 무료로 Pro 쓰기";
+"Pro Pass Active %@" = "%@까지 Pro 이용 중";
+"Pro Pass Granted %@" = "%@ 동안 Pro 기능을 쓸 수 있어요.";
+"Ad Not Completed" = "광고를 끝까지 봐야 이용권을 받을 수 있어요.";
+"Ad Not Available" = "지금은 광고를 불러올 수 없어요. 잠시 후 다시 시도해 주세요.";
+"Ad Privacy Settings" = "광고 개인정보 설정";
+
+// MARK: - Pro Promotion
+"Pro Promo Title" = "게임하는 동안 배터리 알림 받기";
+"Pro Promo Message %@" = "컨트롤러 배터리가 %@ 이하로 떨어지면 알려 드려요. 실시간 현황으로 잔량도 확인할 수 있어요.";
+"Not Now" = "나중에";
+
+// MARK: - Tester & Paywall
+"%@ connected" = "%@ 연결됨";
+"Controller not connected" = "컨트롤러 연결 안됨";
+"Upgrade to Pro" = "Pro로 업그레이드";
+
+// MARK: - Connection Guide
+"Connect Guide Title" = "컨트롤러를 연결하세요";
+"Connect Guide Subtitle" = "한 번만 페어링하면 배터리 잔량이 여기에 표시돼요.";
+"Connect Guide Step 1" = "라이트 바가 깜빡일 때까지 PS 버튼과 만들기(Create) 버튼을 함께 길게 누르세요.";
+"Connect Guide Step 2" = "설정 > Bluetooth에서 \"DualSense Wireless Controller\"를 선택하세요.";
+"Connect Guide Step 3" = "연결되면 여기에 배터리가 자동으로 표시돼요.";
+"Connect Guide Waiting" = "연결을 기다리는 중…";
+"Connect Guide Support Note" = "공식 지원: DualSense. 다른 컨트롤러는 배터리 정보가 표시되지 않을 수 있어요.";
+"No Battery Info" = "이 컨트롤러는 배터리 정보를 제공하지 않아요";
+"Charging" = "충전 중";
+
+// MARK: - Charcoal / Mint UI
+"Connected" = "연결됨";
+"Connection Pending" = "연결 대기";
+"Charge Alerts" = "충전 알림";
+"Alert Below %@" = "%@ 이하에서 알림";
+"Battery Level" = "배터리 잔량";
+"Pairing Mode" = "페어링 모드 켜기";
+"Bluetooth Pairing" = "블루투스에서 연결";
+"Connection Complete" = "연결 완료";
+"App Pro" = "아차 충전 Pro";
+"Pro Active" = "Pro 이용 중";
+"Free Plan" = "무료 이용 중";
+"Pro Summary" = "충전 알림 · 실시간 현황";
+"Explore Pro" = "Pro 알아보기";
+"Pro Access Note" = "Pro 또는 광고 시청 이용권으로 사용할 수 있어요.";
+"Purchases and Info" = "구매 및 정보";
+"App Info" = "앱 정보";
+"Battery at a Glance" = "컨트롤러 배터리를 한눈에";
+"Tester Hint" = "버튼을 누르면 입력이 표시돼요";
+"Touchpad" = "터치패드";
+"Rate App" = "앱 평가하기";
+"Lifetime Pro" = "Pro 평생 이용권";
+"One-Time Purchase Forever" = "한 번 구매하면 평생 사용할 수 있어요.";
+"Pro Benefits" = "배터리가 10%, 20%, 30%, 50% 중 선택한 잔량에 도달하면 알려 드려요. 잠금 화면과 Dynamic Island에서도 실시간 현황으로 잔량을 확인하세요.";
+"Buy Lifetime Pro" = "평생 이용권 구매";
+"Already Pro" = "이미 Pro를 이용 중이에요.";
+"No purchases to restore" = "복원할 구매 내역이 없어요.";
+"Price unavailable" = "가격을 불러올 수 없어요";
+"Retry Price" = "가격 다시 불러오기";
+"Purchase pending" = "구매 승인 대기 중이에요.";

@@ -14,6 +14,7 @@ import SwiftyStoreKit
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
     var orientationLock = UIInterfaceOrientationMask.all
+    private(set) var notificationAuthorizationTask: Task<Void, Never>?
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         registBackgroundTask()
         StoreKitManager.shared.observeTransactionUpdates()
@@ -25,16 +26,23 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                         SwiftyStoreKit.finishTransaction(purchase.transaction)
                     }
                 case .failed, .purchasing, .deferred:
-                    BGTaskScheduler.shared.cancelAllTaskRequests()
+                    break
                 @unknown default:
-                    BGTaskScheduler.shared.cancelAllTaskRequests()
+                    break
                 }
             }
         }
         
-        requestNotificationAuthorization()
+        #if DEBUG
+        // 스크린샷을 찍을 때는 알림 권한 팝업을 띄우지 않는다.
+        if ScreenshotFixture.isEnabled {
+            return true
+        }
+        #endif
+        notificationAuthorizationTask = Task {
+            await requestNotificationAuthorization()
+        }
         
-        let isSubscribed = UserDefaults.standard.value(forKey: StringKey.IS_SUBSCRIBED) as? Bool
         return true
     }
     
@@ -59,15 +67,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 // MARK: - Push Notifications Method
 extension AppDelegate {
-    private func requestNotificationAuthorization() {
-        
+    /// 사용자가 답할 때까지 기다린다. 이미 답했으면 바로 끝난다.
+    private func requestNotificationAuthorization() async {
         let center = UNUserNotificationCenter.current()
-        center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
-            if let error = error {
-                print(error.localizedDescription)
-            }
-            
+        do {
+            let granted = try await center.requestAuthorization(options: [.alert, .sound, .badge])
             print("Permission granted: \(granted)")
+        } catch {
+            print(error.localizedDescription)
         }
     }
 }
@@ -81,35 +88,34 @@ extension AppDelegate {
         BGTaskScheduler.shared.register(forTaskWithIdentifier: StringKey.BATTERY_IDENTIFIER, using: nil) { task in
             // Perform your background fetch here
             
-            print(#function, "isSubscribed:", StoreKitManager.shared.isSubscribed)
-            if StoreKitManager.shared.isSubscribed {
+            print(#function, "isPremiumActive:", PremiumAccess.isActive)
+            if PremiumAccess.isActive {
                 self.handleAppRefreshTask(task: task as! BGAppRefreshTask)
+            } else {
+                // 광고 이용권이 끝났거나 구독이 만료됐다. 할 일 없이 바로 끝낸다.
+                task.setTaskCompleted(success: true)
             }
         }
     }
     
     private func handleAppRefreshTask(task: BGAppRefreshTask) {
-        // STEP2
-        // Perform background fetch here
-            
-        // Be sure to call the completion handler when the task is complete
-//        scheduleAppRefresh()
+        if PremiumAccess.isActive {
+            scheduleAppRefresh()
+        }
         let queue = OperationQueue()
-        queue.maxConcurrentOperationCount = 1
-        
         let operation = FetchGameControllerOperation(manager: GameControllerManager.shared)
-        queue.addOperation(operation)
         
         task.expirationHandler = {
-            // After all operations are cancelled, the completion block below is called to set the task to complete.
-            queue.cancelAllOperations()
+            operation.cancel()
         }
 
-        operation.completionBlock = {
-            task.setTaskCompleted(success: !operation.isCancelled)
+        operation.completionBlock = { [weak operation] in
+            let completed = operation?.isCancelled == false
+            task.expirationHandler = nil
+            task.setTaskCompleted(success: completed)
         }
 
-        queue.waitUntilAllOperationsAreFinished()
+        queue.addOperation(operation)
     }
     
     // STEP3

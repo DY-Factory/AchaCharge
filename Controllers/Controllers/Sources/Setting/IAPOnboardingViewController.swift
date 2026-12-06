@@ -61,10 +61,12 @@ final class IAPOnboardingViewController: UIViewController {
         let label = UILabel()
         
         label.translatesAutoresizingMaskIntoConstraints = false
-        label.text = "Upgrade to Pro"
+        label.text = "Upgrade to Pro".localized
+        label.numberOfLines = 0
+        label.adjustsFontForContentSizeCategory = true
         label.textAlignment = .center
         label.textColor = .label
-        label.font = .systemFont(ofSize: 40)
+        label.font = IAPOnboardingViewController.boldFont(.largeTitle)
         
         return label
     }()
@@ -73,58 +75,49 @@ final class IAPOnboardingViewController: UIViewController {
         let label = UILabel()
         
         label.translatesAutoresizingMaskIntoConstraints = false
-        label.text = "Notifications can also be sent to the controller's battery information during game play".localized
+        label.text = "Pro Benefits".localized
         label.numberOfLines = 0
         label.lineBreakMode = .byWordWrapping
         label.textAlignment = .center
         label.textColor = .label
-        label.font = .systemFont(ofSize: 26)
+        label.font = .preferredFont(forTextStyle: .title3)
+        label.adjustsFontForContentSizeCategory = true
         
         return label
     }()
     
-    private lazy var weeklyButton: ImageButton = {
-        let button = ImageButton()
-        
-        button.translatesAutoresizingMaskIntoConstraints = false
-        button.tag = SubscriptionType.week.rawValue
-        button.addTarget(self, action: #selector(tappedButton), for: .touchUpInside)
-        button.setTitle("Week Plan".localized, for: .normal)
-        button.setTitleColor(.label, for: .normal)
-        button.layer.cornerRadius = 10
-        button.backgroundColor = .systemBackground
-        button.isSelected = true
+    private let priceLabel = UILabel()
+    private lazy var lifetimeCard: UIStackView = {
+        let title = UILabel()
+        title.text = "Lifetime Pro".localized
+        title.font = Self.boldFont(.title2)
+        let detail = UILabel()
+        detail.text = "One-Time Purchase Forever".localized
+        detail.font = .preferredFont(forTextStyle: .body)
+        detail.textColor = .secondaryLabel
+        priceLabel.font = Self.boldFont(.title3)
+        for label in [title, detail, priceLabel] {
+            label.textAlignment = .center
+            label.numberOfLines = 0
+            label.adjustsFontForContentSizeCategory = true
+        }
+        let card = UIStackView(arrangedSubviews: [title, detail, priceLabel])
+        card.axis = .vertical
+        card.spacing = 8
+        card.isLayoutMarginsRelativeArrangement = true
+        card.directionalLayoutMargins = .init(top: 20, leading: 16, bottom: 20, trailing: 16)
+        card.backgroundColor = UIColor(named: "CardBackground")
+        card.layer.cornerRadius = 12
+        return card
+    }()
+
+    private lazy var restoreButton: UIButton = {
+        let button = UIButton(type: .system)
+        button.setTitle("restorepurchase".localized, for: .normal)
+        button.addTarget(self, action: #selector(tappedRestore), for: .touchUpInside)
         return button
     }()
-    
-    private lazy var monthlyButton: ImageButton = {
-        let button = ImageButton()
-        
-        button.translatesAutoresizingMaskIntoConstraints = false
-        button.tag = SubscriptionType.month.rawValue
-        button.addTarget(self, action: #selector(tappedButton), for: .touchUpInside)
-        button.setTitle("Month Plan".localized, for: .normal)
-        button.setTitleColor(.label, for: .normal)
-        button.layer.cornerRadius = 10
-        button.backgroundColor = .systemBackground
-        
-        return button
-    }()
-    
-    private lazy var yearlyButton: ImageButton = {
-        let button = ImageButton()
-        
-        button.translatesAutoresizingMaskIntoConstraints = false
-        button.tag = SubscriptionType.yearly.rawValue
-        button.addTarget(self, action: #selector(tappedButton), for: .touchUpInside)
-        button.setTitle("Year Plan".localized, for: .normal)
-        button.setTitleColor(.label, for: .normal)
-        button.layer.cornerRadius = 10
-        button.backgroundColor = .systemBackground
-        
-        return button
-    }()
-    
+
     private lazy var termOfUseButton: UIButton = {
         let button = UIButton()
         
@@ -133,6 +126,8 @@ final class IAPOnboardingViewController: UIViewController {
         button.setTitle("termOfUse".localized, for: .normal)
         button.setTitleColor(.label, for: .normal)
         button.setUnderline()
+        button.titleLabel?.adjustsFontSizeToFitWidth = true
+        button.titleLabel?.minimumScaleFactor = 0.7
         
         return button
     }()
@@ -145,6 +140,38 @@ final class IAPOnboardingViewController: UIViewController {
         button.setTitle("privacy Policy".localized, for: .normal)
         button.setTitleColor(.label, for: .normal)
         button.setUnderline()
+        button.titleLabel?.adjustsFontSizeToFitWidth = true
+        button.titleLabel?.minimumScaleFactor = 0.7
+        
+        return button
+    }()
+    
+    /// 광고를 끝까지 보면 일정 시간 Pro 기능을 쓸 수 있다.
+    private lazy var rewardedPassButton: UIButton = {
+        var configuration = UIButton.Configuration.plain()
+        configuration.image = UIImage(systemName: "play.rectangle.fill")
+        configuration.imagePadding = 8
+        configuration.baseForegroundColor = .secondaryLabel
+        configuration.cornerStyle = .medium
+        
+        let button = UIButton(configuration: configuration)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.addTarget(self, action: #selector(tappedRewardedPassButton), for: .touchUpInside)
+        
+        return button
+    }()
+    
+    /// EU·영국 등 광고 동의가 필요한 지역에서만 보인다.
+    private lazy var adPrivacyButton: UIButton = {
+        let button = UIButton()
+        
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.addTarget(self, action: #selector(tappedAdPrivacyButton), for: .touchUpInside)
+        button.setTitle("Ad Privacy Settings".localized, for: .normal)
+        button.setTitleColor(.secondaryLabel, for: .normal)
+        button.titleLabel?.font = .systemFont(ofSize: 14)
+        button.setUnderline()
+        button.isHidden = true
         
         return button
     }()
@@ -153,7 +180,8 @@ final class IAPOnboardingViewController: UIViewController {
         let view = UIView()
         view.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(startPremiumButton)
-        view.backgroundColor = .systemBackground
+        view.addSubview(rewardedPassButton)
+        view.backgroundColor = UIColor(named: "AppBackground")
         return view
     }()
     
@@ -162,164 +190,110 @@ final class IAPOnboardingViewController: UIViewController {
         
         button.translatesAutoresizingMaskIntoConstraints = false
         button.addTarget(self, action: #selector(tappedStartPreminumButton), for: .touchUpInside)
-        button.setTitle("Start Premium".localized, for: .normal)
+        button.accessibilityIdentifier = "paywall.purchase"
+        button.setTitle("Buy Lifetime Pro".localized, for: .normal)
         button.titleLabel?.font = UIFont.boldSystemFont(ofSize: 20)
         button.tintColor = .label
         button.layer.cornerRadius = 10
-        button.backgroundColor = .systemPink
+        button.backgroundColor = UIColor(named: "MintAccent")
+        button.setTitleColor(UIColor(red: 0.04, green: 0.22, blue: 0.18, alpha: 1), for: .normal)
         
         return button
     }()
     
-    private lazy var priceLabel: UILabel = {
-        let label = UILabel()
-        
-        label.translatesAutoresizingMaskIntoConstraints = false
-        label.text = priceInfo
-        label.numberOfLines = 0
-        label.lineBreakMode = .byWordWrapping
-        label.textAlignment = .center
-        label.textColor = .label
-        label.font = .systemFont(ofSize: 25)
-        
-        return label
-    }()
+    private static func boldFont(_ style: UIFont.TextStyle) -> UIFont {
+        let base = UIFont.preferredFont(forTextStyle: style)
+        let descriptor = base.fontDescriptor.withSymbolicTraits(.traitBold) ?? base.fontDescriptor
+        return UIFont(descriptor: descriptor, size: 0)
+    }
     
     // MARK: - Properties
-    private let storKitManager: StoreKitManager = StoreKitManager.shared
-    private var priceInfo: String = "" {
-        didSet {
-            priceLabel.text = priceInfo
-        }
-    }
-
-    /// 상품 ID별 현지 통화 가격. App Store에서 받아온다.
-    private var displayPrices: [String: String] = [:] {
-        didSet { updatePriceInfo() }
-    }
-
-    private var subscriptionType: SubscriptionType = .week {
-        didSet { updatePriceInfo() }
-    }
+    private let store = StoreKitManager.shared
+    private var hasPrice = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
-
         initLayout()
-        Task { displayPrices = await storKitManager.displayPrices() }
+        updateRewardedPassButton()
+        Task { await loadPrice() }
     }
 
-    private func updatePriceInfo() {
-        guard let price = displayPrices[subscriptionType.identifier] else {
-            priceInfo = ""
-            return
-        }
-        switch subscriptionType {
-        case .week: priceInfo = price + " " + "/week".localized
-        case .month: priceInfo = price + " " + "/month".localized
-        case .yearly: priceInfo = price + " " + "/year".localized
-        }
+    private func loadPrice() async {
+        startPremiumButton.isEnabled = false
+        let prices = await store.displayPrices()
+        let price = prices[store.lifetimeProductID]
+        priceLabel.text = price ?? "Price unavailable".localized
+        startPremiumButton.setTitle((price == nil ? "Retry Price" : "Buy Lifetime Pro").localized, for: .normal)
+        startPremiumButton.isEnabled = true
+        hasPrice = price != nil
     }
 }
 
 extension IAPOnboardingViewController {
     private func initLayout() {
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = UIColor(named: "AppBackground")
         addSubViews()
         addConstraints()
     }
     
     private func addSubViews() {
-        [scrollView, premiumContentsView, priceLabel, closeButton, dimmedView].forEach { view.addSubview($0) }
+        [scrollView, premiumContentsView, closeButton, dimmedView].forEach { view.addSubview($0) }
         dimmedView.addSubview(indicatorView)
         scrollView.addSubview(scrollContentsView)
-        [titleLabel, infoLabel, monthlyButton, weeklyButton, yearlyButton, termOfUseButton, privacyPolicyButton].forEach { scrollContentsView.addSubview($0) }
     }
-    
+
     private func addConstraints() {
+        let links = UIStackView(arrangedSubviews: [restoreButton, termOfUseButton, privacyPolicyButton, adPrivacyButton])
+        links.axis = .vertical
+        links.alignment = .center
+        let content = UIStackView(arrangedSubviews: [titleLabel, infoLabel, lifetimeCard, links])
+        content.axis = .vertical
+        content.spacing = 20
+        content.translatesAutoresizingMaskIntoConstraints = false
+        scrollContentsView.addSubview(content)
+        let safe = view.safeAreaLayoutGuide
+        let preferredWidth = content.widthAnchor.constraint(equalTo: safe.widthAnchor, constant: -32)
+        preferredWidth.priority = .defaultHigh
         NSLayoutConstraint.activate([
-            dimmedView.topAnchor.constraint(equalTo: view.topAnchor),
-            dimmedView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            dimmedView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            dimmedView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            
-            indicatorView.centerYAnchor.constraint(equalTo: dimmedView.centerYAnchor),
-            indicatorView.centerXAnchor.constraint(equalTo: dimmedView.centerXAnchor),
-            indicatorView.widthAnchor.constraint(equalToConstant: 240),
-            indicatorView.heightAnchor.constraint(equalToConstant: 240),
-            
-            closeButton.topAnchor.constraint(equalTo: scrollContentsView.safeAreaLayoutGuide.topAnchor),
-            closeButton.trailingAnchor.constraint(equalTo: scrollContentsView.trailingAnchor),
-            closeButton.widthAnchor.constraint(equalToConstant: 100),
-            closeButton.heightAnchor.constraint(equalToConstant: 100),
-            
-            scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            scrollView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
-            scrollView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
-            
+            closeButton.topAnchor.constraint(equalTo: safe.topAnchor),
+            closeButton.trailingAnchor.constraint(equalTo: safe.trailingAnchor, constant: -8),
+            closeButton.widthAnchor.constraint(equalToConstant: 44),
+            closeButton.heightAnchor.constraint(equalToConstant: 44),
+            scrollView.topAnchor.constraint(equalTo: closeButton.bottomAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: premiumContentsView.topAnchor),
             scrollContentsView.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
+            scrollContentsView.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
             scrollContentsView.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
             scrollContentsView.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
-            scrollContentsView.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
-            scrollContentsView.widthAnchor.constraint(equalTo: scrollView.widthAnchor),
-            
-            premiumContentsView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
-            premiumContentsView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
-            premiumContentsView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
-            premiumContentsView.heightAnchor.constraint(equalToConstant: 100),
-            
-            startPremiumButton.topAnchor.constraint(equalTo: premiumContentsView.safeAreaLayoutGuide.topAnchor, constant: 15),
-            startPremiumButton.leadingAnchor.constraint(equalTo: premiumContentsView.safeAreaLayoutGuide.leadingAnchor, constant: 15),
-            startPremiumButton.trailingAnchor.constraint(equalTo: premiumContentsView.safeAreaLayoutGuide.trailingAnchor, constant: -15),
-            startPremiumButton.bottomAnchor.constraint(equalTo: premiumContentsView.safeAreaLayoutGuide.bottomAnchor, constant: -15),
-        ])
-        
-        let contentViewHeight = scrollContentsView.heightAnchor.constraint(greaterThanOrEqualTo: view.heightAnchor)
-        contentViewHeight.priority = .defaultLow
-        contentViewHeight.isActive = true
-        
-        NSLayoutConstraint.activate([
-            titleLabel.topAnchor.constraint(equalTo: closeButton.centerYAnchor),
-            titleLabel.leadingAnchor.constraint(equalTo: scrollContentsView.leadingAnchor, constant: 20),
-            titleLabel.trailingAnchor.constraint(equalTo: scrollContentsView.trailingAnchor, constant: -20),
-            
-            infoLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 50),
-            infoLabel.leadingAnchor.constraint(equalTo: scrollContentsView.leadingAnchor, constant: 15),
-            infoLabel.trailingAnchor.constraint(equalTo: scrollContentsView.trailingAnchor, constant: -15),
-            
-            weeklyButton.topAnchor.constraint(equalTo: infoLabel.bottomAnchor, constant: 50),
-            weeklyButton.heightAnchor.constraint(equalToConstant: view.frame.height / 10),
-            weeklyButton.leadingAnchor.constraint(equalTo: scrollContentsView.leadingAnchor, constant: 15),
-            weeklyButton.trailingAnchor.constraint(equalTo: scrollContentsView.trailingAnchor, constant: -15),
-            weeklyButton.bottomAnchor.constraint(equalTo: monthlyButton.topAnchor, constant: -15),
-            
-            monthlyButton.heightAnchor.constraint(equalToConstant: view.frame.height / 10),
-            monthlyButton.leadingAnchor.constraint(equalTo: scrollContentsView.leadingAnchor, constant: 15),
-            monthlyButton.trailingAnchor.constraint(equalTo: scrollContentsView.trailingAnchor, constant: -15),
-            monthlyButton.bottomAnchor.constraint(equalTo: yearlyButton.topAnchor, constant: -15),
-            
-            yearlyButton.heightAnchor.constraint(equalToConstant: view.frame.height / 10),
-            yearlyButton.leadingAnchor.constraint(equalTo: scrollContentsView.leadingAnchor, constant: 15),
-            yearlyButton.trailingAnchor.constraint(equalTo: scrollContentsView.trailingAnchor, constant: -15),
-            yearlyButton.bottomAnchor.constraint(equalTo: termOfUseButton.safeAreaLayoutGuide.topAnchor, constant: -15),
-            
-            termOfUseButton.heightAnchor.constraint(equalTo: yearlyButton.heightAnchor, multiplier: 0.5),
-            termOfUseButton.trailingAnchor.constraint(equalTo: yearlyButton.centerXAnchor, constant: -15),
-            termOfUseButton.bottomAnchor.constraint(equalTo: scrollContentsView.safeAreaLayoutGuide.bottomAnchor, constant: -(premiumContentsView.frame.height + 150)),
-            
-            privacyPolicyButton.heightAnchor.constraint(equalTo: yearlyButton.heightAnchor, multiplier: 0.5),
-            privacyPolicyButton.leadingAnchor.constraint(equalTo: yearlyButton.centerXAnchor, constant: 15),
-            privacyPolicyButton.bottomAnchor.constraint(equalTo: scrollContentsView.safeAreaLayoutGuide.bottomAnchor, constant: -(premiumContentsView.frame.height + 150)),
-        ])
-        
-        NSLayoutConstraint.activate([
-            priceLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 15),
-            priceLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -15),
-            priceLabel.bottomAnchor.constraint(equalTo: startPremiumButton.safeAreaLayoutGuide.topAnchor, constant: -20),
+            scrollContentsView.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor),
+            content.topAnchor.constraint(equalTo: scrollContentsView.topAnchor, constant: 8),
+            content.bottomAnchor.constraint(equalTo: scrollContentsView.bottomAnchor, constant: -12),
+            content.centerXAnchor.constraint(equalTo: scrollContentsView.centerXAnchor),
+            content.widthAnchor.constraint(lessThanOrEqualToConstant: 560),
+            preferredWidth,
+            premiumContentsView.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
+            premiumContentsView.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
+            premiumContentsView.bottomAnchor.constraint(equalTo: safe.bottomAnchor),
+            startPremiumButton.topAnchor.constraint(equalTo: premiumContentsView.topAnchor, constant: 8),
+            startPremiumButton.centerXAnchor.constraint(equalTo: premiumContentsView.centerXAnchor),
+            startPremiumButton.widthAnchor.constraint(equalTo: content.widthAnchor),
+            startPremiumButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 52),
+            rewardedPassButton.topAnchor.constraint(equalTo: startPremiumButton.bottomAnchor, constant: 4),
+            rewardedPassButton.leadingAnchor.constraint(equalTo: startPremiumButton.leadingAnchor),
+            rewardedPassButton.trailingAnchor.constraint(equalTo: startPremiumButton.trailingAnchor),
+            rewardedPassButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
+            rewardedPassButton.bottomAnchor.constraint(equalTo: premiumContentsView.bottomAnchor, constant: -4),
+            dimmedView.topAnchor.constraint(equalTo: view.topAnchor),
+            dimmedView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            dimmedView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            dimmedView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            indicatorView.centerXAnchor.constraint(equalTo: dimmedView.centerXAnchor),
+            indicatorView.centerYAnchor.constraint(equalTo: dimmedView.centerYAnchor)
         ])
     }
-    
+
     private func donePurchases(completion: (() -> Void)? = nil) {
         let alert = UIAlertController(title: "Done".localized,
                                       message: "Purchase is completed".localized,
@@ -343,6 +317,33 @@ extension IAPOnboardingViewController {
         indicatorView.alpha = 0
         dimmedView.alpha = 0
     }
+    
+    /// 이용권이 남아 있으면 만료 시각을 보여 주고 버튼을 막는다.
+    private func updateRewardedPassButton() {
+        if RewardedPassManager.isPassActive, let expiration = RewardedPassManager.passExpirationDate {
+            rewardedPassButton.configuration?.title = "Pro Pass Active %@".localized(with: [Self.expirationText(expiration)])
+            rewardedPassButton.isEnabled = false
+        } else {
+            rewardedPassButton.configuration?.title = "Watch Ad Pro Pass %@".localized(with: [RewardedPassManager.passDurationText])
+            rewardedPassButton.isEnabled = true
+        }
+        adPrivacyButton.isHidden = !AdConsentManager.shared.isPrivacyOptionsRequired
+    }
+    
+    private func showAlert(message: String, completion: (() -> Void)? = nil) {
+        let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Ok!".localized, style: .default) { _ in completion?() })
+        present(alert, animated: true)
+    }
+    
+    /// 예: "오늘 오후 9:30", "Today at 9:30 PM"
+    private static func expirationText(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .short
+        formatter.timeStyle = .short
+        formatter.doesRelativeDateFormatting = true
+        return formatter.string(from: date)
+    }
 }
 
 // MARK: - User Interactions
@@ -353,25 +354,32 @@ extension IAPOnboardingViewController {
     }
     
     @objc
-    private func tappedButton(button: UIButton) {
-        print(#function)
-        guard let type = SubscriptionType(rawValue: button.tag) else { return }
-        
-        subscriptionType = type
-        [weeklyButton, monthlyButton, yearlyButton].forEach { $0.isSelected = false }
-        
-        button.isSelected.toggle()
+    private func tappedRestore() {
+        startIndicator()
+        Task {
+            defer { stopIndicator() }
+            do {
+                try await store.restoreSubscription()
+                if store.isSubscribed {
+                    donePurchases { [weak self] in self?.dismiss(animated: true) }
+                } else {
+                    showAlert(message: "No purchases to restore".localized)
+                }
+            } catch {
+                showAlert(message: error.localizedDescription)
+            }
+        }
     }
-    
+
     @objc
     private func tappedTerms(_ button: UIButton) {
         if button == termOfUseButton {
-            let urlString = "https://voracious-pigment-aaf.notion.site/Terms-edb94eab4fd74b6ca85c3aac0b17b7d1?pvs=4"
+            let urlString = "https://dy-solution.kr/terms.html"
             if let url = URL(string: urlString) {
                 UIApplication.shared.open(url)
             }
         } else if button == privacyPolicyButton {
-            let urlString = "https://voracious-pigment-aaf.notion.site/30f23504cad7456e9472ac959c3e95b8?pvs=4"
+            let urlString = "https://dy-solution.kr/privacy.html#acha-charge"
             if let url = URL(string: urlString) {
                 UIApplication.shared.open(url)
             }
@@ -379,32 +387,50 @@ extension IAPOnboardingViewController {
     }
     
     @objc
-    private func tappedStartPreminumButton() {
-        print(#function, "subscriptionType: \(subscriptionType)")
-//        storKitManager.requestSubscription(with: subscriptionType)
+    private func tappedRewardedPassButton() {
         startIndicator()
-        SwiftyStoreKit.purchaseProduct(subscriptionType.identifier, quantity: 1, atomically: true) { result in
-            self.stopIndicator()
-            switch result {
-            case .success(let purchase):
-                print("Purchase Success: \(purchase.productId)")
-                UserDefaults.standard.setValue(true, forKey: StringKey.IS_SUBSCRIBED)
-            case .error(let error):
-                // 결제 실패·취소는 기존 구독 여부와 무관하다. 상태는 refreshSubscriptionStatus()가 판단한다.
-                switch error.code {
-                case .unknown: print("Unknown error. Please contact support")
-                case .clientInvalid: print("Not allowed to make the payment")
-                case .paymentCancelled: break
-                case .paymentInvalid: print("The purchase identifier was invalid")
-                case .paymentNotAllowed: print("The device is not allowed to make the payment")
-                case .storeProductNotAvailable: print("The product is not available in the current storefront")
-                case .cloudServicePermissionDenied: print("Access to cloud service information is not allowed")
-                case .cloudServiceNetworkConnectionFailed: print("Could not connect to the network")
-                case .cloudServiceRevoked: print("User has revoked permission to use this cloud service")
-                default: print((error as NSError).localizedDescription)
+        Task { @MainActor in
+            let outcome = await RewardedPassManager.shared.showRewardedAd(from: self)
+            stopIndicator()
+            updateRewardedPassButton()
+            showAlert(message: outcome.message) { [weak self] in
+                // 이용권을 받았으면 구매 화면을 닫는다.
+                if outcome == .rewarded {
+                    self?.dismiss(animated: true)
                 }
-            case .deferred(purchase: let purchase):
-                print("Purchase deferred: \(purchase.productId)")
+            }
+        }
+    }
+    
+    @objc
+    private func tappedAdPrivacyButton() {
+        Task { @MainActor in
+            await AdConsentManager.shared.presentPrivacyOptions(from: self)
+        }
+    }
+    
+    @objc
+    private func tappedStartPreminumButton() {
+        guard hasPrice else {
+            Task { await loadPrice() }
+            return
+        }
+        startIndicator()
+        SwiftyStoreKit.purchaseProduct(store.lifetimeProductID, quantity: 1, atomically: true) { result in
+            Task { @MainActor in
+                defer { self.stopIndicator() }
+                switch result {
+                case .success:
+                    await self.store.refreshSubscriptionStatus()
+                    // SK1 구매 직후 SK2 currentEntitlements 반영 지연으로 false가 덮어쓰이지 않도록 true를 보장한다.
+                    UserDefaults.standard.set(true, forKey: StringKey.IS_SUBSCRIBED)
+                    NotificationCenter.default.post(name: .proPassGranted, object: nil)
+                    self.donePurchases { [weak self] in self?.dismiss(animated: true) }
+                case .error(let error):
+                    if error.code != .paymentCancelled { self.showAlert(message: error.localizedDescription) }
+                case .deferred:
+                    self.showAlert(message: "Purchase pending".localized)
+                }
             }
         }
     }

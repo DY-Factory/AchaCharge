@@ -6,11 +6,10 @@
   
 */
 "Controllers" = "Ah Charge !";
-"아차 충전 !" = "Ah Charge !";
 
 "Controller" = "Controller";
 "Tester" = "Tester";
-"Setting" = "Setting";
+"Setting" = "Settings";
 
 "Not connected.." = "Not connected..";
 "Refresh" = "Refresh";
@@ -31,7 +30,66 @@
 "Purchase is completed" = "Purchase is completed";
 
 // MARK: - IAP
-"/week" = "/week";
-"/month" = "/month";
-"/year" = "/year";
-"No subscription to restore" = "No subscription to restore";
+
+// MARK: - Rewarded Pro Pass
+"Watch Ad Pro Pass %@" = "Watch an ad for %@ of Pro";
+"Pro Pass Active %@" = "Pro active until %@";
+"Pro Pass Granted %@" = "You can use Pro for %@.";
+"Ad Not Completed" = "Watch the whole ad to get the pass.";
+"Ad Not Available" = "No ad is available right now. Please try again later.";
+"Ad Privacy Settings" = "Ad Privacy Settings";
+
+// MARK: - Pro Promotion
+"Pro Promo Title" = "Get battery alerts while you play";
+"Pro Promo Message %@" = "Get an alert when your controller reaches %@ or less. Follow its battery level with Live Activities.";
+"Not Now" = "Not Now";
+
+// MARK: - Tester & Paywall
+"%@ connected" = "%@ connected";
+"Controller not connected" = "Controller not connected";
+"Upgrade to Pro" = "Upgrade to Pro";
+"Current Battery is %@" = "Current battery is %@!";
+"privacy Policy" = "Privacy Policy";
+"termOfUse" = "Terms of Use";
+
+// MARK: - Connection Guide
+"Connect Guide Title" = "Connect your controller";
+"Connect Guide Subtitle" = "Pair it once and the battery level shows up here.";
+"Connect Guide Step 1" = "Hold the PS and Create buttons together until the light bar blinks.";
+"Connect Guide Step 2" = "Go to Settings > Bluetooth and select \"DualSense Wireless Controller\".";
+"Connect Guide Step 3" = "Once connected, the battery level appears here automatically.";
+"Connect Guide Waiting" = "Waiting for connection…";
+"Connect Guide Support Note" = "Officially supported: DualSense. Other controllers may not show battery info.";
+"No Battery Info" = "This controller doesn't provide battery info";
+"Charging" = "Charging";
+
+// MARK: - Charcoal / Mint UI
+"Connected" = "Connected";
+"Connection Pending" = "Waiting";
+"Charge Alerts" = "Charge alerts";
+"Alert Below %@" = "Alert at %@ or below";
+"Battery Level" = "Battery level";
+"Pairing Mode" = "Enable pairing mode";
+"Bluetooth Pairing" = "Pair over Bluetooth";
+"Connection Complete" = "Connection complete";
+"App Pro" = "Ah Charge! Pro";
+"Pro Active" = "Pro active";
+"Free Plan" = "Free plan";
+"Pro Summary" = "Battery alerts and Live Activities";
+"Explore Pro" = "Explore Pro";
+"Pro Access Note" = "Available with Pro or a rewarded ad pass.";
+"Purchases and Info" = "Purchases and info";
+"App Info" = "App info";
+"Battery at a Glance" = "Controller battery at a glance";
+"Tester Hint" = "Press a button to see its input";
+"Touchpad" = "Touchpad";
+"Rate App" = "Rate the App";
+"Lifetime Pro" = "Lifetime Pro";
+"One-Time Purchase Forever" = "Pay once for lifetime access.";
+"Pro Benefits" = "Choose a low-battery alert at 10%, 20%, 30%, or 50%. Check your controller’s battery on the Lock Screen or in the Dynamic Island with Live Activities.";
+"Buy Lifetime Pro" = "Buy Lifetime Pro";
+"Already Pro" = "You already have Pro.";
+"No purchases to restore" = "No purchases to restore.";
+"Price unavailable" = "Price unavailable";
+"Retry Price" = "Retry loading price";
+"Purchase pending" = "Your purchase is awaiting approval.";

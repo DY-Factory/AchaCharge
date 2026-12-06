@@ -6,7 +6,6 @@
   
 */
 "Controllers" = "忘れないで！";
-"아차 충전 !" = "忘れないで！";
 "Controller" = "コントローラー";
 "Tester" = "テスター";
 "Setting" = "設定";
@@ -32,7 +31,65 @@
 "Purchase is completed" = "購入が完了しました。";
 
 // MARK: - IAP
-"/week" = "/週";
-"/month" = "/月";
-"/year" = "/年";
-"No subscription to restore" = "復元できるサブスクリプションがありません。";
+
+// MARK: - Rewarded Pro Pass
+"Watch Ad Pro Pass %@" = "広告を見て%@無料でProを使う";
+"Pro Pass Active %@" = "%@までPro利用中";
+"Pro Pass Granted %@" = "%@の間、Pro機能を使えます。";
+"Ad Not Completed" = "広告を最後まで見るとパスがもらえます。";
+"Ad Not Available" = "現在、広告を読み込めません。しばらくしてからもう一度お試しください。";
+"Ad Privacy Settings" = "広告のプライバシー設定";
+
+// MARK: - Pro Promotion
+"Pro Promo Title" = "ゲーム中もバッテリーをお知らせ";
+"Pro Promo Message %@" = "コントローラの残量が%@以下になると通知します。ライブアクティビティでも残量を確認できます。";
+"Not Now" = "あとで";
+
+// MARK: - Tester & Paywall
+"%@ connected" = "%@に接続中";
+"Controller not connected" = "コントローラー未接続";
+"Upgrade to Pro" = "Proにアップグレード";
+"privacy Policy" = "プライバシーポリシー";
+"termOfUse" = "利用規約";
+
+// MARK: - Connection Guide
+"Connect Guide Title" = "コントローラーを接続してください";
+"Connect Guide Subtitle" = "一度ペアリングすれば、バッテリー残量がここに表示されます。";
+"Connect Guide Step 1" = "ライトバーが点滅するまで、PSボタンとクリエイトボタンを同時に長押しします。";
+"Connect Guide Step 2" = "設定 > Bluetoothで「DualSense Wireless Controller」を選択します。";
+"Connect Guide Step 3" = "接続されると、ここにバッテリー残量が自動で表示されます。";
+"Connect Guide Waiting" = "接続を待っています…";
+"Connect Guide Support Note" = "公式サポート: DualSense。他のコントローラーではバッテリー情報が表示されない場合があります。";
+"No Battery Info" = "このコントローラーはバッテリー情報を提供していません";
+"Charging" = "充電中";
+
+// MARK: - Charcoal / Mint UI
+"Connected" = "接続済み";
+"Connection Pending" = "接続待ち";
+"Charge Alerts" = "充電通知";
+"Alert Below %@" = "%@以下で通知";
+"Battery Level" = "バッテリー残量";
+"Pairing Mode" = "ペアリングモードをオン";
+"Bluetooth Pairing" = "Bluetoothで接続";
+"Connection Complete" = "接続完了";
+"App Pro" = "忘れないで！Pro";
+"Pro Active" = "Pro利用中";
+"Free Plan" = "無料プラン";
+"Pro Summary" = "充電通知とライブアクティビティ";
+"Explore Pro" = "Proを見る";
+"Pro Access Note" = "Proまたは広告視聴パスで利用できます。";
+"Purchases and Info" = "購入と情報";
+"App Info" = "アプリ情報";
+"Battery at a Glance" = "コントローラーの電池をひと目で";
+"Tester Hint" = "ボタンを押すと入力が表示されます";
+"Touchpad" = "タッチパッド";
+"Rate App" = "アプリを評価する";
+"Lifetime Pro" = "Pro 永久ライセンス";
+"One-Time Purchase Forever" = "一度の購入でずっと使えます。";
+"Pro Benefits" = "バッテリー残量が10%、20%、30%、50%のうち選んだ値まで減ると通知します。ライブアクティビティで、ロック画面やDynamic Islandからも残量を確認できます。";
+"Buy Lifetime Pro" = "永久ライセンスを購入";
+"Already Pro" = "すでにProをご利用中です。";
+"No purchases to restore" = "復元できる購入履歴はありません。";
+"Price unavailable" = "価格を取得できません";
+"Retry Price" = "価格を再読み込み";
+"Purchase pending" = "購入の承認を待っています。";

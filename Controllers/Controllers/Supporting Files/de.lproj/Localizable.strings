@@ -1,0 +1,76 @@
+/* 
+  Localizable.strings
+  Controllers
+  
+*/
+"Controllers" = "Ah Charge !";
+"Controller" = "Controller";
+"Tester" = "Tester";
+"Setting" = "Einstellungen";
+"Not connected.." = "Nicht verbunden..";
+"Refresh" = "Aktualisieren";
+"Premium" = "Premium";
+"restorepurchase" = "Kauf wiederherstellen";
+"Info" = "Info";
+"Battery is low %@" = "Akku schwach: %@. Zeit zum Laden!";
+"Charge Alert Threshold" = "Schwelle für Ladehinweis";
+"Charge Alert Threshold Message" = "Erhalte einen Hinweis, wenn der Akku auf die gewählte Stufe oder darunter fällt.";
+"Cancel" = "Abbrechen";
+"Ok!" = "Ok!";
+"Done" = "Fertig";
+"Purchase is completed" = "Kauf abgeschlossen";
+"Watch Ad Pro Pass %@" = "Werbung ansehen und %@ Pro nutzen";
+"Pro Pass Active %@" = "Pro aktiv bis %@";
+"Pro Pass Granted %@" = "Du kannst Pro %@ lang nutzen.";
+"Ad Not Completed" = "Sieh dir die ganze Werbung an, um den Pass zu erhalten.";
+"Ad Not Available" = "Derzeit ist keine Werbung verfügbar. Bitte versuche es später erneut.";
+"Ad Privacy Settings" = "Werbe-Datenschutz";
+"Pro Promo Title" = "Akku-Hinweise, während du spielst";
+"Pro Promo Message %@" = "Du erhältst eine Meldung, sobald der Akkustand deines Controllers auf %@ oder darunter fällt. Mit Live-Aktivitäten behältst du ihn im Blick.";
+"Not Now" = "Nicht jetzt";
+"%@ connected" = "%@ verbunden";
+"Controller not connected" = "Controller nicht verbunden";
+"Upgrade to Pro" = "Auf Pro upgraden";
+"Current Battery is %@" = "Aktueller Akkustand: %@!";
+"privacy Policy" = "Datenschutzerklärung";
+"termOfUse" = "Nutzungsbedingungen";
+"Connect Guide Title" = "Controller verbinden";
+"Connect Guide Subtitle" = "Einmal koppeln, und der Akkustand erscheint hier.";
+"Connect Guide Step 1" = "Halte die PS-Taste und die Create-Taste gleichzeitig gedrückt, bis die Lichtleiste blinkt.";
+"Connect Guide Step 2" = "Öffne Einstellungen > Bluetooth und wähle \"DualSense Wireless Controller\".";
+"Connect Guide Step 3" = "Sobald die Verbindung steht, erscheint der Akkustand hier automatisch.";
+"Connect Guide Waiting" = "Warte auf Verbindung…";
+"Connect Guide Support Note" = "Offiziell unterstützt: DualSense. Andere Controller zeigen den Akku evtl. nicht an.";
+"No Battery Info" = "Dieser Controller liefert keine Akkuinfos";
+"Charging" = "Wird geladen";
+
+// MARK: - Charcoal / Mint UI
+"Connected" = "Verbunden";
+"Connection Pending" = "Warten auf Verbindung";
+"Charge Alerts" = "Akkuwarnungen";
+"Alert Below %@" = "Bei %@ oder weniger warnen";
+"Battery Level" = "Akkustand";
+"Pairing Mode" = "Kopplungsmodus aktivieren";
+"Bluetooth Pairing" = "Per Bluetooth verbinden";
+"Connection Complete" = "Verbindung hergestellt";
+"App Pro" = "Ah Charge! Pro";
+"Pro Active" = "Pro aktiv";
+"Free Plan" = "Kostenlose Nutzung";
+"Pro Summary" = "Akkuwarnungen und Live-Aktivitäten";
+"Explore Pro" = "Pro entdecken";
+"Pro Access Note" = "Mit Pro oder einem Zugang durch Werbung verfügbar.";
+"Purchases and Info" = "Käufe und Informationen";
+"App Info" = "App-Info";
+"Battery at a Glance" = "Controller-Akku auf einen Blick";
+"Tester Hint" = "Drücke eine Taste, um die Eingabe zu sehen";
+"Touchpad" = "Touchpad";
+"Rate App" = "App bewerten";
+"Lifetime Pro" = "Pro auf Lebenszeit";
+"One-Time Purchase Forever" = "Einmal kaufen und dauerhaft nutzen.";
+"Pro Benefits" = "Wähle eine Akkuwarnung bei 10 %, 20 %, 30 % oder 50 %. Mit Live-Aktivitäten siehst du den Akkustand deines Controllers auf dem Sperrbildschirm und in der Dynamic Island.";
+"Buy Lifetime Pro" = "Pro auf Lebenszeit kaufen";
+"Already Pro" = "Du hast bereits Pro.";
+"No purchases to restore" = "Keine Käufe zum Wiederherstellen.";
+"Price unavailable" = "Preis nicht verfügbar";
+"Retry Price" = "Preis erneut laden";
+"Purchase pending" = "Dein Kauf wartet auf Genehmigung.";

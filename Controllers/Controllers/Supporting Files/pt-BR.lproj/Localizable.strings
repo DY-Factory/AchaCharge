@@ -1,0 +1,76 @@
+/* 
+  Localizable.strings
+  Controllers
+  
+*/
+"Controllers" = "Ah Charge !";
+"Controller" = "Controle";
+"Tester" = "Testador";
+"Setting" = "Ajustes";
+"Not connected.." = "Não conectado..";
+"Refresh" = "Atualizar";
+"Premium" = "Premium";
+"restorepurchase" = "Restaurar compra";
+"Info" = "Info";
+"Battery is low %@" = "Bateria baixa: %@. Hora de carregar!";
+"Charge Alert Threshold" = "Limite do aviso de carga";
+"Charge Alert Threshold Message" = "Receba um aviso quando a bateria chegar ao nível escolhido ou ficar abaixo dele.";
+"Cancel" = "Cancelar";
+"Ok!" = "Ok!";
+"Done" = "Concluído";
+"Purchase is completed" = "Compra concluída";
+"Watch Ad Pro Pass %@" = "Assista a um anúncio e ganhe Pro por %@";
+"Pro Pass Active %@" = "Pro ativo até %@";
+"Pro Pass Granted %@" = "Você pode usar o Pro por %@.";
+"Ad Not Completed" = "Assista ao anúncio inteiro para ganhar o passe.";
+"Ad Not Available" = "Nenhum anúncio disponível agora. Tente novamente mais tarde.";
+"Ad Privacy Settings" = "Privacidade de anúncios";
+"Pro Promo Title" = "Avisos de bateria enquanto você joga";
+"Pro Promo Message %@" = "Receba um alerta quando a carga do controle chegar a %@ ou menos. Acompanhe a bateria com as Atividades ao Vivo.";
+"Not Now" = "Agora não";
+"%@ connected" = "%@ conectado";
+"Controller not connected" = "Controle não conectado";
+"Upgrade to Pro" = "Assinar o Pro";
+"Current Battery is %@" = "A bateria atual é %@!";
+"privacy Policy" = "Política de Privacidade";
+"termOfUse" = "Termos de Uso";
+"Connect Guide Title" = "Conecte seu controle";
+"Connect Guide Subtitle" = "Pareie uma vez e o nível da bateria aparece aqui.";
+"Connect Guide Step 1" = "Mantenha o botão PS e o botão Create pressionados juntos até a barra de luz piscar.";
+"Connect Guide Step 2" = "Vá em Ajustes > Bluetooth e selecione \"DualSense Wireless Controller\".";
+"Connect Guide Step 3" = "Depois de conectado, o nível da bateria aparece aqui automaticamente.";
+"Connect Guide Waiting" = "Aguardando conexão…";
+"Connect Guide Support Note" = "Suporte oficial: DualSense. Outros controles podem não mostrar a bateria.";
+"No Battery Info" = "Este controle não fornece informações de bateria";
+"Charging" = "Carregando";
+
+// MARK: - Charcoal / Mint UI
+"Connected" = "Conectado";
+"Connection Pending" = "Aguardando conexão";
+"Charge Alerts" = "Alertas de bateria";
+"Alert Below %@" = "Alertar em %@ ou menos";
+"Battery Level" = "Nível da bateria";
+"Pairing Mode" = "Ative o emparelhamento";
+"Bluetooth Pairing" = "Conecte por Bluetooth";
+"Connection Complete" = "Conexão concluída";
+"App Pro" = "Ah Charge! Pro";
+"Pro Active" = "Pro ativo";
+"Free Plan" = "Plano gratuito";
+"Pro Summary" = "Alertas de bateria e Atividades ao Vivo";
+"Explore Pro" = "Conheça o Pro";
+"Pro Access Note" = "Disponível com Pro ou passe por anúncio.";
+"Purchases and Info" = "Compras e informações";
+"App Info" = "Sobre o app";
+"Battery at a Glance" = "A bateria do controle de relance";
+"Tester Hint" = "Pressione um botão para ver a entrada";
+"Touchpad" = "Painel tátil";
+"Rate App" = "Avaliar o app";
+"Lifetime Pro" = "Pro vitalício";
+"One-Time Purchase Forever" = "Pague uma vez e use para sempre.";
+"Pro Benefits" = "Escolha um alerta de bateria fraca em 10%, 20%, 30% ou 50%. Veja a carga do controle na Tela Bloqueada e na Dynamic Island com as Atividades ao Vivo.";
+"Buy Lifetime Pro" = "Comprar Pro vitalício";
+"Already Pro" = "Você já tem o Pro.";
+"No purchases to restore" = "Não há compras para restaurar.";
+"Price unavailable" = "Preço indisponível";
+"Retry Price" = "Recarregar preço";
+"Purchase pending" = "Sua compra aguarda aprovação.";

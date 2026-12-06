@@ -1,56 +1,22 @@
-//
-//  InfoView.swift
-//  Controllers
-//
-//  Created by 강동영 on 5/22/25.
-//
-
 import SwiftUI
 
 struct InfoView: View {
-    let isPresented: (() -> Void)
-    let appName: String = Bundle.main.displayName
-    let appVersion: String = Bundle.main.versionString
-    
-    init(isPresented: @escaping () -> Void) {
-        self.isPresented = isPresented
-    }
-    
+    let isPresented: () -> Void
+
     var body: some View {
-        VStack {
-            Spacer().frame(height: 100)
-            
-            Image(.appLogo)
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(width: 150, height: 150)
-            
-            Text(Bundle.main.displayName.localized)
-                .font(.system(size: 25, weight: .bold))
-                .multilineTextAlignment(.center)
-            Spacer().frame(height: 6)
-            Text("v\(appVersion.localized)")
-                .font(.system(size: 20, weight: .bold))
-                .multilineTextAlignment(.center)
-            
-            Spacer()
-            
-            Button {
-                isPresented()
-            } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .resizable()
-                    .frame(width: 50, height: 50)
-                    .foregroundColor(.black)
+        ScrollView {
+            VStack(spacing: 20) {
+                Image(.appLogo).resizable().scaledToFit().frame(width: 110, height: 110)
+                    .accessibilityHidden(true)
+                Text(Bundle.main.displayName).font(.title2.bold()).multilineTextAlignment(.center)
+                Text("v\(Bundle.main.versionString)").font(.headline).foregroundColor(AppTheme.muted)
+                Button(action: isPresented) {
+                    Text("Done".localized).font(.headline).frame(minWidth: 100, minHeight: 44)
+                }
+                .buttonStyle(.bordered)
             }
-            .padding(.bottom, 80)
-
+            .padding(32).frame(maxWidth: .infinity)
         }
+        .background(AppTheme.background.ignoresSafeArea())
     }
 }
-
-@available(iOS 17.0, *)
-#Preview {
-    InfoView(isPresented: {})
-}
-

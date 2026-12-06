@@ -1,0 +1,76 @@
+/* 
+  Localizable.strings
+  Controllers
+  
+*/
+"Controllers" = "Ah Charge !";
+"Controller" = "Геймпад";
+"Tester" = "Тест";
+"Setting" = "Настройки";
+"Not connected.." = "Не подключён..";
+"Refresh" = "Обновить";
+"Premium" = "Премиум";
+"restorepurchase" = "Восстановить покупку";
+"Info" = "Инфо";
+"Battery is low %@" = "Низкий заряд: %@. Пора зарядить!";
+"Charge Alert Threshold" = "Порог уведомления о зарядке";
+"Charge Alert Threshold Message" = "Уведомим, когда заряд упадёт до выбранного уровня или ниже.";
+"Cancel" = "Отмена";
+"Ok!" = "Ок!";
+"Done" = "Готово";
+"Purchase is completed" = "Покупка завершена";
+"Watch Ad Pro Pass %@" = "Реклама — получить Pro на %@";
+"Pro Pass Active %@" = "Pro активен до %@";
+"Pro Pass Granted %@" = "Pro доступен на %@.";
+"Ad Not Completed" = "Посмотрите рекламу до конца, чтобы получить доступ.";
+"Ad Not Available" = "Сейчас нет доступной рекламы. Попробуйте позже.";
+"Ad Privacy Settings" = "Конфиденциальность рекламы";
+"Pro Promo Title" = "Уведомления о заряде во время игры";
+"Pro Promo Message %@" = "Вы получите уведомление, когда заряд контроллера снизится до %@ или ниже. За зарядом можно следить в Эфире активности.";
+"Not Now" = "Не сейчас";
+"%@ connected" = "%@ подключён";
+"Controller not connected" = "Геймпад не подключён";
+"Upgrade to Pro" = "Перейти на Pro";
+"Current Battery is %@" = "Текущий заряд: %@!";
+"privacy Policy" = "Политика конфиденциальности";
+"termOfUse" = "Условия использования";
+"Connect Guide Title" = "Подключите геймпад";
+"Connect Guide Subtitle" = "Подключите один раз — и здесь появится уровень заряда.";
+"Connect Guide Step 1" = "Удерживайте кнопки PS и Create одновременно, пока не замигает световая панель.";
+"Connect Guide Step 2" = "Откройте Настройки > Bluetooth и выберите \"DualSense Wireless Controller\".";
+"Connect Guide Step 3" = "После подключения уровень заряда появится здесь автоматически.";
+"Connect Guide Waiting" = "Ожидание подключения…";
+"Connect Guide Support Note" = "Официально поддерживается DualSense. Другие геймпады могут не показывать заряд.";
+"No Battery Info" = "Этот геймпад не передаёт данные о заряде";
+"Charging" = "Зарядка";
+
+// MARK: - Charcoal / Mint UI
+"Connected" = "Подключено";
+"Connection Pending" = "Ожидание подключения";
+"Charge Alerts" = "Оповещения о заряде";
+"Alert Below %@" = "Уведомлять при %@ и ниже";
+"Battery Level" = "Уровень заряда";
+"Pairing Mode" = "Включите сопряжение";
+"Bluetooth Pairing" = "Подключите по Bluetooth";
+"Connection Complete" = "Подключение завершено";
+"App Pro" = "Ah Charge! Pro";
+"Pro Active" = "Pro активен";
+"Free Plan" = "Бесплатный план";
+"Pro Summary" = "Уведомления о заряде и Эфир активности";
+"Explore Pro" = "Подробнее о Pro";
+"Pro Access Note" = "Доступно с Pro или пропуском за просмотр рекламы.";
+"Purchases and Info" = "Покупки и информация";
+"App Info" = "О приложении";
+"Battery at a Glance" = "Заряд геймпада с первого взгляда";
+"Tester Hint" = "Нажмите кнопку, чтобы увидеть ввод";
+"Touchpad" = "Сенсорная панель";
+"Rate App" = "Оценить приложение";
+"Lifetime Pro" = "Pro навсегда";
+"One-Time Purchase Forever" = "Одна покупка даёт бессрочный доступ.";
+"Pro Benefits" = "Выберите порог уведомления о низком заряде: 10%, 20%, 30% или 50%. Следите за зарядом контроллера на экране блокировки и в Dynamic Island с помощью Эфира активности.";
+"Buy Lifetime Pro" = "Купить Pro навсегда";
+"Already Pro" = "У вас уже есть Pro.";
+"No purchases to restore" = "Нет покупок для восстановления.";
+"Price unavailable" = "Цена недоступна";
+"Retry Price" = "Загрузить цену ещё раз";
+"Purchase pending" = "Покупка ожидает одобрения.";
