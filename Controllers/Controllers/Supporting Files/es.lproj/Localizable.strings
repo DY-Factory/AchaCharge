@@ -74,3 +74,22 @@
 "Price unavailable" = "Precio no disponible";
 "Retry Price" = "Volver a cargar el precio";
 "Purchase pending" = "Tu compra está pendiente de aprobación.";
+
+// MARK: - Live Activity Control & Paywall Preview (1.4.0)
+"Dynamic Island" = "Dynamic Island";
+"Lock Screen" = "Pantalla bloqueada";
+"Charge Alert Preview %@" = "Alerta al %@ o menos";
+"Live Activity" = "Actividad en vivo";
+"Live Activity On" = "ACTIVA";
+"Live Activity Off" = "INACTIVA";
+"Live Activity Disabled" = "Desactivada";
+"Live Activity Active Desc" = "Visible en la pantalla bloqueada y Dynamic Island.";
+"Live Activity Inactive Desc" = "¿La quitaste de la pantalla bloqueada? Vuelve a iniciarla aquí.";
+"Live Activity Disabled Desc" = "Activa las Actividades en vivo en Configuración de iOS.";
+"Live Activity Pro Desc %@" = "Actívala con Pro o un pase gratis de %@ viendo un anuncio.";
+"Live Activity Connect First" = "Conecta un control para iniciar.";
+"Start Live Activity" = "Iniciar";
+"Stop Live Activity" = "Desactivar";
+"Open Settings" = "Abrir Configuración";
+"Live Activity Failed" = "No se pudo iniciar la Actividad en vivo. Revisa el control y la Configuración de iOS.";
+"Free Pro Pass Desc" = "Mira un anuncio corto para probar alertas de carga y Actividades en vivo al instante.";

@@ -33,6 +33,7 @@
 		B52050652B91F3FE0006E63E /* TestProduct.swift in Sources */ = {isa = PBXBuildFile; fileRef = B52050642B91F3FE0006E63E /* TestProduct.swift */; };
 		B55974362ACDC33100FC01FE /* ProductIdentifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = B55974352ACDC33100FC01FE /* ProductIdentifiers.swift */; };
 		B57482242AD59EC200172B48 /* IAPOnboardingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B57482232AD59EC200172B48 /* IAPOnboardingViewController.swift */; };
+		AC2026120600000000000001 /* LiveActivityPreviewCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2026120600000000000002 /* LiveActivityPreviewCard.swift */; };
 		B58A16DD2DE46D19005CEA4F /* DPadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58A16DC2DE46D19005CEA4F /* DPadView.swift */; };
 		B58A16DF2DE46D26005CEA4F /* ThumbstickView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58A16DE2DE46D26005CEA4F /* ThumbstickView.swift */; };
 		B58A16E12DE46D32005CEA4F /* Direction.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58A16E02DE46D32005CEA4F /* Direction.swift */; };
@@ -144,6 +145,7 @@
 		B52050642B91F3FE0006E63E /* TestProduct.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestProduct.swift; sourceTree = "<group>"; };
 		B55974352ACDC33100FC01FE /* ProductIdentifiers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductIdentifiers.swift; sourceTree = "<group>"; };
 		B57482232AD59EC200172B48 /* IAPOnboardingViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IAPOnboardingViewController.swift; sourceTree = "<group>"; };
+		AC2026120600000000000002 /* LiveActivityPreviewCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityPreviewCard.swift; sourceTree = "<group>"; };
 		B58A16DC2DE46D19005CEA4F /* DPadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DPadView.swift; sourceTree = "<group>"; };
 		B58A16DE2DE46D26005CEA4F /* ThumbstickView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThumbstickView.swift; sourceTree = "<group>"; };
 		B58A16E02DE46D32005CEA4F /* Direction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Direction.swift; sourceTree = "<group>"; };
@@ -420,6 +422,7 @@
 				EF9362422A9B9CF00009E8E8 /* SettingItemCell.swift */,
 				EF9362472A9BA5270009E8E8 /* SettingDTO.swift */,
 				B57482232AD59EC200172B48 /* IAPOnboardingViewController.swift */,
+				AC2026120600000000000002 /* LiveActivityPreviewCard.swift */,
 			);
 			path = Setting;
 			sourceTree = "<group>";
@@ -700,6 +703,7 @@
 				EF9362622A9E2D3E0009E8E8 /* String+.swift in Sources */,
 				EF9362432A9B9CF00009E8E8 /* SettingItemCell.swift in Sources */,
 				B57482242AD59EC200172B48 /* IAPOnboardingViewController.swift in Sources */,
+				AC2026120600000000000001 /* LiveActivityPreviewCard.swift in Sources */,
 				EF93622A2A9645100009E8E8 /* MainTabView.swift in Sources */,
 				AC2026102900000000000001 /* AppTheme.swift in Sources */,
 				B511FEE22B20C8D600742111 /* UIButton.swift in Sources */,
@@ -988,7 +992,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.4.0;
 				OTHER_LDFLAGS = "-ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.arex.achaCharge;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1021,7 +1025,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.arex.achaCharge.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -1136,7 +1140,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.4.0;
 				OTHER_LDFLAGS = "-ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.arex.achaCharge;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1170,7 +1174,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.arex.achaCharge.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;

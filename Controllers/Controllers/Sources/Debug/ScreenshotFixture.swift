@@ -48,6 +48,11 @@ enum ScreenshotFixture {
         isEnabled && arguments.bool(forKey: "ACPaywall")
     }
 
+    /// 켜져 있으면 Live Activity가 활성(On)인 상태로 표시한다.
+    static var mockLiveActivity: Bool {
+        isEnabled && arguments.bool(forKey: "ACMockLiveActivity")
+    }
+
     struct MockController {
         let batteryLevel: Float
         let hasBatteryInfo: Bool

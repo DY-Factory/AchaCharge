@@ -93,3 +93,22 @@
 "Price unavailable" = "Price unavailable";
 "Retry Price" = "Retry loading price";
 "Purchase pending" = "Your purchase is awaiting approval.";
+
+// MARK: - Live Activity Control & Paywall Preview (1.4.0)
+"Dynamic Island" = "Dynamic Island";
+"Lock Screen" = "Lock Screen";
+"Charge Alert Preview %@" = "Alert at %@ or below";
+"Live Activity" = "Live Activity";
+"Live Activity On" = "ON";
+"Live Activity Off" = "OFF";
+"Live Activity Disabled" = "Disabled";
+"Live Activity Active Desc" = "Showing on the Lock Screen & Dynamic Island.";
+"Live Activity Inactive Desc" = "Dismissed it on the Lock Screen? Restart it here anytime.";
+"Live Activity Disabled Desc" = "Allow Live Activities in iOS Settings.";
+"Live Activity Pro Desc %@" = "Turn on with Pro or a free %@ ad pass.";
+"Live Activity Connect First" = "Connect a controller to start.";
+"Start Live Activity" = "Start";
+"Stop Live Activity" = "Turn Off";
+"Open Settings" = "Open Settings";
+"Live Activity Failed" = "Couldn't start Live Activity. Check your controller connection and iOS Settings.";
+"Free Pro Pass Desc" = "Watch one short ad to try charge alerts and Live Activities right away.";

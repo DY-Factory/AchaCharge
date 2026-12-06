@@ -74,3 +74,22 @@
 "Price unavailable" = "Prix indisponible";
 "Retry Price" = "Recharger le prix";
 "Purchase pending" = "Votre achat est en attente d’approbation.";
+
+// MARK: - Live Activity Control & Paywall Preview (1.4.0)
+"Dynamic Island" = "Dynamic Island";
+"Lock Screen" = "Écran verrouillé";
+"Charge Alert Preview %@" = "Alerte à %@ ou moins";
+"Live Activity" = "Activité en direct";
+"Live Activity On" = "ACTIVE";
+"Live Activity Off" = "INACTIVE";
+"Live Activity Disabled" = "Désactivée";
+"Live Activity Active Desc" = "Affichée sur l’écran verrouillé et dans Dynamic Island.";
+"Live Activity Inactive Desc" = "Supprimée de l’écran verrouillé ? Relancez-la ici à tout moment.";
+"Live Activity Disabled Desc" = "Autorisez les Activités en direct dans Réglages iOS.";
+"Live Activity Pro Desc %@" = "Activez-la avec Pro ou un pass gratuit de %@ via une pub.";
+"Live Activity Connect First" = "Connectez une manette pour démarrer.";
+"Start Live Activity" = "Démarrer";
+"Stop Live Activity" = "Désactiver";
+"Open Settings" = "Ouvrir Réglages";
+"Live Activity Failed" = "Impossible de lancer l’Activité en direct. Vérifiez la manette et les Réglages iOS.";
+"Free Pro Pass Desc" = "Regardez une courte pub pour profiter tout de suite des alertes et des Activités en direct.";

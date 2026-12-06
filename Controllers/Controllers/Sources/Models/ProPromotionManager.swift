@@ -66,38 +66,15 @@ final class ProPromotionManager {
                                       message: "Pro Promo Message %@".localized(with: [threshold]),
                                       preferredStyle: .alert)
         let watchAdAction = UIAlertAction(title: "Watch Ad Pro Pass %@".localized(with: [RewardedPassManager.passDurationText]),
-                                          style: .default) { [weak self] _ in
-            self?.showRewardedAd(from: viewController)
+                                          style: .default) { _ in
+            RewardedPassManager.shared.presentRewardedAdFlow(from: viewController)
         }
         let plansAction = UIAlertAction(title: "Explore Pro".localized, style: .default) { _ in
-            let onboardingVC = IAPOnboardingViewController()
-            onboardingVC.modalPresentationStyle = .overFullScreen
-            viewController.present(onboardingVC, animated: true)
+            IAPOnboardingViewController.present(from: viewController)
         }
         alert.addAction(watchAdAction)
         alert.addAction(plansAction)
         alert.addAction(UIAlertAction(title: "Not Now".localized, style: .cancel))
         viewController.present(alert, animated: true)
-    }
-
-    private func showRewardedAd(from viewController: UIViewController) {
-        // 광고를 불러오는 1~2초 동안 화면을 막고 진행 중임을 보여 준다.
-        let indicatorView = UIActivityIndicatorView(style: .large)
-        indicatorView.color = .white
-        indicatorView.backgroundColor = UIColor.black.withAlphaComponent(0.4)
-        if let window = viewController.view.window {
-            indicatorView.frame = window.bounds
-            indicatorView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-            window.addSubview(indicatorView)
-        }
-        indicatorView.startAnimating()
-
-        Task {
-            let outcome = await RewardedPassManager.shared.showRewardedAd(from: viewController)
-            indicatorView.removeFromSuperview()
-            let alert = UIAlertController(title: nil, message: outcome.message, preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "Ok!".localized, style: .default))
-            viewController.present(alert, animated: true)
-        }
     }
 }

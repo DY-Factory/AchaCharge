@@ -93,3 +93,22 @@
 "Price unavailable" = "価格を取得できません";
 "Retry Price" = "価格を再読み込み";
 "Purchase pending" = "購入の承認を待っています。";
+
+// MARK: - Live Activity Control & Paywall Preview (1.4.0)
+"Dynamic Island" = "Dynamic Island";
+"Lock Screen" = "ロック画面";
+"Charge Alert Preview %@" = "残量%@以下で通知";
+"Live Activity" = "ライブアクティビティ";
+"Live Activity On" = "オン";
+"Live Activity Off" = "オフ";
+"Live Activity Disabled" = "許可オフ";
+"Live Activity Active Desc" = "ロック画面とDynamic Islandに表示中です。";
+"Live Activity Inactive Desc" = "ロック画面から消しても、ここからいつでも再開できます。";
+"Live Activity Disabled Desc" = "iOSの設定でライブアクティビティを許可してください。";
+"Live Activity Pro Desc %@" = "Proまたは広告視聴の%@無料パスでオンにできます。";
+"Live Activity Connect First" = "コントローラーを接続すると開始できます。";
+"Start Live Activity" = "開始する";
+"Stop Live Activity" = "オフにする";
+"Open Settings" = "設定を開く";
+"Live Activity Failed" = "ライブアクティビティを開始できませんでした。コントローラーの接続とiOS設定を確認してください。";
+"Free Pro Pass Desc" = "短い広告を1回見るだけで、充電通知とライブアクティビティをすぐ使えます。";
