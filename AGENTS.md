@@ -81,7 +81,7 @@ swift test --package-path Controllers/ControllerKit
 |---|---|
 | iOS 메인 번들 ID / App Group | `com.arex.achaCharge` / `group.arex.achaCharge` |
 | iOS 위젯 번들 ID | `com.arex.achaCharge.widget` |
-| macOS 번들 ID | `com.arex.Controllers-macOS` |
+| macOS 번들 ID | `com.arex.achaCharge` (iOS와 유니버설 앱) |
 | IAP 상품 ID ([ProductIDs.plist](Controllers/Controllers/Supporting%20Files/ProductIDs.plist)) | 평생 구매 `pro.lifetime`, 기존 구독 `weekly`, `monthly.10percent`, `yearly.25percent` |
 | BG Task ID | `com.controller.battery` |
 
