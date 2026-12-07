@@ -39,9 +39,14 @@ Tuist 미사용. `Controllers/Controllers.xcodeproj`를 사용하며 패키지�
 ```bash
 open Controllers/Controllers.xcodeproj
 
-# CLI 빌드 (CI와 동일)
+# CLI 빌드 (iOS, CI와 동일)
 xcodebuild build -project Controllers/Controllers.xcodeproj -scheme Controllers \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -configuration Debug \
+  CODE_SIGNING_ALLOWED=NO
+
+# CLI 빌드 (macOS, CI와 동일)
+xcodebuild build -project Controllers/Controllers.xcodeproj -scheme Controllers-macOS \
+  -destination 'platform=macOS' -configuration Debug \
   CODE_SIGNING_ALLOWED=NO
 
 # 화면 UI 테스트 (Controllers-UI)
@@ -60,7 +65,7 @@ swift test --package-path Controllers/ControllerKit
 | `Controllers` | 메인 iOS 앱 |
 | `Controllers-UI` | 화면 UI 테스트 (fixture 기반 배터리·설정·테스터·Pro 진입 검증) |
 | `ControllersWidgetExtension` | 홈 화면 위젯 + Live Activity |
-| `Controllers-macOS` | macOS 앱 (템플릿 상태) |
+| `Controllers-macOS` | macOS 메뉴 막대 앱 (실시간 배터리·우측 상단 푸시 알림·컨트롤러 테스터) |
 
 - 기존 `ControllersTests`는 `Controllers` scheme에 등록되어 있지 않습니다. 화면 검증은 `Controllers-UI`, 패키지 검증은 `ControllerKit` 테스트를 사용합니다.
 - 백그라운드 알림 테스트 (LLDB, 앱 일시정지 상태에서):
@@ -73,7 +78,7 @@ swift test --package-path Controllers/ControllerKit
 
 ### CI
 
-[.github/workflows/ios.yml](.github/workflows/ios.yml) — `main`/`develop` push·PR 시 `macos-15`(Xcode 16+)에서 `Controllers` scheme 빌드 수행.
+[.github/workflows/ios.yml](.github/workflows/ios.yml) — `main`/`develop` push·PR 시 `macos-15`(Xcode 16+)에서 iOS(`Controllers` + `release_preflight.py --local`)와 macOS(`Controllers-macOS` + `release_preflight_macos.py --local` + `ControllerKit` 단위 테스트) 2개 job을 병렬로 검증.
 
 ### 주요 식별자 (요약)
 
@@ -152,21 +157,28 @@ swift test --package-path Controllers/ControllerKit
 ## 브랜치 및 출시 정책
 
 1. **`develop`이 통합 브랜치**(GitHub 기본 브랜치). 작업 브랜치는 `Feature/*`, `fix/*`, `docs/*` → `develop` PR.
-2. **브랜치 prefix 대소문자 혼용 금지**: macOS 파일시스템 대소문자 미구분 이슈 때문에 반드시 `Feature/` 사용(`feature/` 금지).
-3. 출시 시 `develop` → `release` fast-forward push → Xcode Cloud `pre-release` 워크플로가 자동 아카이브·ASC 업로드.
-4. **App Store 심사 제출 전 필수 프리플라이트 린트 (`scripts/release_preflight.py`)**:
-   - 심사 제출 전 반드시 `python3 scripts/release_preflight.py --local --asc <version>`을 실행해 **exit 0(ALL PREFLIGHT CHECKS PASSED)** 확인 후 제출합니다.
-   - 이 린트는 다음 누락을 기계적으로 차단합니다:
+2. **브랜치 prefix 대소문자 혼용 금지**: macOS 파일시스템 대소문자 미구분 이슈 때문에 반드시 `Feature/` 사용(`feature/` 금지). 커밋 메시지는 플랫폼 스코프(`feat(iOS):`, `feat(macOS):`, `fix(ControllerKit):`)를 명시해 플랫폼별 변경 이력을 구분합니다.
+3. **플랫폼별 독립 버전 & 공용 패키지 규칙**:
+   - iOS(`Controllers` + 위젯)와 macOS(`Controllers-macOS`)는 **`MARKETING_VERSION`과 빌드 번호(`CURRENT_PROJECT_VERSION`)를 독립 관리**합니다.
+   - 공용 패키지 `ControllerKit`을 수정할 때는 반드시 **iOS 빌드 + macOS 빌드 + `swift test --package-path Controllers/ControllerKit`** 3가지를 모두 확인합니다.
+4. **플랫폼별 출시 트리거 분리 (Xcode Cloud 충돌 방지)**:
+   - **iOS 출시**: `develop` → `release` fast-forward push → Xcode Cloud `pre-release` 워크플로가 자동 아카이브·ASC 업로드.
+   - **macOS 출시**: `release` 브랜치를 건드리지 않고(불필요한 iOS Xcode Cloud 빌드 방지) `develop`에서 `Controllers-macOS` Release 아카이브·ASC 업로드(또는 추후 전용 `release/macos` 워크플로 사용).
+5. **App Store 심사 제출 전 필수 프리플라이트 린트 (iOS / macOS 분리)**:
+   - **iOS (`scripts/release_preflight.py`)**: 제출 전 `python3 scripts/release_preflight.py --local --asc <version>` **exit 0** 확인 필수.
      - `MARKETING_VERSION` 4곳 일치 및 UI 테스트 버전 어서션 일치
      - 9개 언어 `Localizable.strings` 문법(`plutil -lint`), 키 100% 일치, Swift `.localized` 리터럴 누락 0건
      - ASC 9개 로케일(`ko`, `en-US`, `ja`, `es-MX`, `pt-BR`, `ru`, `tr`, `fr-FR`, `de-DE`) 모두 `whatsNew` 작성 완료
      - ASC 9개 로케일 모두 **`APP_IPHONE_67`(iPhone 6.9")** AND **`APP_IPAD_PRO_3GEN_129`(iPad 13")** 스크린샷 최소 3장 이상 `COMPLETE`
      - 구형 레거시 세트(`APP_IPAD_PRO_129`)에 옛날 스크린샷 잔류 0건
      - 연결된 빌드의 `VALID` 상태 및 수출 규정(`usesNonExemptEncryption`) 설정 완료
-   - macOS 타깃은 iOS 스크립트와 분리된 **`scripts/release_preflight_macos.py`**(`--local`, `--store-dir`, `--asc <version>`)로 별도 검증합니다(`LSUIElement`, Bluetooth/USB sandbox entitlements, `APP_DESKTOP` 16:10 스크린샷).
-5. 심사 통과 후 `release` → `main` PR + 버전 annotated tag (예: `1.4.0`), 머지된 작업 브랜치 삭제, `MEMORY.md` 갱신.
-6. **로컬 미커밋 변경 보호**: 작업 시작 전 항상 `git status`를 확인하고, 지시받지 않은 기존 미커밋 변경을 되돌리거나 덮어쓰지 마세요.
+   - **macOS (`scripts/release_preflight_macos.py`)**: 제출 전 `python3 scripts/release_preflight_macos.py --local --asc <version> --require-build` **exit 0** 확인 필수(`LSUIElement`, Bluetooth/USB sandbox entitlements, `APP_DESKTOP` 16:10 스크린샷, 빌드 `VALID`).
+6. **심사 통과 후 마무리 & 플랫폼별 Git 태그**:
+   - `release` (또는 macOS 단독 배포 시 `develop`) → `main` PR 머지
+   - 플랫폼 접두사 annotated tag 생성·푸시: iOS는 `ios-<version>` (예: `ios-1.4.1`, 기존 `1.4.0` 호환), macOS는 `macos-<version>` (예: `macos-1.0.0`)
+   - 머지된 작업 브랜치 삭제, `MEMORY.md` 갱신.
+7. **로컬 미커밋 변경 보호**: 작업 시작 전 항상 `git status`를 확인하고, 지시받지 않은 기존 미커밋 변경을 되돌리거나 덮어쓰지 마세요.
 
 ---
 
-*최종 갱신: 2026-12-05*
+*최종 갱신: 2026-12-07*

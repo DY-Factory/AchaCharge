@@ -56,3 +56,38 @@ jobs:
       # "Scheme Controllers is not currently configured for the test action"
       # 에러로 실패합니다. scheme TestAction 보강 후 별도 PR에서 다시 활성화 예정.
       # 관련 파일: Controllers/Controllers.xcodeproj/xcshareddata/xcschemes/Controllers.xcscheme
+
+  build-macos:
+    name: Build & Test (macOS + ControllerKit)
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    env:
+      PROJECT_PATH: Controllers/Controllers.xcodeproj
+      SCHEME: Controllers-macOS
+      DESTINATION: generic/platform=macOS
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Release Preflight Lint (macOS Local)
+        run: python3 scripts/release_preflight_macos.py --local
+
+      - name: Test ControllerKit
+        run: swift test --package-path Controllers/ControllerKit
+
+      - name: Build macOS
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project "$PROJECT_PATH" \
+            -scheme "$SCHEME" \
+            -destination "$DESTINATION" \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
