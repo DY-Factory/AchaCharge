@@ -167,7 +167,27 @@ struct MenuBarContentView: View {
                 .buttonStyle(.plain)
             }
 
-            if notifications.authorizationStatus == .denied {
+            if notifications.authorizationStatus == .notDetermined {
+                HStack(spacing: 8) {
+                    Image(systemName: "bell.badge")
+                        .foregroundColor(mintColor)
+                    Text(MacCopy.isKorean ? "우측 상단 알림을 받으려면 권한을 허용해 주세요." : "Allow notifications to receive alerts.")
+                        .font(.caption2)
+                        .foregroundColor(.white)
+                    Spacer()
+                    Button(MacCopy.isKorean ? "허용" : "Allow") {
+                        Task { await notifications.requestAuthorization() }
+                    }
+                    .font(.caption2.weight(.bold))
+                    .buttonStyle(.plain)
+                    .foregroundColor(Color(red: 0.04, green: 0.22, blue: 0.18))
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 4)
+                    .background(mintColor, in: Capsule())
+                }
+                .padding(8)
+                .background(mintColor.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
+            } else if notifications.authorizationStatus == .denied {
                 HStack(spacing: 8) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundColor(.orange)
@@ -175,7 +195,7 @@ struct MenuBarContentView: View {
                         .font(.caption2)
                         .foregroundColor(.orange)
                     Spacer()
-                    Button(MacCopy.isKorean ? "열기" : "Open") {
+                    Button(MacCopy.isKorean ? "설정 열기" : "Settings") {
                         notifications.openSystemNotificationSettings()
                     }
                     .font(.caption2.weight(.semibold))
@@ -184,6 +204,12 @@ struct MenuBarContentView: View {
                 }
                 .padding(8)
                 .background(Color.orange.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
+            }
+
+            if let note = notifications.lastStatusNote {
+                Text(note)
+                    .font(.caption2)
+                    .foregroundColor(mutedColor)
             }
 
             Toggle(isOn: $monitor.notifyOnConnect) {

@@ -7,6 +7,7 @@ final class MacNotificationManager: NSObject, ObservableObject {
     static let shared = MacNotificationManager()
 
     @Published private(set) var authorizationStatus: UNAuthorizationStatus = .notDetermined
+    @Published private(set) var lastStatusNote: String?
 
     private let center = UNUserNotificationCenter.current()
 
@@ -29,13 +30,22 @@ final class MacNotificationManager: NSObject, ObservableObject {
         authorizationStatus = settings.authorizationStatus
     }
 
-    func requestAuthorization() async {
+    @discardableResult
+    func requestAuthorization() async -> Bool {
+        NSApp.activate(ignoringOtherApps: true)
         do {
-            _ = try await center.requestAuthorization(options: [.alert, .sound, .badge])
+            let granted = try await center.requestAuthorization(options: [.alert, .sound, .badge])
+            await refreshAuthorizationStatus()
+            lastStatusNote = granted
+                ? (MacCopy.isKorean ? "알림 권한이 허용되었어요." : "Notifications allowed.")
+                : (MacCopy.isKorean ? "알림 권한이 거부되었어요. 시스템 설정에서 켜 주세요." : "Notifications denied. Enable them in System Settings.")
+            return granted
         } catch {
             NSLog("macOS 알림 권한 요청 실패: \(error.localizedDescription)")
+            lastStatusNote = error.localizedDescription
+            await refreshAuthorizationStatus()
+            return false
         }
-        await refreshAuthorizationStatus()
     }
 
     func sendConnectedNotification(vendorName: String, batteryPercent: Int, isCharging: Bool, hasBatteryInfo: Bool) {
@@ -83,7 +93,11 @@ final class MacNotificationManager: NSObject, ObservableObject {
         Task {
             await refreshAuthorizationStatus()
             if authorizationStatus == .notDetermined {
-                await requestAuthorization()
+                let granted = await requestAuthorization()
+                guard granted else { return }
+            } else if authorizationStatus == .denied {
+                openSystemNotificationSettings()
+                return
             }
             let title = MacCopy.isKorean
                 ? "아차 충전 ! 알림 테스트"
@@ -109,9 +123,14 @@ final class MacNotificationManager: NSObject, ObservableObject {
         content.interruptionLevel = .active
 
         let request = UNNotificationRequest(identifier: identifier, content: content, trigger: nil)
-        center.add(request) { error in
-            if let error {
-                NSLog("macOS 로컬 알림 발송 실패: \(error.localizedDescription)")
+        center.add(request) { [weak self] error in
+            Task { @MainActor in
+                if let error {
+                    NSLog("macOS 로컬 알림 발송 실패: \(error.localizedDescription)")
+                    self?.lastStatusNote = error.localizedDescription
+                } else {
+                    self?.lastStatusNote = MacCopy.isKorean ? "알림을 보냈어요." : "Notification sent."
+                }
             }
         }
     }
