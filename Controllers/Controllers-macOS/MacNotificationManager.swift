@@ -148,7 +148,14 @@ extension MacNotificationManager: UNUserNotificationCenterDelegate {
 }
 
 enum MacCopy {
+    #if DEBUG
+    static var forceKorean: Bool?
+    #endif
+
     static var isKorean: Bool {
-        Locale.preferredLanguages.first?.hasPrefix("ko") == true
+        #if DEBUG
+        if let forceKorean { return forceKorean }
+        #endif
+        return Locale.preferredLanguages.first?.hasPrefix("ko") == true
     }
 }

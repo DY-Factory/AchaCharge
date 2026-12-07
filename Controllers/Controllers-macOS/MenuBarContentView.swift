@@ -3,6 +3,7 @@ import AppKit
 
 struct MenuBarContentView: View {
     @ObservedObject var monitor: MacControllerMonitor
+    var hidePermissionBanner: Bool = false
     @ObservedObject private var notifications = MacNotificationManager.shared
     @Environment(\.openWindow) private var openWindow
 
@@ -24,6 +25,7 @@ struct MenuBarContentView: View {
         .background(bgColor)
         .preferredColorScheme(.dark)
         .onAppear {
+            guard !hidePermissionBanner else { return }
             monitor.refreshControllerInfo()
             monitor.refreshLaunchAtLoginStatus()
             Task { await notifications.refreshAuthorizationStatus() }
@@ -126,6 +128,7 @@ struct MenuBarContentView: View {
                         .font(.caption)
                         .foregroundColor(mutedColor)
                         .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                     Button {
                         if let url = URL(string: "x-apple.systempreferences:com.apple.BluetoothSettings") {
                             NSWorkspace.shared.open(url)
@@ -200,7 +203,7 @@ struct MenuBarContentView: View {
                 .buttonStyle(.plain)
             }
 
-            if notifications.authorizationStatus == .notDetermined {
+            if !hidePermissionBanner && notifications.authorizationStatus == .notDetermined {
                 HStack(spacing: 8) {
                     Image(systemName: "bell.badge")
                         .foregroundColor(mintColor)
@@ -220,7 +223,7 @@ struct MenuBarContentView: View {
                 }
                 .padding(8)
                 .background(mintColor.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
-            } else if notifications.authorizationStatus == .denied {
+            } else if !hidePermissionBanner && notifications.authorizationStatus == .denied {
                 HStack(spacing: 8) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundColor(.orange)
@@ -313,7 +316,7 @@ struct MenuBarContentView: View {
 
     private var footerRow: some View {
         HStack {
-            Text("macOS Prototype")
+            Text("v1.0")
                 .font(.caption2)
                 .foregroundColor(mutedColor.opacity(0.75))
             Spacer()

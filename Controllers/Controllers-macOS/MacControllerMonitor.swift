@@ -82,6 +82,24 @@ final class MacControllerMonitor: ObservableObject {
         startPolling()
     }
 
+    #if DEBUG
+    static func snapshotMock(connected: Bool, vendorName: String = "DualSense Wireless Controller", batteryLevel: Float = 0.72, isCharging: Bool = false) -> MacControllerMonitor {
+        let m = MacControllerMonitor()
+        m.pollTimer?.invalidate()
+        m.isConnected = connected
+        m.vendorName = connected ? vendorName : ""
+        m.batteryLevel = connected ? batteryLevel : 0
+        m.isCharging = connected ? isCharging : false
+        m.hasBatteryInfo = true
+        m.notifyOnConnect = true
+        m.notifyOnLowBattery = true
+        m.notifyOnDisconnect = false
+        m.batteryThreshold = 20
+        m.launchAtLogin = true
+        return m
+    }
+    #endif
+
     deinit {
         pollTimer?.invalidate()
     }

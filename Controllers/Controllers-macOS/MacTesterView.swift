@@ -59,6 +59,30 @@ final class MacTesterModel: ObservableObject {
         manager.allowsSystemGestures = true
     }
 
+    #if DEBUG
+    static func snapshotMock(xbox: Bool) -> MacTesterModel {
+        let m = MacTesterModel()
+        m.isConnected = true
+        m.vendorName = xbox ? "Xbox Wireless Controller" : "DualSense Wireless Controller"
+        m.batteryLevel = 0.72
+        m.hasBatteryInfo = true
+        m.layout = xbox ? .xbox : .playStation
+        m.buttonA = true
+        m.dpadY = 1.0
+        m.triggerL2 = 0.64
+        m.leftStickX = 0.35
+        m.leftStickY = 0.30
+        m.buttonL3 = true
+        m.buttonR3 = true
+        if !xbox {
+            m.touchPrimary = CGPoint(x: 0.45, y: 0.2)
+            m.touchSecondary = CGPoint(x: -0.4, y: -0.35)
+            m.touchpadPressed = true
+        }
+        return m
+    }
+    #endif
+
     private func resetAllButtonStates() {
         buttonA = false
         buttonB = false
@@ -169,7 +193,13 @@ extension MacTesterModel: ControllerInputDelegate {
 }
 
 struct MacTesterView: View {
-    @StateObject private var model = MacTesterModel()
+    @StateObject private var model: MacTesterModel
+    private let isSnapshot: Bool
+
+    init(model: MacTesterModel? = nil) {
+        _model = StateObject(wrappedValue: model ?? MacTesterModel())
+        self.isSnapshot = model != nil
+    }
 
     var body: some View {
         GeometryReader { proxy in
@@ -234,8 +264,8 @@ struct MacTesterView: View {
         }
         .background(AppTheme.background)
         .preferredColorScheme(.dark)
-        .onAppear { model.startListening() }
-        .onDisappear { model.stopListening() }
+        .onAppear { if !isSnapshot { model.startListening() } }
+        .onDisappear { if !isSnapshot { model.stopListening() } }
     }
 
     private var deviceCard: some View {

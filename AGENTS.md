@@ -163,6 +163,7 @@ swift test --package-path Controllers/ControllerKit
      - ASC 9개 로케일 모두 **`APP_IPHONE_67`(iPhone 6.9")** AND **`APP_IPAD_PRO_3GEN_129`(iPad 13")** 스크린샷 최소 3장 이상 `COMPLETE`
      - 구형 레거시 세트(`APP_IPAD_PRO_129`)에 옛날 스크린샷 잔류 0건
      - 연결된 빌드의 `VALID` 상태 및 수출 규정(`usesNonExemptEncryption`) 설정 완료
+   - macOS 타깃은 iOS 스크립트와 분리된 **`scripts/release_preflight_macos.py`**(`--local`, `--store-dir`, `--asc <version>`)로 별도 검증합니다(`LSUIElement`, Bluetooth/USB sandbox entitlements, `APP_DESKTOP` 16:10 스크린샷).
 5. 심사 통과 후 `release` → `main` PR + 버전 annotated tag (예: `1.4.0`), 머지된 작업 브랜치 삭제, `MEMORY.md` 갱신.
 6. **로컬 미커밋 변경 보호**: 작업 시작 전 항상 `git status`를 확인하고, 지시받지 않은 기존 미커밋 변경을 되돌리거나 덮어쓰지 마세요.
 

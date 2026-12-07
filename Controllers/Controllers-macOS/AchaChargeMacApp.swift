@@ -36,6 +36,17 @@ struct AchaChargeMacApp: App {
 
 final class MacAppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "ACMacSnapshot") {
+            Task { @MainActor in
+                let outDir = FileManager.default.temporaryDirectory.appendingPathComponent("ac-mac-snapshots")
+                MacSnapshotExporter.exportAll(to: outDir)
+                print("EXPORTED_DIR=\(outDir.path)")
+                NSApp.terminate(nil)
+            }
+            return
+        }
+        #endif
         // 메뉴 막대 백그라운드 상태에서도 컨트롤러 연결/해제 및 배터리 이벤트를 받는다.
         GCController.shouldMonitorBackgroundEvents = true
         MacNotificationManager.shared.configure()
