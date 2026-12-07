@@ -93,3 +93,22 @@
 "Price unavailable" = "가격을 불러올 수 없어요";
 "Retry Price" = "가격 다시 불러오기";
 "Purchase pending" = "구매 승인 대기 중이에요.";
+
+// MARK: - Live Activity Control & Paywall Preview (1.4.0)
+"Dynamic Island" = "Dynamic Island";
+"Lock Screen" = "잠금 화면";
+"Charge Alert Preview %@" = "배터리 %@ 이하 알림";
+"Live Activity" = "실시간 현황";
+"Live Activity On" = "켜짐";
+"Live Activity Off" = "꺼짐";
+"Live Activity Disabled" = "권한 꺼짐";
+"Live Activity Active Desc" = "잠금 화면과 Dynamic Island에 표시 중이에요.";
+"Live Activity Inactive Desc" = "잠금 화면에서 지웠다면 여기서 다시 시작할 수 있어요.";
+"Live Activity Disabled Desc" = "iOS 설정에서 실시간 현황을 허용해 주세요.";
+"Live Activity Pro Desc %@" = "Pro 또는 광고 보고 %@ 무료 이용권으로 켤 수 있어요.";
+"Live Activity Connect First" = "컨트롤러를 연결하면 시작할 수 있어요.";
+"Start Live Activity" = "시작하기";
+"Stop Live Activity" = "끄기";
+"Open Settings" = "설정 열기";
+"Live Activity Failed" = "실시간 현황을 시작할 수 없어요. 컨트롤러 연결과 iOS 설정을 확인해 주세요.";
+"Free Pro Pass Desc" = "짧은 광고 1편으로 충전 알림과 실시간 현황을 바로 써 보세요.";

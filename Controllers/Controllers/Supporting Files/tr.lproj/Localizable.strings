@@ -74,3 +74,22 @@
 "Price unavailable" = "Fiyat alınamadı";
 "Retry Price" = "Fiyatı tekrar yükle";
 "Purchase pending" = "Satın alma işleminiz onay bekliyor.";
+
+// MARK: - Live Activity Control & Paywall Preview (1.4.0)
+"Dynamic Island" = "Dynamic Island";
+"Lock Screen" = "Kilit Ekranı";
+"Charge Alert Preview %@" = "%@ ve altında uyarı";
+"Live Activity" = "Canlı Etkinlik";
+"Live Activity On" = "AÇIK";
+"Live Activity Off" = "KAPALI";
+"Live Activity Disabled" = "İzin Kapalı";
+"Live Activity Active Desc" = "Kilit Ekranı ve Dynamic Island'da gösteriliyor.";
+"Live Activity Inactive Desc" = "Kilit Ekranı'ndan kapattıysanız buradan yeniden başlatabilirsiniz.";
+"Live Activity Disabled Desc" = "iOS Ayarları'ndan Canlı Etkinliklere izin verin.";
+"Live Activity Pro Desc %@" = "Pro veya reklam izleyerek %@ ücretsiz geçişle açabilirsiniz.";
+"Live Activity Connect First" = "Başlatmak için bir kumanda bağlayın.";
+"Start Live Activity" = "Başlat";
+"Stop Live Activity" = "Kapat";
+"Open Settings" = "Ayarları Aç";
+"Live Activity Failed" = "Canlı Etkinlik başlatılamadı. Kumanda bağlantısını ve iOS Ayarları'nı kontrol edin.";
+"Free Pro Pass Desc" = "Kısa bir reklam izleyerek şarj uyarılarını ve Canlı Etkinlikleri hemen deneyin.";

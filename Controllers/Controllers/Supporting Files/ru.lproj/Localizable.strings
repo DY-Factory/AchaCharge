@@ -74,3 +74,22 @@
 "Price unavailable" = "Цена недоступна";
 "Retry Price" = "Загрузить цену ещё раз";
 "Purchase pending" = "Покупка ожидает одобрения.";
+
+// MARK: - Live Activity Control & Paywall Preview (1.4.0)
+"Dynamic Island" = "Dynamic Island";
+"Lock Screen" = "Экран блокировки";
+"Charge Alert Preview %@" = "Уведомление при %@ и ниже";
+"Live Activity" = "Эфир активности";
+"Live Activity On" = "ВКЛ";
+"Live Activity Off" = "ВЫКЛ";
+"Live Activity Disabled" = "Отключено";
+"Live Activity Active Desc" = "Отображается на экране блокировки и в Dynamic Island.";
+"Live Activity Inactive Desc" = "Смахнули с экрана блокировки? Запустите снова прямо здесь.";
+"Live Activity Disabled Desc" = "Разрешите «Эфир активности» в Настройках iOS.";
+"Live Activity Pro Desc %@" = "Включите с Pro или бесплатным доступом на %@ за просмотр рекламы.";
+"Live Activity Connect First" = "Подключите контроллер, чтобы запустить.";
+"Start Live Activity" = "Запустить";
+"Stop Live Activity" = "Выключить";
+"Open Settings" = "Открыть Настройки";
+"Live Activity Failed" = "Не удалось запустить «Эфир активности». Проверьте контроллер и Настройки iOS.";
+"Free Pro Pass Desc" = "Посмотрите короткую рекламу и сразу откройте уведомления о заряде и «Эфир активности».";

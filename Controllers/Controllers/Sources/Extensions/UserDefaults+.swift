@@ -8,10 +8,9 @@
 import Foundation
 
 extension UserDefaults {
-    static var shared: UserDefaults {
-        let appGroupId = "group.arex.achaCharge"
-        return UserDefaults(suiteName: appGroupId)!
-    }
+    static let shared: UserDefaults = {
+        UserDefaults(suiteName: StringKey.APP_GROUP_ID) ?? .standard
+    }()
 
     /// 충전 알림이 발송되는 배터리 임계값 (%). 설정값이 없으면 기본 20% 를 반환한다.
     var batteryNotificationThreshold: Int {

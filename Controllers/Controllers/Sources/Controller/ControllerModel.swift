@@ -69,12 +69,26 @@ final class ControllerModel: ObservableObject {
 
 // MARK: - Live Activity
 extension ControllerModel {
-    /// 컨트롤러 연결 시 배터리 Live Activity 를 시작한다. (구독자·광고 이용권 사용자 전용)
-    private func startLiveActivity() {
-        guard let info = manager.getControlelrInfo() else { return }
-        LiveActivityManager.shared.start(vendorName: info.vendorName,
-                                         batteryLevel: info.batteryLevel,
-                                         batteryState: info.batteryState.rawValue)
+    /// 컨트롤러 연결 시 또는 사용자가 수동으로 배터리 Live Activity 를 시작한다. (구독자·광고 이용권 사용자 전용)
+    @discardableResult
+    func startLiveActivity() -> LiveActivityManager.StartResult {
+        #if DEBUG
+        if ScreenshotFixture.isEnabled {
+            guard isConnected else { return .failed }
+            return LiveActivityManager.shared.start(vendorName: vendorName,
+                                                    batteryLevel: batteryLevel,
+                                                    batteryState: isCharging ? 1 : 0)
+        }
+        #endif
+        guard let info = manager.getControlelrInfo() else { return .failed }
+        return LiveActivityManager.shared.start(vendorName: info.vendorName,
+                                                batteryLevel: info.batteryLevel,
+                                                batteryState: info.batteryState.rawValue)
+    }
+
+    /// 현재 실행 중인 Live Activity 를 종료한다.
+    func stopLiveActivity() {
+        LiveActivityManager.shared.end()
     }
 }
 

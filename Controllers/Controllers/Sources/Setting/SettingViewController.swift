@@ -1,5 +1,6 @@
 import UIKit
 import SwiftUI
+import ControllerKit
 
 final class SettingViewController: UIViewController {
     override func viewDidLoad() {
@@ -29,9 +30,7 @@ final class SettingViewController: UIViewController {
             showMessage("Already Pro".localized)
             return
         }
-        let controller = IAPOnboardingViewController()
-        controller.modalPresentationStyle = .overFullScreen
-        present(controller, animated: true)
+        IAPOnboardingViewController.present(from: self)
     }
 
     private func restore() {
@@ -63,12 +62,17 @@ private struct SettingsContent: View {
     let restore: () -> Void
     let showInfo: () -> Void
     @AppStorage(StringKey.BATTERY_NOTIFICATION_THRESHOLD, store: UserDefaults.shared) private var threshold = 20
+    @AppStorage(StringKey.CONTROLLER_CONNECTED, store: UserDefaults.shared) private var isConnected = false
     @AppStorage(StringKey.IS_SUBSCRIBED) private var subscribed = false
+    @ObservedObject private var liveActivity = LiveActivityManager.shared
     @State private var showsThreshold = false
+    @State private var liveActivityAlertMessage: String?
     @State private var now = Date()
     private let timer = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
 
+    private var displayThreshold: Int { threshold == 0 ? 20 : threshold }
     private var passActive: Bool { (RewardedPassManager.passExpirationDate ?? .distantPast) > now }
+    private var hasProAccess: Bool { subscribed || passActive }
     private var accessText: String {
         if subscribed { return "Pro Active".localized }
         if passActive, let expiry = RewardedPassManager.passExpirationDate {
@@ -103,6 +107,31 @@ private struct SettingsContent: View {
                         .background(AppTheme.mint, in: RoundedRectangle(cornerRadius: 16))
                     }
                     .accessibilityIdentifier("settings.pro")
+
+                    if !subscribed {
+                        Button {
+                            RewardedPassManager.shared.presentRewardedAdFlow()
+                        } label: {
+                            HStack(spacing: 8) {
+                                Spacer()
+                                Image(systemName: "play.rectangle.fill").font(.subheadline.weight(.semibold))
+                                if passActive, let expiry = RewardedPassManager.passExpirationDate {
+                                    Text("Pro Pass Active %@".localized(with: [expiry.formatted(date: .omitted, time: .shortened)]))
+                                        .font(.subheadline.weight(.semibold))
+                                } else {
+                                    Text("Watch Ad Pro Pass %@".localized(with: [RewardedPassManager.passDurationText]))
+                                        .font(.subheadline.weight(.semibold))
+                                }
+                                Spacer()
+                            }
+                            .padding(14)
+                            .foregroundColor(passActive ? AppTheme.muted : .accentColor)
+                            .background(AppTheme.mint.opacity(passActive ? 0.10 : 0.16), in: RoundedRectangle(cornerRadius: 14))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(passActive)
+                        .accessibilityIdentifier("settings.rewardedPass")
+                    }
                 }
                 .padding(20).appCard()
 
@@ -115,7 +144,7 @@ private struct SettingsContent: View {
                                 HStack {
                                     Text("Charge Alert Threshold".localized).font(.headline)
                                     Spacer()
-                                    Text("\(threshold)%").font(.headline).foregroundColor(.accentColor).fixedSize()
+                                    Text("\(displayThreshold)%").font(.headline).foregroundColor(.accentColor).fixedSize()
                                     Image(systemName: "chevron.right").font(.caption).foregroundColor(AppTheme.muted)
                                 }
                                 Text("Charge Alert Threshold Message".localized).font(.footnote).foregroundColor(AppTheme.muted)
@@ -125,6 +154,10 @@ private struct SettingsContent: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("settings.threshold")
+
+                    if liveActivity.isSupported {
+                        liveActivityCard
+                    }
                     Text("Pro Access Note".localized).font(.caption).foregroundColor(AppTheme.muted)
                 }
 
@@ -153,12 +186,202 @@ private struct SettingsContent: View {
         .background(AppTheme.background.ignoresSafeArea())
         .confirmationDialog("Charge Alert Threshold".localized, isPresented: $showsThreshold, titleVisibility: .visible) {
             ForEach([10, 20, 30, 50], id: \.self) { option in
-                Button("\(option)%" + (threshold == option ? " ✓" : "")) { threshold = option }
+                Button("\(option)%" + (displayThreshold == option ? " ✓" : "")) { threshold = option }
             }
         } message: { Text("Charge Alert Threshold Message".localized) }
+        .alert("Live Activity".localized, isPresented: Binding(
+            get: { liveActivityAlertMessage != nil },
+            set: { if !$0 { liveActivityAlertMessage = nil } }
+        )) {
+            Button("Ok!".localized, role: .cancel) { liveActivityAlertMessage = nil }
+        } message: {
+            Text(liveActivityAlertMessage ?? "")
+        }
         .onReceive(timer) { now = $0 }
-        .onReceive(NotificationCenter.default.publisher(for: .proPassGranted)) { _ in now = Date() }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in now = Date() }
+        .onReceive(NotificationCenter.default.publisher(for: .proPassGranted)) { _ in
+            now = Date()
+            liveActivity.refreshStatus()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            now = Date()
+            liveActivity.refreshStatus()
+        }
+    }
+
+    private var liveActivityCard: some View {
+        let canToggle = !liveActivity.areActivitiesEnabled || liveActivity.isActive || !hasProAccess || isConnected
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 14) {
+                Image(systemName: "dot.radiowaves.left.and.right")
+                    .font(.title3)
+                    .foregroundColor(liveActivity.isActive ? .accentColor : .primary)
+                    .frame(width: 36, height: 36)
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 8) {
+                        Text("Live Activity".localized).font(.headline)
+                        liveActivityStatusPill
+                    }
+                    Text(liveActivityDescription)
+                        .font(.footnote)
+                        .foregroundColor(AppTheme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 4)
+            }
+
+            Button(action: handleLiveActivityAction) {
+                HStack(spacing: 8) {
+                    Spacer()
+                    Image(systemName: liveActivityButtonIcon).font(.subheadline.weight(.semibold))
+                    Text(liveActivityButtonTitle).font(.subheadline.weight(.semibold))
+                    Spacer()
+                }
+                .padding(.vertical, 12)
+                .padding(.horizontal, 14)
+                .foregroundColor(liveActivityButtonForeground(canToggle: canToggle))
+                .background(liveActivityButtonBackground(canToggle: canToggle), in: RoundedRectangle(cornerRadius: 14))
+            }
+            .buttonStyle(.plain)
+            .disabled(!canToggle)
+            .accessibilityIdentifier("settings.liveActivity.toggle")
+        }
+        .padding(20)
+        .appCard()
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("settings.liveActivity")
+    }
+
+    private var liveActivityStatusPill: some View {
+        let label: String
+        let dotColor: Color
+        let fgColor: Color
+        let bgColor: Color
+
+        if !liveActivity.areActivitiesEnabled {
+            label = "Live Activity Disabled".localized
+            dotColor = .orange
+            fgColor = .orange
+            bgColor = Color.orange.opacity(0.14)
+        } else if liveActivity.isActive {
+            label = "Live Activity On".localized
+            dotColor = AppTheme.mint
+            fgColor = .accentColor
+            bgColor = AppTheme.mint.opacity(0.18)
+        } else {
+            label = "Live Activity Off".localized
+            dotColor = AppTheme.muted
+            fgColor = AppTheme.muted
+            bgColor = AppTheme.muted.opacity(0.16)
+        }
+
+        return HStack(spacing: 5) {
+            Circle().fill(dotColor).frame(width: 6, height: 6)
+            Text(label).font(.caption2.bold())
+        }
+        .foregroundColor(fgColor)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 4)
+        .background(bgColor, in: Capsule())
+        .fixedSize()
+    }
+
+    private var liveActivityDescription: String {
+        if !liveActivity.areActivitiesEnabled {
+            return "Live Activity Disabled Desc".localized
+        }
+        if liveActivity.isActive {
+            return "Live Activity Active Desc".localized
+        }
+        if !hasProAccess {
+            return "Live Activity Pro Desc %@".localized(with: [RewardedPassManager.passDurationText])
+        }
+        if !isConnected {
+            return "Live Activity Connect First".localized
+        }
+        return "Live Activity Inactive Desc".localized
+    }
+
+    private var liveActivityButtonTitle: String {
+        if !liveActivity.areActivitiesEnabled { return "Open Settings".localized }
+        if liveActivity.isActive { return "Stop Live Activity".localized }
+        return "Start Live Activity".localized
+    }
+
+    private var liveActivityButtonIcon: String {
+        if !liveActivity.areActivitiesEnabled { return "gearshape.fill" }
+        if liveActivity.isActive { return "stop.fill" }
+        return "play.fill"
+    }
+
+    private func liveActivityButtonForeground(canToggle: Bool) -> Color {
+        if !canToggle { return AppTheme.muted }
+        if !liveActivity.areActivitiesEnabled || liveActivity.isActive { return .primary }
+        return Color(red: 0.04, green: 0.22, blue: 0.18)
+    }
+
+    private func liveActivityButtonBackground(canToggle: Bool) -> Color {
+        if !canToggle { return AppTheme.muted.opacity(0.12) }
+        if !liveActivity.areActivitiesEnabled || liveActivity.isActive { return AppTheme.muted.opacity(0.16) }
+        return AppTheme.mint
+    }
+
+    private func handleLiveActivityAction() {
+        if !liveActivity.areActivitiesEnabled {
+            if let url = URL(string: UIApplication.openSettingsURLString) {
+                UIApplication.shared.open(url)
+            }
+            return
+        }
+        if liveActivity.isActive {
+            LiveActivityManager.shared.end()
+            return
+        }
+        if !hasProAccess {
+            showPro()
+            return
+        }
+
+        let result: LiveActivityManager.StartResult
+        #if DEBUG
+        if ScreenshotFixture.isEnabled, let mock = ScreenshotFixture.mockController {
+            result = LiveActivityManager.shared.start(
+                vendorName: mock.vendorName,
+                batteryLevel: mock.batteryLevel,
+                batteryState: mock.isCharging ? 1 : 0
+            )
+        } else if let info = GameControllerManager.shared.getControlelrInfo() {
+            result = LiveActivityManager.shared.start(
+                vendorName: info.vendorName,
+                batteryLevel: info.batteryLevel,
+                batteryState: info.batteryState.rawValue
+            )
+        } else {
+            result = .failed
+        }
+        #else
+        if let info = GameControllerManager.shared.getControlelrInfo() {
+            result = LiveActivityManager.shared.start(
+                vendorName: info.vendorName,
+                batteryLevel: info.batteryLevel,
+                batteryState: info.batteryState.rawValue
+            )
+        } else {
+            result = .failed
+        }
+        #endif
+
+        switch result {
+        case .started, .alreadyActive:
+            break
+        case .needsPremium:
+            showPro()
+        case .disabledInSettings:
+            if let url = URL(string: UIApplication.openSettingsURLString) {
+                UIApplication.shared.open(url)
+            }
+        case .unsupported, .failed:
+            liveActivityAlertMessage = "Live Activity Failed".localized
+        }
     }
 
     private func settingsRow(_ title: String, icon: String, value: String = "", action: @escaping () -> Void) -> some View {
