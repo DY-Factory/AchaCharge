@@ -46,6 +46,13 @@
 		AC2026120700000000000002 /* MacNotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2026120700000000000012 /* MacNotificationManager.swift */; };
 		AC2026120700000000000003 /* MacControllerMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2026120700000000000013 /* MacControllerMonitor.swift */; };
 		AC2026120700000000000004 /* MenuBarContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2026120700000000000014 /* MenuBarContentView.swift */; };
+		AC2026120700000000000006 /* MacTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2026120700000000000015 /* MacTheme.swift */; };
+		AC2026120700000000000007 /* MacTesterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2026120700000000000016 /* MacTesterView.swift */; };
+		AC2026120700000000000031 /* DPadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58A16DC2DE46D19005CEA4F /* DPadView.swift */; };
+		AC2026120700000000000032 /* ThumbstickView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58A16DE2DE46D26005CEA4F /* ThumbstickView.swift */; };
+		AC2026120700000000000033 /* Direction.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58A16E02DE46D32005CEA4F /* Direction.swift */; };
+		AC2026120700000000000034 /* ControllerButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58A16E22DE46D43005CEA4F /* ControllerButton.swift */; };
+		AC2026120700000000000035 /* TriggerButtonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58A16E62DE46D98005CEA4F /* TriggerButtonView.swift */; };
 		AC2026120700000000000005 /* ControllerKit in Frameworks */ = {isa = PBXBuildFile; productRef = AC2026120700000000000021 /* ControllerKit */; };
 		B5BE54242BF9D992009BD3EF /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5BE54232BF9D992009BD3EF /* AppDelegate.swift */; };
 		B5BE54262BF9D992009BD3EF /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5BE54252BF9D992009BD3EF /* ViewController.swift */; };
@@ -164,6 +171,8 @@
 		AC2026120700000000000012 /* MacNotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacNotificationManager.swift; sourceTree = "<group>"; };
 		AC2026120700000000000013 /* MacControllerMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacControllerMonitor.swift; sourceTree = "<group>"; };
 		AC2026120700000000000014 /* MenuBarContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarContentView.swift; sourceTree = "<group>"; };
+		AC2026120700000000000015 /* MacTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacTheme.swift; sourceTree = "<group>"; };
+		AC2026120700000000000016 /* MacTesterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacTesterView.swift; sourceTree = "<group>"; };
 		B5BE54232BF9D992009BD3EF /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		B5BE54252BF9D992009BD3EF /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
 		B5BE54272BF9D993009BD3EF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -310,6 +319,8 @@
 				AC2026120700000000000012 /* MacNotificationManager.swift */,
 				AC2026120700000000000013 /* MacControllerMonitor.swift */,
 				AC2026120700000000000014 /* MenuBarContentView.swift */,
+				AC2026120700000000000015 /* MacTheme.swift */,
+				AC2026120700000000000016 /* MacTesterView.swift */,
 				B5BE54272BF9D993009BD3EF /* Assets.xcassets */,
 				B5BE542C2BF9D993009BD3EF /* Controllers_macOS.entitlements */,
 			);
@@ -699,6 +710,13 @@
 				AC2026120700000000000002 /* MacNotificationManager.swift in Sources */,
 				AC2026120700000000000003 /* MacControllerMonitor.swift in Sources */,
 				AC2026120700000000000004 /* MenuBarContentView.swift in Sources */,
+				AC2026120700000000000006 /* MacTheme.swift in Sources */,
+				AC2026120700000000000007 /* MacTesterView.swift in Sources */,
+				AC2026120700000000000031 /* DPadView.swift in Sources */,
+				AC2026120700000000000032 /* ThumbstickView.swift in Sources */,
+				AC2026120700000000000033 /* Direction.swift in Sources */,
+				AC2026120700000000000034 /* ControllerButton.swift in Sources */,
+				AC2026120700000000000035 /* TriggerButtonView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

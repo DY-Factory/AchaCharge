@@ -4,6 +4,7 @@ import AppKit
 struct MenuBarContentView: View {
     @ObservedObject var monitor: MacControllerMonitor
     @ObservedObject private var notifications = MacNotificationManager.shared
+    @Environment(\.openWindow) private var openWindow
 
     private let bgColor = Color(red: 0x15 / 255.0, green: 0x1A / 255.0, blue: 0x21 / 255.0)
     private let cardColor = Color(red: 0x20 / 255.0, green: 0x28 / 255.0, blue: 0x32 / 255.0)
@@ -14,6 +15,7 @@ struct MenuBarContentView: View {
         VStack(spacing: 14) {
             headerRow
             statusCard
+            testerLaunchButton
             notificationCard
             footerRow
         }
@@ -145,6 +147,37 @@ struct MenuBarContentView: View {
         .padding(14)
         .background(cardColor, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(0.08), lineWidth: 1))
+    }
+
+    private var testerLaunchButton: some View {
+        Button {
+            openWindow(id: "tester")
+            NSApp.activate(ignoringOtherApps: true)
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "slider.horizontal.3")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(mintColor)
+                    .frame(width: 28, height: 28)
+                    .background(mintColor.opacity(0.16), in: RoundedRectangle(cornerRadius: 8))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(MacCopy.isKorean ? "컨트롤러 테스터 열기" : "Open Controller Tester")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(.white)
+                    Text(MacCopy.isKorean ? "버튼 · 스틱 드리프트 · 트리거 · 터치패드 점검" : "Test buttons, stick drift, triggers & touchpad")
+                        .font(.caption2)
+                        .foregroundColor(mutedColor)
+                }
+                Spacer()
+                Image(systemName: "arrow.up.forward.square")
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(mutedColor)
+            }
+            .padding(12)
+            .background(cardColor, in: RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(mintColor.opacity(0.28), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
     }
 
     private var notificationCard: some View {

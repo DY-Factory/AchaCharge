@@ -14,6 +14,13 @@ struct AchaChargeMacApp: App {
             menuBarLabel
         }
         .menuBarExtraStyle(.window)
+
+        Window(MacCopy.isKorean ? "아차 충전 ! 테스터" : "Ah Charge! Tester", id: "tester") {
+            MacTesterView()
+                .frame(minWidth: 720, minHeight: 420)
+        }
+        .defaultSize(width: 880, height: 500)
+        .windowResizability(.contentMinSize)
     }
 
     private var menuBarLabel: some View {
