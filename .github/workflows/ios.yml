@@ -29,6 +29,9 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
+      - name: Release Preflight Lint (Local)
+        run: python3 scripts/release_preflight.py --local
+
       - name: List project schemes
         run: xcodebuild -list -project "$PROJECT_PATH"
 

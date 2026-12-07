@@ -154,8 +154,17 @@ swift test --package-path Controllers/ControllerKit
 1. **`develop`이 통합 브랜치**(GitHub 기본 브랜치). 작업 브랜치는 `Feature/*`, `fix/*`, `docs/*` → `develop` PR.
 2. **브랜치 prefix 대소문자 혼용 금지**: macOS 파일시스템 대소문자 미구분 이슈 때문에 반드시 `Feature/` 사용(`feature/` 금지).
 3. 출시 시 `develop` → `release` fast-forward push → Xcode Cloud `pre-release` 워크플로가 자동 아카이브·ASC 업로드.
-4. 심사 통과 후 `release` → `main` PR + 버전 annotated tag (예: `1.2.0`), 머지된 작업 브랜치 삭제.
-5. **로컬 미커밋 변경 보호**: 작업 시작 전 항상 `git status`를 확인하고, 지시받지 않은 기존 미커밋 변경을 되돌리거나 덮어쓰지 마세요.
+4. **App Store 심사 제출 전 필수 프리플라이트 린트 (`scripts/release_preflight.py`)**:
+   - 심사 제출 전 반드시 `python3 scripts/release_preflight.py --local --asc <version>`을 실행해 **exit 0(ALL PREFLIGHT CHECKS PASSED)** 확인 후 제출합니다.
+   - 이 린트는 다음 누락을 기계적으로 차단합니다:
+     - `MARKETING_VERSION` 4곳 일치 및 UI 테스트 버전 어서션 일치
+     - 9개 언어 `Localizable.strings` 문법(`plutil -lint`), 키 100% 일치, Swift `.localized` 리터럴 누락 0건
+     - ASC 9개 로케일(`ko`, `en-US`, `ja`, `es-MX`, `pt-BR`, `ru`, `tr`, `fr-FR`, `de-DE`) 모두 `whatsNew` 작성 완료
+     - ASC 9개 로케일 모두 **`APP_IPHONE_67`(iPhone 6.9")** AND **`APP_IPAD_PRO_3GEN_129`(iPad 13")** 스크린샷 최소 3장 이상 `COMPLETE`
+     - 구형 레거시 세트(`APP_IPAD_PRO_129`)에 옛날 스크린샷 잔류 0건
+     - 연결된 빌드의 `VALID` 상태 및 수출 규정(`usesNonExemptEncryption`) 설정 완료
+5. 심사 통과 후 `release` → `main` PR + 버전 annotated tag (예: `1.4.0`), 머지된 작업 브랜치 삭제, `MEMORY.md` 갱신.
+6. **로컬 미커밋 변경 보호**: 작업 시작 전 항상 `git status`를 확인하고, 지시받지 않은 기존 미커밋 변경을 되돌리거나 덮어쓰지 마세요.
 
 ---
 
