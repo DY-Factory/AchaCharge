@@ -7,7 +7,7 @@
 //
 //  xcrun simctl launch <UDID> com.arex.achaCharge -ACScreenshot YES \
 //      -ACMockBattery 0.42 -ACMockCharging YES -ACMockVendor "DualSense Wireless Controller" \
-//      -ACTab controller|tester|setting -ACPaywall YES -ACMockPrices both|bundle|store
+//      -ACTab controller|tester|setting -ACPaywall YES -ACMockPrices both|same|bundle|store
 //
 
 #if DEBUG
@@ -54,8 +54,12 @@ enum ScreenshotFixture {
         let mode = arguments.string(forKey: "ACMockPrices") ?? "both"
         guard isEnabled, mode != "store" else { return nil }
         let isKorean = Locale.preferredLanguages.first?.hasPrefix("ko") == true
-        var prices = [bundleID: isKorean ? ProductPrice(displayPrice: "₩8,800", price: 8800)
-                                         : ProductPrice(displayPrice: "$6.99", price: Decimal(699) / 100)]
+        // `same` 은 번들 가격 인상 전(번들 = 전용가) 상태다. 상품 심사용 스크린샷에 쓴다.
+        var prices = mode == "same"
+            ? [bundleID: isKorean ? ProductPrice(displayPrice: "₩5,500", price: 5500)
+                                  : ProductPrice(displayPrice: "$4.99", price: Decimal(499) / 100)]
+            : [bundleID: isKorean ? ProductPrice(displayPrice: "₩8,800", price: 8800)
+                                  : ProductPrice(displayPrice: "$6.99", price: Decimal(699) / 100)]
         if mode != "bundle" {
             prices[iosID] = isKorean ? ProductPrice(displayPrice: "₩5,500", price: 5500)
                                      : ProductPrice(displayPrice: "$4.99", price: Decimal(499) / 100)

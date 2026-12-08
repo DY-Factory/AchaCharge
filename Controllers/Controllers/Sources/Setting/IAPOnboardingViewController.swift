@@ -256,11 +256,8 @@ final class IAPOnboardingViewController: UIViewController {
     private func loadPrice() async {
         startPremiumButton.isEnabled = false
         prices = await store.displayPrices()
+        let ios = prices[store.iosProductID]
         let bundle = prices[store.bundleProductID]
-        // 번들가가 전용가 이하면(번들 가격 인상 전) 전용 카드는 의미가 없으니 숨기고 번들만 판다.
-        let ios = prices[store.iosProductID].flatMap { ios in
-            bundle.map { $0.price > ios.price } ?? true ? ios : nil
-        }
 
         // 전용 상품이 StoreKit에 없으면(ASC 미등록) 번들 카드만 보여 준다.
         iosCard.isHidden = ios == nil
@@ -277,7 +274,8 @@ final class IAPOnboardingViewController: UIViewController {
 
     /// 개별 구매 합계(iOS 전용가 × 2, Mac 전용가가 같다는 정책 전제) 대비 번들 할인율.
     private static func discountText(ios: ProductPrice?, bundle: ProductPrice?) -> String? {
-        guard let ios, let bundle, ios.price > 0 else { return nil }
+        // 번들가가 전용가 이하면(번들 가격 인상 전) 할인 문구를 숨긴다. 카드는 심사자가 찾을 수 있게 둘 다 보인다.
+        guard let ios, let bundle, ios.price > 0, bundle.price > ios.price else { return nil }
         let ratio = NSDecimalNumber(decimal: bundle.price / (ios.price * 2)).doubleValue
         let percent = ((1 - ratio) * 100).rounded(.down)
         guard percent >= 1 else { return nil }
