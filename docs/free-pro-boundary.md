@@ -84,7 +84,7 @@
 | 상품 ID | 이름 | 여는 범위 | 미국 | 한국 | 판매 화면 | ASC 상태 |
 |---|---|---|---:|---:|---|---|
 | `pro.ios.lifetime` | iPhone · iPad Pro (평생) | iOS · iPadOS | $4.99 | ₩5,500 | iOS 페이월 | **미등록** (신규 등록·심사 필요) |
-| `pro.mac.lifetime` | Mac Pro (평생) | macOS | $4.99 | ₩5,500 | macOS 페이월 | **미등록** (신규 등록·심사 필요) |
+| `pro.mac.lifetime` | Mac용 Pro (평생) | macOS | $4.99 | ₩5,500 | macOS 페이월 | **미등록** (신규 등록·심사 필요) |
 | `pro.lifetime` | 전체 기기 Pro (iPhone · iPad · Mac, 평생) | iOS · iPadOS · macOS | **$6.99** | **₩8,800** | iOS·macOS 페이월(추천 배지) | 승인됨, 현재 $4.99 / ₩5,500 |
 
 - 개별 합계 $9.98 대비 번들 $6.99(약 30% 할인)로 보이게 해, 가격 인상이 아니라 번들 혜택으로 읽히게 한다.
@@ -119,7 +119,7 @@ macOS 1.1에서 오버레이를 Pro 기능으로 묶기 위해 필요한 작업 
   - 권한 판정: `pro.lifetime` · `pro.mac.lifetime` · 활성 레거시 구독 중 하나라도 있으면 `isProActive = true` (`pro.ios.lifetime`은 macOS Pro를 열지 않음)
 - [x] **macOS Pro Paywall 시트 (`MacPaywallView.swift`)**:
   - 오버레이 HUD(투명·글래스·클릭 투과) 혜택 안내
-  - 2개 카드: `Mac Pro`(`pro.mac.lifetime`) / `전체 기기 Pro`(`pro.lifetime`, 추천 배지·개별 합계 대비 할인) — 가격은 `product.displayPrice`
+  - 2개 카드: `Mac용 Pro`(`pro.mac.lifetime`) / `전체 기기 Pro`(`pro.lifetime`, 추천 배지·개별 합계 대비 할인) — 가격은 `product.displayPrice`
   - **구매 복원(`Restore Purchases`)** 버튼 필수 (App Review 3.1.1)
   - 이용약관(`https://dy-solution.kr/terms.html`) 및 개인정보처리방침(`https://dy-solution.kr/privacy.html#acha-charge`) 링크 필수
 - [x] **메뉴 막대 팝오버 연동 (`MenuBarContentView.swift`)**:

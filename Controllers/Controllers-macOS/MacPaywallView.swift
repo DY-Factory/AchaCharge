@@ -114,7 +114,7 @@ struct MacPaywallView: View {
                 if let product = store.macProduct,
                    store.bundleProduct.map({ $0.price > product.price }) ?? true {
                     card(product,
-                         title: "Mac Pro",
+                         title: MacCopy.isKorean ? "Mac용 Pro" : "Pro for Mac",
                          detail: MacCopy.isKorean ? "Mac에서 평생 이용" : "Lifetime on Mac",
                          badge: nil,
                          discount: nil)

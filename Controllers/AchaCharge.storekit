@@ -94,12 +94,12 @@
       "localizations" : [
         {
           "description" : "Lifetime Pro on Mac",
-          "displayName" : "Mac Pro",
+          "displayName" : "Pro for Mac",
           "locale" : "en_US"
         },
         {
           "description" : "Mac 평생 Pro",
-          "displayName" : "Mac Pro",
+          "displayName" : "Mac용 Pro",
           "locale" : "ko"
         }
       ],

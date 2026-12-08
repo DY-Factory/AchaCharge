@@ -26,7 +26,7 @@ macOS 메뉴 막대 앱에서 **테스터 오버레이 HUD 전체를 Pro로 잠�
    - DEBUG 전용 강제 Pro 실행 인자 `-ACMacPro YES`(스크린샷·QA용)를 지원한다.
 2. **`MacPaywallView`** (SwiftUI, Charcoal/Mint `MacTheme` 사용)
    - 헤더: 게임 위 반투명 오버레이 혜택 3줄(투명도 0~100%, 클릭 투과, 전체 화면 위 상시 표시). 기존 `MacTesterOverlayView`를 작게 띄운 시각 미리보기를 넣으면 좋다.
-   - **카드 2개**: `Mac Pro` (`pro.mac.lifetime`) / `전체 기기 Pro — iPhone · iPad · Mac` (`pro.lifetime`, 추천 배지). 가격은 `product.displayPrice`만. 번들 카드에 "개별 구매 합계 대비 N% 할인" 문구 — 합계는 `pro.mac.lifetime.price × 2`(iOS 전용가와 같다는 정책 전제)로 계산하고 Mac 상품이 없으면 할인 문구를 숨긴다.
+   - **카드 2개**: `Mac용 Pro` (`pro.mac.lifetime`) / `전체 기기 Pro — iPhone · iPad · Mac` (`pro.lifetime`, 추천 배지). 가격은 `product.displayPrice`만. 번들 카드에 "개별 구매 합계 대비 N% 할인" 문구 — 합계는 `pro.mac.lifetime.price × 2`(iOS 전용가와 같다는 정책 전제)로 계산하고 Mac 상품이 없으면 할인 문구를 숨긴다.
    - 한 줄 안내: "다른 기기에서도 쓰려면 처음부터 전체 기기 Pro가 유리해요" (비소모성은 차액 업그레이드 없음).
    - **구매 복원** 버튼, **이용약관** `https://dy-solution.kr/terms.html`, **개인정보처리방침** `https://dy-solution.kr/privacy.html#acha-charge` 링크 필수(App Review 3.1.1).
    - 문구는 기존 macOS 관례대로 `MacCopy.isKorean` 분기(ko/en)로 작성한다.
