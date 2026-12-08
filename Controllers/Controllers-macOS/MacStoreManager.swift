@@ -6,8 +6,10 @@ import StoreKit
 /// ProductIDs.plist 디코딩 (macOS 타깃 전용)
 private struct MacProductIdentifiers: Decodable {
     let lifetime: String
-    let macLifetime: String
     let subscriptions: [String]
+
+    /// 상품 ID 규칙(`pro.all.*`·`pro.ios.*`·`pro.mac.*`) 이전에 만든, 모든 기기를 여는 상품.
+    var legacyAllDevices: Set<String> { Set(subscriptions + [lifetime]) }
 
     static func load() -> MacProductIdentifiers? {
         guard let url = Bundle.main.url(forResource: "ProductIDs", withExtension: "plist"),
@@ -38,11 +40,12 @@ final class MacStoreManager: ObservableObject {
     @Published var statusMessage: String?
 
     private let identifiers = MacProductIdentifiers.load()
+    /// 결제 화면 카드 구성. 앱 기본값 위에 원격 설정을 덮어쓴다.
+    let paywallConfig: PaywallConfigStore
     private var updatesTask: Task<Void, Never>?
     private var refreshGeneration = 0
 
-    var macProduct: Product? { products.first { $0.id == identifiers?.macLifetime } }
-    var bundleProduct: Product? { products.first { $0.id == identifiers?.lifetime } }
+    func product(_ id: String) -> Product? { products.first { $0.id == id } }
 
     private var isForcedPro: Bool {
         #if DEBUG
@@ -53,12 +56,14 @@ final class MacStoreManager: ObservableObject {
     }
 
     private init() {
+        paywallConfig = PaywallConfigStore(legacyAllDevices: identifiers?.legacyAllDevices ?? [])
         isProActive = false
         isProActive = isForcedPro
     }
 
     /// 앱 시작 시 한 번 호출한다. 반환 시점에는 권한 확인이 끝나 있다.
     func start() async {
+        Task { await paywallConfig.refresh() }
         if updatesTask == nil {
             updatesTask = Task { [weak self] in
                 for await result in Transaction.updates {
@@ -76,17 +81,13 @@ final class MacStoreManager: ObservableObject {
         refreshGeneration += 1
         let generation = refreshGeneration
 
-        var unlocking: Set<String> = []
-        if let identifiers {
-            // iOS 전용 상품(iosLifetime)은 macOS Pro를 열지 않는다.
-            unlocking = Set(identifiers.subscriptions + [identifiers.lifetime, identifiers.macLifetime])
-        }
-
+        // iPhone·iPad 전용 상품(`pro.ios.*`)은 macOS Pro를 열지 않는다.
+        let legacy = identifiers?.legacyAllDevices ?? []
         var active = false
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result,
                   transaction.revocationDate == nil,
-                  unlocking.contains(transaction.productID) else { continue }
+                  ProductScope.unlocks(transaction.productID, on: .mac, legacyAllDevices: legacy) else { continue }
             active = true
         }
 
@@ -99,11 +100,13 @@ final class MacStoreManager: ObservableObject {
     }
 
     func loadProducts() async {
-        guard let identifiers, !isLoadingProducts else { return }
+        guard !isLoadingProducts else { return }
         isLoadingProducts = true
         defer { isLoadingProducts = false }
         // ASC에 없는 상품은 결과에서 빠진다. 있는 카드만 보여 준다.
-        if let loaded = try? await Product.products(for: [identifiers.macLifetime, identifiers.lifetime]) {
+        let cards = paywallConfig.current.mac.cards
+        let ids = Set(cards.map(\.product) + cards.compactMap(\.discount?.base))
+        if let loaded = try? await Product.products(for: ids) {
             products = loaded
         }
     }

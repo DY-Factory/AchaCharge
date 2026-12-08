@@ -83,8 +83,8 @@
 
 | 상품 ID | 이름 | 여는 범위 | 미국 | 한국 | 판매 화면 | ASC 상태 |
 |---|---|---|---:|---:|---|---|
-| `pro.ios.lifetime` | iPhone · iPad Pro (평생) | iOS · iPadOS | $4.99 | ₩5,500 | iOS 페이월 | **미등록** (신규 등록·심사 필요) |
-| `pro.mac.lifetime` | Mac용 Pro (평생) | macOS | $4.99 | ₩5,500 | macOS 페이월 | **미등록** (신규 등록·심사 필요) |
+| `pro.ios.lifetime` | iPhone · iPad Pro (평생) | iOS · iPadOS | $4.99 | ₩5,500 | iOS 페이월 | 등록됨(Apple ID `6844487153`), 제출 준비 중: iOS 1.5.0과 함께 심사 |
+| `pro.mac.lifetime` | Mac용 Pro (평생) | macOS | $4.99 | ₩5,500 | macOS 페이월 | 등록됨(Apple ID `6844487337`), 제출 준비 중: macOS 1.1과 함께 심사 |
 | `pro.lifetime` | 전체 기기 Pro (iPhone · iPad · Mac, 평생) | iOS · iPadOS · macOS | **$6.99** | **₩8,800** | iOS·macOS 페이월(추천 배지) | 승인됨, 현재 $4.99 / ₩5,500 |
 
 - 개별 합계 $9.98 대비 번들 $6.99(약 30% 할인)로 보이게 해, 가격 인상이 아니라 번들 혜택으로 읽히게 한다.
@@ -108,6 +108,21 @@
 3. **번들 가격 인상 타이밍**: `pro.lifetime`을 $6.99로 올리는 시점은 iOS 1.5와 macOS 1.1이 **둘 다 판매를 시작한 뒤**다. 전용 상품 없이 번들 가격만 먼저 오르면 iOS 사용자에게는 단순 인상이 된다.
 4. **가격 하드코딩 금지**: 모든 페이월은 `Product.displayPrice`만 쓴다. ASC 가격 변경이 앱 업데이트 없이 반영된다.
 5. **2차 인상(선택)**: 정밀 드리프트 진단·리포트가 붙으면 번들 $9.99 / 전용 $6.99로 다시 검토한다.
+
+### 4.4 앱 업데이트 없이 바꿀 수 있는 것 (데이터 기반 페이월, 2026-12-08)
+
+| 바꾸려는 것 | 방법 | 앱 업데이트 |
+|---|---|---|
+| 가격 | ASC 가격 변경 (`Product.displayPrice`) | 필요 없음 |
+| 카드 순서·배지·처음 선택 카드·카드 문구·하단 안내·할인 비교 기준 | 원격 설정 `https://dy-solution.kr/config/achacharge/paywall.json` 수정 | 필요 없음 (다음 실행 후 여는 결제 화면부터) |
+| 새 상품 추가 | ASC에 규칙에 맞는 ID로 만들고 원격 설정에 카드 추가 | 필요 없음 (단, 새 IAP 첫 심사는 앱 버전과 함께 제출) |
+| 새 권한 범위·새 기능 잠금 | 코드 | 필요 |
+
+- **상품 ID 규칙**: `pro.all.*`는 모든 기기, `pro.ios.*`는 iPhone·iPad, `pro.mac.*`는 Mac을 연다. 규칙 이전 상품 `pro.lifetime`과 기존 구독 3종은 예외로 모든 기기를 연다(`ProductScope`, `Controllers/Controllers/Sources/Models/PaywallConfig.swift`).
+- **설정 형식**: 앱 기본값 `Controllers/Controllers/Supporting Files/PaywallConfig.json`과 같다. 카드 문구는 `key`(앱 `Localizable.strings` 키) 또는 `text`(언어 코드별 문구, 없으면 `en`)로 쓴다. macOS는 `ko`/`en`만 쓴다.
+- **안전장치**: `schema`가 1이 아니거나, 카드가 비었거나, 그 플랫폼 권한을 열지 않는 상품(예: iOS 카드에 `pro.mac.*`)이 있으면 원격 설정 전체를 버리고 이전 값(캐시 또는 앱 기본값)을 쓴다. StoreKit에 없는 상품 카드는 숨긴다.
+- **원격 설정은 앱 기본값과 같게 시작한다.** 원격 파일을 바꿀 때는 DEBUG 실행 인자 `-ACPaywallConfigURL <url>`로 먼저 확인한다(스크린샷 모드 `-ACScreenshot YES`는 원격 설정을 쓰지 않는다).
+- 원격 파일 위치: `dysolution-web` 저장소 `config/achacharge/paywall.json` (Vercel 배포).
 
 ## 5. macOS Pro 도입 기술 · 심사 체크리스트
 

@@ -102,28 +102,28 @@ final class IAPOnboardingViewController: UIViewController {
         return host
     }()
     
-    private lazy var iosCard: PlanCard = {
-        let card = PlanCard(title: "iOS Pro Plan".localized,
-                            details: ["One-Time Purchase Forever".localized])
-        card.accessibilityIdentifier = "paywall.card.ios"
-        card.addTarget(self, action: #selector(tappedPlanCard(_:)), for: .touchUpInside)
-        card.isHidden = true
-        return card
-    }()
+    /// 카드 순서·배지·문구는 PaywallConfig(앱 기본값 또는 원격 JSON)를 따른다.
+    private let layout = StoreKitManager.shared.paywallConfig.current.ios
+    private static var language: String { Bundle.main.preferredLocalizations.first ?? "en" }
 
-    private lazy var bundleCard: PlanCard = {
-        let card = PlanCard(badge: "Recommended".localized,
-                            title: "All Devices Pro".localized,
-                            details: ["All Devices Platforms".localized, "One-Time Purchase Forever".localized])
-        card.accessibilityIdentifier = "paywall.card.bundle"
+    private lazy var defaultCard: PaywallConfig.Card? = layout.cards.first { $0.selected == true } ?? layout.cards.first
+
+    private lazy var planCards: [PlanCard] = layout.cards.map { item in
+        let card = PlanCard(badge: item.badge?.resolved(language: Self.language),
+                            title: item.title.resolved(language: Self.language),
+                            details: item.details.map { $0.resolved(language: Self.language) })
+        // 모든 기기를 여는 상품은 번들 카드, 나머지는 iPhone·iPad 전용 카드다 (UI 테스트 식별자).
+        let isAllDevices = ProductScope.unlocks(item.product, on: .mac, legacyAllDevices: [store.bundleProductID])
+        card.accessibilityIdentifier = isAllDevices ? "paywall.card.bundle" : "paywall.card.ios"
         card.addTarget(self, action: #selector(tappedPlanCard(_:)), for: .touchUpInside)
+        card.isHidden = item != defaultCard
         return card
-    }()
+    }
 
     /// 비소모성 상품은 차액 업그레이드가 없어서 미리 알려 준다.
-    private let bundleHintLabel: UILabel = {
+    private lazy var bundleHintLabel: UILabel = {
         let label = UILabel()
-        label.text = "Bundle Hint".localized
+        label.text = layout.hint?.resolved(language: Self.language)
         label.numberOfLines = 0
         label.textAlignment = .center
         label.textColor = .secondaryLabel
@@ -236,7 +236,7 @@ final class IAPOnboardingViewController: UIViewController {
     // MARK: - Properties
     private let store = StoreKitManager.shared
     private var prices: [String: ProductPrice] = [:]
-    private lazy var selectedProductID = store.bundleProductID
+    private lazy var selectedProductID = defaultCard?.product ?? store.bundleProductID
 
     @MainActor
     static func present(from viewController: UIViewController? = UIApplication.topViewController()) {
@@ -256,27 +256,33 @@ final class IAPOnboardingViewController: UIViewController {
     private func loadPrice() async {
         startPremiumButton.isEnabled = false
         prices = await store.displayPrices()
-        let ios = prices[store.iosProductID]
-        let bundle = prices[store.bundleProductID]
-
-        // 전용 상품이 StoreKit에 없으면(ASC 미등록) 번들 카드만 보여 준다.
-        iosCard.isHidden = ios == nil
-        bundleHintLabel.isHidden = ios == nil || bundle == nil
-        bundleCard.isHidden = bundle == nil && ios != nil
-        iosCard.price = ios?.displayPrice
-        bundleCard.price = bundle?.displayPrice ?? "Price unavailable".localized
-        bundleCard.discount = Self.discountText(ios: ios, bundle: bundle)
-        select(bundle == nil && ios != nil ? store.iosProductID : store.bundleProductID)
+        // StoreKit에 없는 상품(ASC 미등록)의 카드는 숨긴다. 하나도 없으면 기본 카드에 "가격 정보 없음"을 보여 준다.
+        for (item, card) in zip(layout.cards, planCards) {
+            let price = prices[item.product]
+            card.isHidden = price == nil
+            card.price = price?.displayPrice
+            card.discount = item.discount.flatMap {
+                Self.discountText(price: price, base: prices[$0.base], multiplier: $0.multiplier)
+            }
+        }
+        let available = layout.cards.filter { prices[$0.product] != nil }
+        if available.isEmpty, let index = layout.cards.firstIndex(where: { $0 == defaultCard }) {
+            planCards[index].isHidden = false
+            planCards[index].price = "Price unavailable".localized
+        }
+        bundleHintLabel.isHidden = layout.hint == nil || available.count < 2
+        let preferred = available.first { $0.selected == true } ?? available.first ?? defaultCard
+        if let preferred { select(preferred.product) }
 
         startPremiumButton.setTitle((prices.isEmpty ? "Retry Price" : "Buy Lifetime Pro").localized, for: .normal)
         startPremiumButton.isEnabled = true
     }
 
-    /// 개별 구매 합계(iOS 전용가 × 2, Mac 전용가가 같다는 정책 전제) 대비 번들 할인율.
-    private static func discountText(ios: ProductPrice?, bundle: ProductPrice?) -> String? {
-        // 번들가가 전용가 이하면(번들 가격 인상 전) 할인 문구를 숨긴다. 카드는 심사자가 찾을 수 있게 둘 다 보인다.
-        guard let ios, let bundle, ios.price > 0, bundle.price > ios.price else { return nil }
-        let ratio = NSDecimalNumber(decimal: bundle.price / (ios.price * 2)).doubleValue
+    /// 개별 구매 합계(기준 상품 가격 × multiplier, 기기별 전용가가 같다는 정책 전제) 대비 할인율.
+    private static func discountText(price: ProductPrice?, base: ProductPrice?, multiplier: Int) -> String? {
+        // 번들가가 전용가 이하면(번들 가격 인상 전) 할인 문구를 숨긴다. 카드는 심사자가 찾을 수 있게 모두 보인다.
+        guard let price, let base, base.price > 0, multiplier > 1, price.price > base.price else { return nil }
+        let ratio = NSDecimalNumber(decimal: price.price / (base.price * Decimal(multiplier))).doubleValue
         let percent = ((1 - ratio) * 100).rounded(.down)
         guard percent >= 1 else { return nil }
         let formatter = NumberFormatter()
@@ -287,8 +293,9 @@ final class IAPOnboardingViewController: UIViewController {
 
     private func select(_ productID: String) {
         selectedProductID = productID
-        iosCard.isSelected = productID == store.iosProductID
-        bundleCard.isSelected = productID == store.bundleProductID
+        for (item, card) in zip(layout.cards, planCards) {
+            card.isSelected = item.product == productID
+        }
     }
 }
 
@@ -310,7 +317,7 @@ extension IAPOnboardingViewController {
         let links = UIStackView(arrangedSubviews: [restoreButton, termOfUseButton, privacyPolicyButton, adPrivacyButton])
         links.axis = .vertical
         links.alignment = .center
-        let content = UIStackView(arrangedSubviews: [titleLabel, infoLabel, bundleCard, iosCard, bundleHintLabel, previewHost.view, links])
+        let content = UIStackView(arrangedSubviews: [titleLabel, infoLabel] + planCards + [bundleHintLabel, previewHost.view, links])
         content.axis = .vertical
         content.spacing = 16
         content.translatesAutoresizingMaskIntoConstraints = false
@@ -477,7 +484,8 @@ extension IAPOnboardingViewController {
     
     @objc
     private func tappedPlanCard(_ card: PlanCard) {
-        select(card === iosCard ? store.iosProductID : store.bundleProductID)
+        guard let index = planCards.firstIndex(where: { $0 === card }) else { return }
+        select(layout.cards[index].product)
     }
 
     @objc

@@ -29,6 +29,8 @@ final class StoreKitManager: NSObject {
     private let catalog: ProductIdentifiers
     var bundleProductID: String { catalog.lifetime }
     var iosProductID: String { catalog.iosLifetime }
+    /// 결제 화면 카드 구성. 앱 기본값 위에 원격 설정을 덮어쓴다.
+    let paywallConfig: PaywallConfigStore
     private var transactionUpdatesTask: Task<Void, Never>?
 
     private var isAuthorizedForPayments: Bool {
@@ -43,6 +45,7 @@ final class StoreKitManager: NSObject {
             preconditionFailure("Missing or invalid ProductIDs.plist")
         }
         self.catalog = catalog
+        self.paywallConfig = PaywallConfigStore(legacyAllDevices: catalog.legacyAllDevices)
         super.init()
     }
 }
@@ -55,7 +58,7 @@ extension StoreKitManager {
     func refreshSubscriptionStatus() async {
         var isActive = false
         for await result in Transaction.currentEntitlements {
-            if case .verified(let transaction) = result, catalog.iosEntitlements.contains(transaction.productID) {
+            if case .verified(let transaction) = result, catalog.unlocksIOS(transaction.productID) {
                 isActive = true
             }
         }
@@ -85,7 +88,9 @@ extension StoreKitManager {
             return mock
         }
 #endif
-        let products = (try? await Product.products(for: catalog.iosPaywall)) ?? []
+        let layout = paywallConfig.current.ios
+        let ids = Set(layout.cards.map(\.product) + layout.cards.compactMap(\.discount?.base))
+        let products = (try? await Product.products(for: ids)) ?? []
         return Dictionary(uniqueKeysWithValues: products.map {
             ($0.id, ProductPrice(displayPrice: $0.displayPrice, price: $0.price))
         })

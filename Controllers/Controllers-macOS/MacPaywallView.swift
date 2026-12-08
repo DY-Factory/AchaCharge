@@ -31,6 +31,9 @@ enum MacPaywallWindow {
 
 struct MacPaywallView: View {
     @ObservedObject private var store = MacStoreManager.shared
+    /// 카드 순서·배지·문구는 PaywallConfig(앱 기본값 또는 원격 JSON)를 따른다.
+    private let layout = MacStoreManager.shared.paywallConfig.current.mac
+    private var language: String { MacCopy.isKorean ? "ko" : "en" }
 
     var body: some View {
         VStack(spacing: 16) {
@@ -41,13 +44,13 @@ struct MacPaywallView: View {
                 activeState
             } else {
                 productCards
-                Text(MacCopy.isKorean
-                     ? "다른 기기에서도 쓰려면 처음부터 전체 기기 Pro가 유리해요"
-                     : "Using other devices too? All-Device Pro is the better first purchase.")
-                    .font(.caption)
-                    .foregroundColor(AppTheme.muted)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let hint = layout.hint {
+                    Text(hint.resolved(language: language))
+                        .font(.caption)
+                        .foregroundColor(AppTheme.muted)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
 
             if let message = store.statusMessage {
@@ -110,29 +113,25 @@ struct MacPaywallView: View {
             .frame(maxWidth: .infinity, minHeight: 90)
         } else {
             HStack(alignment: .top, spacing: 12) {
-                if let product = store.macProduct {
-                    card(product,
-                         title: MacCopy.isKorean ? "Mac용 Pro" : "Pro for Mac",
-                         detail: MacCopy.isKorean ? "Mac에서 평생 이용" : "Lifetime on Mac",
-                         badge: nil,
-                         discount: nil)
-                }
-                if let product = store.bundleProduct {
-                    card(product,
-                         title: MacCopy.isKorean ? "전체 기기 Pro" : "All-Device Pro",
-                         detail: "iPhone · iPad · Mac",
-                         badge: MacCopy.isKorean ? "추천" : "Best value",
-                         discount: discountText(for: product))
+                // StoreKit에 없는 상품(ASC 미등록)의 카드는 빠진다.
+                ForEach(layout.cards, id: \.product) { item in
+                    if let product = store.product(item.product) {
+                        card(product,
+                             title: item.title.resolved(language: language),
+                             detail: item.details.map { $0.resolved(language: language) }.joined(separator: "\n"),
+                             badge: item.badge?.resolved(language: language),
+                             discount: item.discount.flatMap { discountText(for: product, discount: $0) })
+                    }
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    /// 개별 구매 합계는 iOS 전용가가 Mac 전용가와 같다는 정책 전제로 계산한다.
-    private func discountText(for bundle: Product) -> String? {
-        guard let mac = store.macProduct, bundle.price > mac.price else { return nil }
-        let separate = mac.price * 2
+    /// 개별 구매 합계는 기기별 전용가가 같다는 정책 전제로 기준 상품 가격 × multiplier로 계산한다.
+    private func discountText(for bundle: Product, discount: PaywallConfig.Discount) -> String? {
+        guard let base = store.product(discount.base), discount.multiplier > 1, bundle.price > base.price else { return nil }
+        let separate = base.price * Decimal(discount.multiplier)
         guard separate > 0, bundle.price < separate else { return nil }
         let ratio = NSDecimalNumber(decimal: (separate - bundle.price) / separate).doubleValue
         let percent = Int(ratio * 100)

@@ -13,8 +13,11 @@ struct ProductIdentifiers: Decodable {
     let macLifetime: String
     let subscriptions: [String]
 
-    /// iOS에서 Pro를 여는 상품. Mac 전용(`macLifetime`)은 포함하지 않는다.
-    var iosEntitlements: [String] { subscriptions + [lifetime, iosLifetime] }
-    /// iOS 구매 화면에서 판매하는 상품 (iPhone·iPad 전용, 전체 기기 번들).
-    var iosPaywall: [String] { [iosLifetime, lifetime] }
+    /// 상품 ID 규칙(`pro.all.*`·`pro.ios.*`·`pro.mac.*`) 이전에 만든, 모든 기기를 여는 상품.
+    var legacyAllDevices: Set<String> { Set(subscriptions + [lifetime]) }
+
+    /// iOS에서 Pro를 여는 상품인지. Mac 전용(`pro.mac.*`)은 열지 않는다.
+    func unlocksIOS(_ productID: String) -> Bool {
+        ProductScope.unlocks(productID, on: .ios, legacyAllDevices: legacyAllDevices)
+    }
 }
