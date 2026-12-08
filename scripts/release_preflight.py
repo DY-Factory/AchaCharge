@@ -68,15 +68,23 @@ def check_local(runner: CheckRunner):
     # 1-1. MARKETING_VERSION 일관성 (앱 + 위젯 4개 빌드 설정)
     pbx_path = REPO_ROOT / "Controllers/Controllers.xcodeproj/project.pbxproj"
     pbx_text = pbx_path.read_text(encoding="utf-8")
-    versions = re.findall(r"MARKETING_VERSION = ([^;]+);", pbx_text)
-    app_versions = [v for v in versions if v != "1.0"]
+    # iOS 앱·위젯 빌드 설정만 본다. macOS 타깃(SDKROOT = macosx)과 테스트 타깃은 버전을 따로 관리한다.
+    app_versions = []
+    for block in pbx_text.split("isa = XCBuildConfiguration;")[1:]:
+        block = block.split("name = ", 1)[0]
+        bundle = re.search(r"PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);", block)
+        ver = re.search(r"MARKETING_VERSION = ([^;]+);", block)
+        if not bundle or not ver or "SDKROOT = macosx;" in block:
+            continue
+        if bundle.group(1).strip('"') in ("com.arex.achaCharge", "com.arex.achaCharge.widget"):
+            app_versions.append(ver.group(1))
     unique_app_versions = sorted(set(app_versions))
     if len(unique_app_versions) == 1 and len(app_versions) == 4:
         version = unique_app_versions[0]
         runner.ok(f"MARKETING_VERSION consistent across app & widget configs ({version}, 4 entries)")
     else:
         version = unique_app_versions[0] if unique_app_versions else ""
-        runner.fail(f"MARKETING_VERSION mismatch in project.pbxproj: non-1.0 values={app_versions}")
+        runner.fail(f"MARKETING_VERSION mismatch in project.pbxproj: iOS app/widget values={app_versions}")
 
     # 1-2. UI 테스트 버전 어서션 일치 여부
     ui_test_path = REPO_ROOT / "Controllers/ControllersUITests/AppearanceTests.swift"

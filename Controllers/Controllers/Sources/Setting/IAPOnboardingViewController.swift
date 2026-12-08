@@ -256,8 +256,11 @@ final class IAPOnboardingViewController: UIViewController {
     private func loadPrice() async {
         startPremiumButton.isEnabled = false
         prices = await store.displayPrices()
-        let ios = prices[store.iosProductID]
         let bundle = prices[store.bundleProductID]
+        // 번들가가 전용가 이하면(번들 가격 인상 전) 전용 카드는 의미가 없으니 숨기고 번들만 판다.
+        let ios = prices[store.iosProductID].flatMap { ios in
+            bundle.map { $0.price > ios.price } ?? true ? ios : nil
+        }
 
         // 전용 상품이 StoreKit에 없으면(ASC 미등록) 번들 카드만 보여 준다.
         iosCard.isHidden = ios == nil

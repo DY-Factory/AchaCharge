@@ -44,7 +44,7 @@ final class AppearanceTests: XCTestCase {
             app.swipeUp()
         }
         app.buttons["settings.info"].tap()
-        XCTAssertTrue(app.staticTexts["v1.4.1"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["v1.5.0"].waitForExistence(timeout: 5), app.debugDescription)
         app.terminate()
     }
 

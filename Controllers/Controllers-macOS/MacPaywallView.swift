@@ -110,7 +110,9 @@ struct MacPaywallView: View {
             .frame(maxWidth: .infinity, minHeight: 90)
         } else {
             HStack(alignment: .top, spacing: 12) {
-                if let product = store.macProduct {
+                // 번들가가 Mac 전용가 이하면(번들 가격 인상 전) 전용 카드를 숨기고 번들만 판다.
+                if let product = store.macProduct,
+                   store.bundleProduct.map({ $0.price > product.price }) ?? true {
                     card(product,
                          title: "Mac Pro",
                          detail: MacCopy.isKorean ? "Mac에서 평생 이용" : "Lifetime on Mac",
@@ -131,7 +133,7 @@ struct MacPaywallView: View {
 
     /// 개별 구매 합계는 iOS 전용가가 Mac 전용가와 같다는 정책 전제로 계산한다.
     private func discountText(for bundle: Product) -> String? {
-        guard let mac = store.macProduct else { return nil }
+        guard let mac = store.macProduct, bundle.price > mac.price else { return nil }
         let separate = mac.price * 2
         guard separate > 0, bundle.price < separate else { return nil }
         let ratio = NSDecimalNumber(decimal: (separate - bundle.price) / separate).doubleValue

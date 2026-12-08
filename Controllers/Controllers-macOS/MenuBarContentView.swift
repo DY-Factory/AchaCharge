@@ -519,7 +519,7 @@ struct MenuBarContentView: View {
 
     private var footerRow: some View {
         HStack {
-            Text("v1.0")
+            Text("v\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
                 .font(.caption2)
                 .foregroundColor(mutedColor.opacity(0.75))
             Spacer()
