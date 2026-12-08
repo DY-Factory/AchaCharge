@@ -112,20 +112,20 @@
 
 macOS 1.1에서 오버레이를 Pro 기능으로 묶기 위해 필요한 작업 목록:
 
-- [ ] **macOS StoreKit 2 매니저 추가** (`MacStoreManager.swift`):
+- [x] **macOS StoreKit 2 매니저 추가** (`MacStoreManager.swift`):
   - `SwiftyStoreKit`(SK1)을 macOS에 끌어오지 않고, macOS 14.1+ 네이티브 **StoreKit 2** (`Product.products(for:)`, `product.purchase()`, `Transaction.currentEntitlements`, `Transaction.updates`, `AppStore.sync()`)로 구현
   - 상품 ID는 하드코딩 금지 — iOS와 동일한 `ProductIDs.plist` (`lifetime`=`pro.lifetime`, `iosLifetime`=`pro.ios.lifetime`, `macLifetime`=`pro.mac.lifetime`, `subscriptions`) 참조
   - 권한 판정: `pro.lifetime` · `pro.mac.lifetime` · 활성 레거시 구독 중 하나라도 있으면 `isProActive = true` (`pro.ios.lifetime`은 macOS Pro를 열지 않음)
-- [ ] **macOS Pro Paywall 시트 (`MacPaywallView.swift`)**:
+- [x] **macOS Pro Paywall 시트 (`MacPaywallView.swift`)**:
   - 오버레이 HUD(투명·글래스·클릭 투과) 혜택 안내
   - 2개 카드: `Mac Pro`(`pro.mac.lifetime`) / `전체 기기 Pro`(`pro.lifetime`, 추천 배지·개별 합계 대비 할인) — 가격은 `product.displayPrice`
   - **구매 복원(`Restore Purchases`)** 버튼 필수 (App Review 3.1.1)
   - 이용약관(`https://dy-solution.kr/terms.html`) 및 개인정보처리방침(`https://dy-solution.kr/privacy.html#acha-charge`) 링크 필수
-- [ ] **메뉴 막대 팝오버 연동 (`MenuBarContentView.swift`)**:
+- [x] **메뉴 막대 팝오버 연동 (`MenuBarContentView.swift`)**:
   - `!store.isProActive`일 때 `테스터 오버레이`에 `PRO` 배지 표시, 토글 클릭 시 `MacPaywallView` 오픈
   - 하단 또는 Pro 섹션에 `Pro 업그레이드` / `구매 복원` 진입점 제공
   - `store.isProActive == true`면 기존과 동일하게 즉시 오버레이 ON/OFF 및 투명도·크기·클릭 투과 제어
-- [ ] **오버레이 복원 가드 (`MacOverlayManager.restoreIfNeeded()`)**:
+- [x] **오버레이 복원 가드 (`MacOverlayManager.restoreIfNeeded()`)**:
   - 앱 실행 시 StoreKit 2 권한 확인 후 `isProActive == true`일 때만 이전 오버레이 상태를 자동 복원
 - [ ] **심사 전 검증**:
   - Xcode StoreKit Configuration(`.storekit`) + Apple Sandbox 계정으로 구매/복원/재실행 유지 검증

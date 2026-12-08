@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 
 enum MacOverlaySizePreset: String, CaseIterable, Identifiable {
@@ -102,6 +103,7 @@ final class MacOverlayManager: NSObject, ObservableObject {
     private var panel: MacTesterOverlayPanel?
     private var isUpdatingFrameProgrammatically = false
     private var isListeningToTester = false
+    private var proSubscription: AnyCancellable?
 
     private enum Keys {
         static let isVisible = "mac.overlay.isVisible"
@@ -126,9 +128,16 @@ final class MacOverlayManager: NSObject, ObservableObject {
         self.isClickThrough = defaults.bool(forKey: Keys.clickThrough)
         self.sizePreset = MacOverlaySizePreset(rawValue: defaults.string(forKey: Keys.sizePreset) ?? "") ?? .medium
         super.init()
+        // 환불 등으로 Pro 권한이 사라지면 떠 있던 오버레이를 닫는다.
+        proSubscription = MacStoreManager.shared.$isProActive.sink { [weak self] isPro in
+            guard let self, !isPro, self.isVisible else { return }
+            self.hide()
+        }
     }
 
+    /// 권한 확인이 끝난 뒤 호출한다.
     func restoreIfNeeded() {
+        guard MacStoreManager.shared.isProActive else { return }
         if defaults.bool(forKey: Keys.isVisible) {
             show()
         }
@@ -147,6 +156,7 @@ final class MacOverlayManager: NSObject, ObservableObject {
     }
 
     func show() {
+        guard MacStoreManager.shared.isProActive else { return }
         if panel == nil {
             createPanel()
         }

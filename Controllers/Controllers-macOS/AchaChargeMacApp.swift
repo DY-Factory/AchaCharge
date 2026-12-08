@@ -51,7 +51,14 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         GCController.shouldMonitorBackgroundEvents = true
         MacNotificationManager.shared.configure()
         Task { @MainActor in
+            await MacStoreManager.shared.start()
             MacOverlayManager.shared.restoreIfNeeded()
+            #if DEBUG
+            // 스크린샷·QA: 시작하자마자 페이월 창을 연다.
+            if UserDefaults.standard.bool(forKey: "ACPaywall") {
+                MacPaywallWindow.show()
+            }
+            #endif
         }
     }
 }

@@ -6,6 +6,7 @@ struct MenuBarContentView: View {
     var hidePermissionBanner: Bool = false
     @ObservedObject private var notifications = MacNotificationManager.shared
     @ObservedObject private var overlay = MacOverlayManager.shared
+    @ObservedObject private var store = MacStoreManager.shared
     @Environment(\.openWindow) private var openWindow
 
     private let bgColor = Color(red: 0x15 / 255.0, green: 0x1A / 255.0, blue: 0x21 / 255.0)
@@ -20,6 +21,7 @@ struct MenuBarContentView: View {
             testerLaunchButton
             overlayControlCard
             notificationCard
+            proRow
             footerRow
         }
         .padding(16)
@@ -31,6 +33,8 @@ struct MenuBarContentView: View {
             monitor.refreshControllerInfo()
             monitor.refreshLaunchAtLoginStatus()
             Task { await notifications.refreshAuthorizationStatus() }
+            // 구독 만료는 Transaction.updates로 오지 않으므로 열 때마다 확인한다.
+            Task { await store.refreshEntitlements() }
         }
     }
 
@@ -199,6 +203,14 @@ struct MenuBarContentView: View {
                         Text(MacCopy.isKorean ? "테스터 오버레이" : "Tester Overlay")
                             .font(.subheadline.weight(.semibold))
                             .foregroundColor(.white)
+                        if !store.isProActive {
+                            Text("PRO")
+                                .font(.system(size: 9, weight: .bold))
+                                .foregroundColor(Color(red: 0.04, green: 0.22, blue: 0.18))
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(mintColor, in: Capsule())
+                        }
                         if overlay.isVisible && overlay.isClickThrough {
                             Text(MacCopy.isKorean ? "잠금" : "Locked")
                                 .font(.system(size: 9, weight: .bold))
@@ -217,7 +229,13 @@ struct MenuBarContentView: View {
 
                 Toggle("", isOn: Binding(
                     get: { overlay.isVisible },
-                    set: { overlay.setVisible($0) }
+                    set: { visible in
+                        if visible && !store.isProActive {
+                            MacPaywallWindow.show()
+                        } else {
+                            overlay.setVisible(visible)
+                        }
+                    }
                 ))
                 .labelsHidden()
                 .toggleStyle(.switch)
@@ -225,7 +243,7 @@ struct MenuBarContentView: View {
                 .tint(mintColor)
             }
 
-            if overlay.isVisible {
+            if store.isProActive && overlay.isVisible {
                 Divider().overlay(Color.white.opacity(0.08))
 
                 // 배경 투명도 슬라이더 (0% ~ 100%)
@@ -457,6 +475,44 @@ struct MenuBarContentView: View {
             .controlSize(.small)
         }
         .padding(14)
+        .background(cardColor, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(0.08), lineWidth: 1))
+    }
+
+    private var proRow: some View {
+        HStack(spacing: 8) {
+            if store.isProActive {
+                Label(MacCopy.isKorean ? "Pro 이용 중" : "Pro active", systemImage: "checkmark.seal.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(mintColor)
+                Spacer()
+            } else {
+                Button {
+                    MacPaywallWindow.show()
+                } label: {
+                    Text(MacCopy.isKorean ? "Pro 업그레이드" : "Upgrade to Pro")
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(Color(red: 0.04, green: 0.22, blue: 0.18))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(mintColor, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                Spacer()
+                Button {
+                    // 팝오버가 닫혀도 결과가 보이도록 페이월 창에서 복원한다.
+                    MacPaywallWindow.show()
+                    Task { await store.restore() }
+                } label: {
+                    Text(MacCopy.isKorean ? "구매 복원" : "Restore Purchases")
+                        .font(.caption.weight(.medium))
+                        .foregroundColor(mutedColor)
+                }
+                .buttonStyle(.plain)
+                .disabled(store.isBusy)
+            }
+        }
+        .padding(12)
         .background(cardColor, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(0.08), lineWidth: 1))
     }
