@@ -21,6 +21,10 @@
 | 파일 | 역할 | 주 독자 |
 |---|---|---|
 | [controller-illustration-prompt.txt](controller-illustration-prompt.txt) | 앱 컨트롤러 일러스트의 생성 도구·원본 프롬프트 | 개발자 · 디자이너 |
+| [free-pro-boundary.md](free-pro-boundary.md) | iOS·macOS·Android 무료/유료(Pro) 기능 경계, 오버레이 유료화 방식, 3-SKU 상품·가격 정책 | 기획 · 운영 · 개발 |
+| [handoff-macos-tester-overlay.md](handoff-macos-tester-overlay.md) | macOS 최상위 반투명 컨트롤러 테스터 오버레이 HUD 기능 스펙·구현 핸드오프 | 개발자 |
+| [tasks/macos-pro-paywall.md](tasks/macos-pro-paywall.md) | macOS 1.1 StoreKit 2 Pro 권한·페이월·오버레이 잠금 작업 지시 | 개발자 · 에이전트 |
+| [tasks/ios-pro-two-tier-paywall.md](tasks/ios-pro-two-tier-paywall.md) | iOS 1.5 `pro.ios.lifetime` 권한·2-카드 페이월 작업 지시 | 개발자 · 에이전트 |
 | [store-listing.md](store-listing.md) | App Store 등록 정보 현지화 초안 (로케일별 이름·부제·키워드·설명, 영어 스크린샷 문구) | 운영자 |
 
 향후 다음과 같은 주제별 상세 문서가 추가될 수 있습니다:
