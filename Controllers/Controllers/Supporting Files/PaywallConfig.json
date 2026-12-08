@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "ios": {
+    "cards": [
+      {
+        "product": "pro.lifetime",
+        "badge": { "key": "Recommended" },
+        "title": { "key": "All Devices Pro" },
+        "details": [{ "key": "All Devices Platforms" }, { "key": "One-Time Purchase Forever" }],
+        "selected": true,
+        "discount": { "base": "pro.ios.lifetime", "multiplier": 2 }
+      },
+      {
+        "product": "pro.ios.lifetime",
+        "title": { "key": "iOS Pro Plan" },
+        "details": [{ "key": "One-Time Purchase Forever" }]
+      }
+    ],
+    "hint": { "key": "Bundle Hint" }
+  },
+  "mac": {
+    "cards": [
+      {
+        "product": "pro.mac.lifetime",
+        "title": { "text": { "ko": "Mac용 Pro", "en": "Pro for Mac" } },
+        "details": [{ "text": { "ko": "Mac에서 평생 이용", "en": "Lifetime on Mac" } }]
+      },
+      {
+        "product": "pro.lifetime",
+        "badge": { "text": { "ko": "추천", "en": "Best value" } },
+        "title": { "text": { "ko": "전체 기기 Pro", "en": "All-Device Pro" } },
+        "details": [{ "text": { "en": "iPhone · iPad · Mac" } }],
+        "discount": { "base": "pro.mac.lifetime", "multiplier": 2 }
+      }
+    ],
+    "hint": { "text": { "ko": "다른 기기에서도 쓰려면 처음부터 전체 기기 Pro가 유리해요", "en": "Using other devices too? All-Device Pro is the better first purchase." } }
+  }
+}

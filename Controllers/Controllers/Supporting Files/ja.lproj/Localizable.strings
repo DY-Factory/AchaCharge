@@ -112,3 +112,11 @@
 "Open Settings" = "設定を開く";
 "Live Activity Failed" = "ライブアクティビティを開始できませんでした。コントローラーの接続とiOS設定を確認してください。";
 "Free Pro Pass Desc" = "短い広告を1回見るだけで、充電通知とライブアクティビティをすぐ使えます。";
+
+// MARK: - Two-Tier Paywall (1.5)
+"iOS Pro Plan" = "iPhone · iPad Pro";
+"All Devices Pro" = "全デバイス Pro";
+"All Devices Platforms" = "iPhone · iPad · Mac";
+"Recommended" = "おすすめ";
+"Bundle Discount %@" = "個別購入の合計より%@お得";
+"Bundle Hint" = "Macでも使うなら、最初から全デバイス Proがお得です。";

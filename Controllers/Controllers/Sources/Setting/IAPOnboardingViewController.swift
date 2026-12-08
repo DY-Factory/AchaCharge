@@ -102,31 +102,36 @@ final class IAPOnboardingViewController: UIViewController {
         return host
     }()
     
-    private let priceLabel = UILabel()
-    private lazy var lifetimeCard: UIStackView = {
-        let title = UILabel()
-        title.text = "Lifetime Pro".localized
-        title.font = Self.boldFont(.title2)
-        let detail = UILabel()
-        detail.text = "One-Time Purchase Forever".localized
-        detail.font = .preferredFont(forTextStyle: .body)
-        detail.textColor = .secondaryLabel
-        priceLabel.font = Self.boldFont(.title3)
-        for label in [title, detail, priceLabel] {
-            label.textAlignment = .center
-            label.numberOfLines = 0
-            label.adjustsFontForContentSizeCategory = true
-            label.setContentCompressionResistancePriority(.required, for: .vertical)
-            label.setContentHuggingPriority(.required, for: .vertical)
-        }
-        let card = UIStackView(arrangedSubviews: [title, detail, priceLabel])
-        card.axis = .vertical
-        card.spacing = 6
-        card.isLayoutMarginsRelativeArrangement = true
-        card.directionalLayoutMargins = .init(top: 16, leading: 16, bottom: 16, trailing: 16)
-        card.backgroundColor = UIColor(named: "CardBackground")
-        card.layer.cornerRadius = 16
+    /// 카드 순서·배지·문구는 PaywallConfig(앱 기본값 또는 원격 JSON)를 따른다.
+    private let layout = StoreKitManager.shared.paywallConfig.current.ios
+    private static var language: String { Bundle.main.preferredLocalizations.first ?? "en" }
+
+    private lazy var defaultCard: PaywallConfig.Card? = layout.cards.first { $0.selected == true } ?? layout.cards.first
+
+    private lazy var planCards: [PlanCard] = layout.cards.map { item in
+        let card = PlanCard(badge: item.badge?.resolved(language: Self.language),
+                            title: item.title.resolved(language: Self.language),
+                            details: item.details.map { $0.resolved(language: Self.language) })
+        // 모든 기기를 여는 상품은 번들 카드, 나머지는 iPhone·iPad 전용 카드다 (UI 테스트 식별자).
+        let isAllDevices = ProductScope.unlocks(item.product, on: .mac, legacyAllDevices: [store.bundleProductID])
+        card.accessibilityIdentifier = isAllDevices ? "paywall.card.bundle" : "paywall.card.ios"
+        card.addTarget(self, action: #selector(tappedPlanCard(_:)), for: .touchUpInside)
+        card.isHidden = item != defaultCard
         return card
+    }
+
+    /// 비소모성 상품은 차액 업그레이드가 없어서 미리 알려 준다.
+    private lazy var bundleHintLabel: UILabel = {
+        let label = UILabel()
+        label.text = layout.hint?.resolved(language: Self.language)
+        label.numberOfLines = 0
+        label.textAlignment = .center
+        label.textColor = .secondaryLabel
+        label.font = .preferredFont(forTextStyle: .footnote)
+        label.adjustsFontForContentSizeCategory = true
+        label.setContentCompressionResistancePriority(.required, for: .vertical)
+        label.isHidden = true
+        return label
     }()
 
     private lazy var restoreButton: UIButton = {
@@ -230,7 +235,8 @@ final class IAPOnboardingViewController: UIViewController {
     
     // MARK: - Properties
     private let store = StoreKitManager.shared
-    private var hasPrice = false
+    private var prices: [String: ProductPrice] = [:]
+    private lazy var selectedProductID = defaultCard?.product ?? store.bundleProductID
 
     @MainActor
     static func present(from viewController: UIViewController? = UIApplication.topViewController()) {
@@ -249,12 +255,47 @@ final class IAPOnboardingViewController: UIViewController {
 
     private func loadPrice() async {
         startPremiumButton.isEnabled = false
-        let prices = await store.displayPrices()
-        let price = prices[store.lifetimeProductID]
-        priceLabel.text = price ?? "Price unavailable".localized
-        startPremiumButton.setTitle((price == nil ? "Retry Price" : "Buy Lifetime Pro").localized, for: .normal)
+        prices = await store.displayPrices()
+        // StoreKit에 없는 상품(ASC 미등록)의 카드는 숨긴다. 하나도 없으면 기본 카드에 "가격 정보 없음"을 보여 준다.
+        for (item, card) in zip(layout.cards, planCards) {
+            let price = prices[item.product]
+            card.isHidden = price == nil
+            card.price = price?.displayPrice
+            card.discount = item.discount.flatMap {
+                Self.discountText(price: price, base: prices[$0.base], multiplier: $0.multiplier)
+            }
+        }
+        let available = layout.cards.filter { prices[$0.product] != nil }
+        if available.isEmpty, let index = layout.cards.firstIndex(where: { $0 == defaultCard }) {
+            planCards[index].isHidden = false
+            planCards[index].price = "Price unavailable".localized
+        }
+        bundleHintLabel.isHidden = layout.hint == nil || available.count < 2
+        let preferred = available.first { $0.selected == true } ?? available.first ?? defaultCard
+        if let preferred { select(preferred.product) }
+
+        startPremiumButton.setTitle((prices.isEmpty ? "Retry Price" : "Buy Lifetime Pro").localized, for: .normal)
         startPremiumButton.isEnabled = true
-        hasPrice = price != nil
+    }
+
+    /// 개별 구매 합계(기준 상품 가격 × multiplier, 기기별 전용가가 같다는 정책 전제) 대비 할인율.
+    private static func discountText(price: ProductPrice?, base: ProductPrice?, multiplier: Int) -> String? {
+        // 번들가가 전용가 이하면(번들 가격 인상 전) 할인 문구를 숨긴다. 카드는 심사자가 찾을 수 있게 모두 보인다.
+        guard let price, let base, base.price > 0, multiplier > 1, price.price > base.price else { return nil }
+        let ratio = NSDecimalNumber(decimal: price.price / (base.price * Decimal(multiplier))).doubleValue
+        let percent = ((1 - ratio) * 100).rounded(.down)
+        guard percent >= 1 else { return nil }
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .percent
+        guard let text = formatter.string(from: NSNumber(value: percent / 100)) else { return nil }
+        return "Bundle Discount %@".localized(with: [text])
+    }
+
+    private func select(_ productID: String) {
+        selectedProductID = productID
+        for (item, card) in zip(layout.cards, planCards) {
+            card.isSelected = item.product == productID
+        }
     }
 }
 
@@ -276,7 +317,7 @@ extension IAPOnboardingViewController {
         let links = UIStackView(arrangedSubviews: [restoreButton, termOfUseButton, privacyPolicyButton, adPrivacyButton])
         links.axis = .vertical
         links.alignment = .center
-        let content = UIStackView(arrangedSubviews: [titleLabel, infoLabel, previewHost.view, lifetimeCard, links])
+        let content = UIStackView(arrangedSubviews: [titleLabel, infoLabel] + planCards + [bundleHintLabel, previewHost.view, links])
         content.axis = .vertical
         content.spacing = 16
         content.translatesAutoresizingMaskIntoConstraints = false
@@ -442,13 +483,19 @@ extension IAPOnboardingViewController {
     }
     
     @objc
+    private func tappedPlanCard(_ card: PlanCard) {
+        guard let index = planCards.firstIndex(where: { $0 === card }) else { return }
+        select(layout.cards[index].product)
+    }
+
+    @objc
     private func tappedStartPreminumButton() {
-        guard hasPrice else {
+        guard prices[selectedProductID] != nil else {
             Task { await loadPrice() }
             return
         }
         startIndicator()
-        SwiftyStoreKit.purchaseProduct(store.lifetimeProductID, quantity: 1, atomically: true) { result in
+        SwiftyStoreKit.purchaseProduct(selectedProductID, quantity: 1, atomically: true) { result in
             Task { @MainActor in
                 defer { self.stopIndicator() }
                 switch result {
@@ -465,5 +512,95 @@ extension IAPOnboardingViewController {
                 }
             }
         }
+    }
+}
+
+// MARK: - PlanCard
+/// 구매 화면의 상품 카드. 누르면 선택되고, 카드 전체가 하나의 접근성 버튼이다.
+private final class PlanCard: UIControl {
+    private let priceLabel = UILabel()
+    private let discountLabel = UILabel()
+    private let stack = UIStackView()
+
+    var price: String? {
+        didSet { priceLabel.text = price; updateAccessibilityLabel() }
+    }
+
+    var discount: String? {
+        didSet {
+            discountLabel.text = discount
+            discountLabel.isHidden = discount == nil
+            updateAccessibilityLabel()
+        }
+    }
+
+    override var isSelected: Bool {
+        didSet { updateSelection() }
+    }
+
+    init(badge: String? = nil, title: String, details: [String]) {
+        super.init(frame: .zero)
+        if let badge {
+            addLabel(text: badge, style: .caption1, bold: true, color: UIColor(named: "AccentColor") ?? .label)
+        }
+        addLabel(text: title, style: .title3, bold: true)
+        details.forEach { addLabel(text: $0, style: .subheadline, color: .secondaryLabel) }
+        addLabel(discountLabel, style: .subheadline, bold: true, color: UIColor(named: "AccentColor") ?? .label)
+        discountLabel.isHidden = true
+        addLabel(priceLabel, style: .title3, bold: true)
+
+        stack.axis = .vertical
+        stack.spacing = 4
+        stack.isUserInteractionEnabled = false
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: topAnchor, constant: 12),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16)
+        ])
+        backgroundColor = UIColor(named: "CardBackground")
+        layer.cornerRadius = 16
+        isAccessibilityElement = true
+        updateSelection()
+        updateAccessibilityLabel()
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        updateSelection()
+    }
+
+    private func addLabel(_ label: UILabel = UILabel(), text: String? = nil, style: UIFont.TextStyle,
+                          bold: Bool = false, color: UIColor = .label) {
+        label.text = text
+        let base = UIFont.preferredFont(forTextStyle: style)
+        let descriptor = bold ? base.fontDescriptor.withSymbolicTraits(.traitBold) ?? base.fontDescriptor : base.fontDescriptor
+        label.font = bold ? UIFont(descriptor: descriptor, size: 0) : base
+        label.textColor = color
+        label.textAlignment = .center
+        label.numberOfLines = 0
+        label.adjustsFontForContentSizeCategory = true
+        label.setContentCompressionResistancePriority(.required, for: .vertical)
+        stack.addArrangedSubview(label)
+    }
+
+    private func updateSelection() {
+        layer.borderWidth = isSelected ? 2.5 : 1
+        let color = isSelected ? UIColor(named: "AccentColor") ?? .label : .separator
+        layer.borderColor = color.resolvedColor(with: traitCollection).cgColor
+        accessibilityTraits = isSelected ? [.button, .selected] : .button
+    }
+
+    private func updateAccessibilityLabel() {
+        accessibilityLabel = stack.arrangedSubviews
+            .compactMap { $0 as? UILabel }
+            .filter { !$0.isHidden }
+            .compactMap(\.text)
+            .joined(separator: ", ")
     }
 }

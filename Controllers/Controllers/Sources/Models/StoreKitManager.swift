@@ -13,6 +13,12 @@ public protocol InAppRequest: AnyObject {
     func cancel()
 }
 
+struct ProductPrice {
+    let displayPrice: String
+    /// 번들 할인율 계산용.
+    let price: Decimal
+}
+
 final class StoreKitManager: NSObject {
     
     static let shared: StoreKitManager = StoreKitManager()
@@ -21,8 +27,10 @@ final class StoreKitManager: NSObject {
     }
     
     private let catalog: ProductIdentifiers
-    var lifetimeProductID: String { catalog.lifetime }
-    var productIDs: [String] { catalog.all }
+    var bundleProductID: String { catalog.lifetime }
+    var iosProductID: String { catalog.iosLifetime }
+    /// 결제 화면 카드 구성. 앱 기본값 위에 원격 설정을 덮어쓴다.
+    let paywallConfig: PaywallConfigStore
     private var transactionUpdatesTask: Task<Void, Never>?
 
     private var isAuthorizedForPayments: Bool {
@@ -37,6 +45,7 @@ final class StoreKitManager: NSObject {
             preconditionFailure("Missing or invalid ProductIDs.plist")
         }
         self.catalog = catalog
+        self.paywallConfig = PaywallConfigStore(legacyAllDevices: catalog.legacyAllDevices)
         super.init()
     }
 }
@@ -49,7 +58,7 @@ extension StoreKitManager {
     func refreshSubscriptionStatus() async {
         var isActive = false
         for await result in Transaction.currentEntitlements {
-            if case .verified(let transaction) = result, productIDs.contains(transaction.productID) {
+            if case .verified(let transaction) = result, catalog.unlocksIOS(transaction.productID) {
                 isActive = true
             }
         }
@@ -72,9 +81,18 @@ extension StoreKitManager {
         if isSubscribed { NotificationCenter.default.post(name: .proPassGranted, object: nil) }
     }
 
-    /// 구매 화면에 표시할 평생 이용권의 현지 가격.
-    func displayPrices() async -> [String: String] {
-        let products = (try? await Product.products(for: [lifetimeProductID])) ?? []
-        return Dictionary(uniqueKeysWithValues: products.map { ($0.id, $0.displayPrice) })
+    /// 구매 화면에 표시할 평생 이용권들의 현지 가격. StoreKit에 없는 상품은 빠진다.
+    func displayPrices() async -> [String: ProductPrice] {
+#if DEBUG
+        if let mock = ScreenshotFixture.mockPrices(iosID: iosProductID, bundleID: bundleProductID) {
+            return mock
+        }
+#endif
+        let layout = paywallConfig.current.ios
+        let ids = Set(layout.cards.map(\.product) + layout.cards.compactMap(\.discount?.base))
+        let products = (try? await Product.products(for: ids)) ?? []
+        return Dictionary(uniqueKeysWithValues: products.map {
+            ($0.id, ProductPrice(displayPrice: $0.displayPrice, price: $0.price))
+        })
     }
 }
