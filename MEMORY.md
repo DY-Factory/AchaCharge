@@ -23,9 +23,9 @@
 
 | 플랫폼 | 라이브 버전 | 출시일 | 비고 |
 |---|---|---|---|
-| **iOS** | **1.4.0 (24)** (`READY_FOR_SALE`) / **1.4.1 (25)** (`WAITING_FOR_REVIEW`) | 2026-12-07 KST | 1.4.0 출시 완료(PR #25, 태그 `1.4.0`). 1.4.1 (Build #25) 제출 완료(수동 출시): 9개 언어 iPad 13" 스크린샷 45장(`APP_IPAD_PRO_3GEN_129`) 신규 반영·`ko` 구형 `APP_IPAD_PRO_129` 제거·`scripts/release_preflight.py` 릴리즈 프리플라이트 린트 추가(0 errors 통과) |
+| **iOS** | **1.4.1 (25)** (`READY_FOR_SALE`) | 2026-12-08 04:07 KST | PR #26(`release`→`main`), 태그 `ios-1.4.1`. 9개 언어 iPad 13" 스크린샷 45장(`APP_IPAD_PRO_3GEN_129`)·`ko` 구형 `APP_IPAD_PRO_129` 제거·`scripts/release_preflight.py` 린트 |
 | **Android** | **1.2.0 (7)** | 2026-10-27 18:36 KST | 178개국 100% 롤아웃, 9개 언어, Play Billing 9.1.0, Play In-App Review 2.0.2, 광고 없음 |
-| **macOS** | **1.0 (1)** (`WAITING_FOR_REVIEW`) | 2026-12-07 KST | 유니버설 앱(`com.arex.achaCharge`, `6450749898`, 자동 출시): 메뉴 막대 실시간 배터리 %(`LSUIElement`), 연결·저전력 우측 상단 푸시 알림, DualSense·Xbox 네이티브 테스터 창 + 스틱 드리프트 수치, 로그인 시 자동 실행, `ko`·`en-US` `APP_DESKTOP` (`2880×1800`) 10장, `scripts/release_preflight_macos.py --require-build` 0 errors 통과 후 심사 제출 완료 (`Feature/macos-menubar-prototype`) |
+| **macOS** | **1.0 (1)** (`READY_FOR_SALE`) | 2026-12-08 09:01 KST | 유니버설 앱(`com.arex.achaCharge`, `6450749898`), 전체 무료(StoreKit 없음). 메뉴 막대 실시간 배터리 %(`LSUIElement`), 연결·저전력 알림, DualSense·Xbox 테스터 창 + 스틱 드리프트 수치, 로그인 시 자동 실행. PR #27(→`develop`), 태그 `macos-1.0.0` |
 
 ### 주요 출시 히스토리
 - **iOS 1.0.13** (2024-05-21): 초기 UIKit 앱 (iOS 14+).
@@ -35,11 +35,13 @@
 - **iOS / Android 1.2.0** (2026-10-27~28): 6개 언어 추가(총 9개 언어), 위젯 공유 상태·잠금화면 위젯 개선, 누적 연결 3회 평가 요청 추가.
 - **iOS 1.3.0 (23)** (2026-12-06 KST, 태그 `1.3.0`, PR #24): Charcoal/Mint UI, Xbox 테스터·L3/R3·터치패드, `GameControllerManager` 배터리 실시간 갱신·BGTask 재예약, 앱 오프닝 광고/시작 동의 제거, 일회성 `pro.lifetime`($4.99 / ¥800 / £4.49 / €4.99 / ₩5,500, Apple ID `6843328736`) 승인·출시, 리뷰 전환율 개선, 9개 언어 6.9" 스크린샷 45장 및 메타데이터 반영.
 - **iOS 1.4.0 (24)** (2026-12-07 KST, 태그 `1.4.0`, PR #25, `READY_FOR_SALE`): 페이월 잠금 화면·Dynamic Island 시각 미리보기 카드 추가(영문 잘림 포함 수정), 컨트롤러·설정 화면에 3시간 무료 Pro 보상형 광고 직접 진입 버튼 추가, `LiveActivityManager` 실시간 상태 관찰 + 컨트롤러·설정 화면 실시간 현황 ON/OFF 및 시작/끄기 버튼 추가, 설정→컨트롤러 충전 알림 기준 즉시 동기화 수정(`UserDefaults.shared` 싱글톤 + `@AppStorage`), 9개 언어 6.9" 스크린샷 54장(6장 × 9개 언어) 업로드 및 출시 완료.
-- **iOS 1.4.1 (25)** (2026-12-07 KST, `WAITING_FOR_REVIEW`, 자동 출시): 9개 언어 iPad 13" 스크린샷 45장(`APP_IPAD_PRO_3GEN_129`, `2048×2732` × 5장 × 9개 언어) 신규 업로드, `ko` 구형 `APP_IPAD_PRO_129` 2장 삭제, `scripts/release_preflight.py` 및 CI 프리플라이트 린트 도입 후 0 errors 통과 확인·심사 제출 완료.
-- **macOS 1.0 (1)** (2026-12-07 KST, `WAITING_FOR_REVIEW`, 자동 출시): 메뉴 막대 상주 앱(`LSUIElement = YES`), 연결·저전력 우측 상단 알림, DualSense·Xbox 테스터 창(스틱 드리프트 실시간 수치), 로그인 자동 실행, 10종 macOS AppIcon·`PrivacyInfo.xcprivacy`·App Sandbox(Bluetooth/USB), `ko`·`en-US` `2880×1800` 미리보기 10장 업로드 및 `scripts/release_preflight_macos.py --require-build` 0 errors 통과 후 최초 심사 제출 완료.
+- **iOS 1.4.1 (25)** (2026-12-08 KST 판매 시작, 태그 `ios-1.4.1`, PR #26): 9개 언어 iPad 13" 스크린샷 45장(`APP_IPAD_PRO_3GEN_129`, `2048×2732` × 5장 × 9개 언어) 신규 업로드, `ko` 구형 `APP_IPAD_PRO_129` 2장 삭제, `scripts/release_preflight.py` 및 CI 프리플라이트 린트 도입 후 0 errors 통과 확인·출시 완료.
+- **macOS 1.0 (1)** (2026-12-08 KST 판매 시작, 태그 `macos-1.0.0`, PR #27): 메뉴 막대 상주 앱(`LSUIElement = YES`), 연결·저전력 우측 상단 알림, DualSense·Xbox 테스터 창(스틱 드리프트 실시간 수치), 로그인 자동 실행, 10종 macOS AppIcon·`PrivacyInfo.xcprivacy`·App Sandbox(Bluetooth/USB), `ko`·`en-US` `2880×1800` 미리보기 10장 업로드 및 `scripts/release_preflight_macos.py --require-build` 0 errors 통과 후 최초 출시 완료.
 - **Android 진행 중 브랜치 (`../AchaCharge-android` `feature/charcoal-mint-ui`)**: Charcoal/Mint UI 개편 + 리뷰 개선 구현 반영(미커밋·미출시).
 
 ## 3. 수익화 설정 현황
+
+- **다음 BM (2026-12-08 확정, 정본 [docs/free-pro-boundary.md](docs/free-pro-boundary.md))**: 3-SKU — `pro.ios.lifetime` $4.99(iOS 전용) · `pro.mac.lifetime` $4.99(Mac 전용, macOS 오버레이 HUD) · 번들 `pro.lifetime` $6.99(전체 기기). 두 전용 상품은 ASC 미등록. 번들 가격 인상은 iOS 1.5·macOS 1.1이 모두 판매된 뒤. 구현 브랜치 `Feature/macos-tester-overlay` 계열.
 
 - **iOS 1.3.0 (라이브)**에서 비소모성 `pro.lifetime` (Apple ID `6843328736`, `APPROVED`, 175개국) 단일 상품을 판매한다. 기준가 미국 $4.99 (수동 조정: 일본 ¥800, 영국 £4.49, 독일·프랑스 €4.99, 한국 ₩5,500; 9개 언어 상품명·설명).
 - 기존 주간(`weekly`), 월간(`monthly.10percent`), 연간(`yearly.25percent`) 구독은 ASC에서 `APPROVED` 상태로 유지되며, 검증된 활성 권한이 있으면 계속 Pro로 인정한다(기존 포르투갈 월간 구독자 보호).
@@ -88,4 +90,4 @@
 
 ---
 
-*최종 갱신: 2026-12-07*
+*최종 갱신: 2026-12-08*
