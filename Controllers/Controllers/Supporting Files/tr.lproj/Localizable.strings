@@ -93,3 +93,11 @@
 "Open Settings" = "Ayarları Aç";
 "Live Activity Failed" = "Canlı Etkinlik başlatılamadı. Kumanda bağlantısını ve iOS Ayarları'nı kontrol edin.";
 "Free Pro Pass Desc" = "Kısa bir reklam izleyerek şarj uyarılarını ve Canlı Etkinlikleri hemen deneyin.";
+
+// MARK: - Two-Tier Paywall (1.5)
+"iOS Pro Plan" = "iPhone · iPad Pro";
+"All Devices Pro" = "Tüm Cihazlar Pro";
+"All Devices Platforms" = "iPhone · iPad · Mac";
+"Recommended" = "Önerilen";
+"Bundle Discount %@" = "Ayrı ayrı almaya göre %@ indirim";
+"Bundle Hint" = "Mac’te de kullanacaksanız baştan Tüm Cihazlar Pro daha avantajlı.";
