@@ -93,3 +93,11 @@
 "Open Settings" = "Ouvrir Réglages";
 "Live Activity Failed" = "Impossible de lancer l’Activité en direct. Vérifiez la manette et les Réglages iOS.";
 "Free Pro Pass Desc" = "Regardez une courte pub pour profiter tout de suite des alertes et des Activités en direct.";
+
+// MARK: - Two-Tier Paywall (1.5)
+"iOS Pro Plan" = "iPhone · iPad Pro";
+"All Devices Pro" = "Pro tous appareils";
+"All Devices Platforms" = "iPhone · iPad · Mac";
+"Recommended" = "Recommandé";
+"Bundle Discount %@" = "%@ d’économie par rapport aux achats séparés";
+"Bundle Hint" = "Aussi sur Mac ? Pro tous appareils est plus avantageux dès le départ.";

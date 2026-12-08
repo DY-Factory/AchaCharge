@@ -93,3 +93,11 @@
 "Open Settings" = "Abrir Configuración";
 "Live Activity Failed" = "No se pudo iniciar la Actividad en vivo. Revisa el control y la Configuración de iOS.";
 "Free Pro Pass Desc" = "Mira un anuncio corto para probar alertas de carga y Actividades en vivo al instante.";
+
+// MARK: - Two-Tier Paywall (1.5)
+"iOS Pro Plan" = "iPhone · iPad Pro";
+"All Devices Pro" = "Pro para todos los dispositivos";
+"All Devices Platforms" = "iPhone · iPad · Mac";
+"Recommended" = "Recomendado";
+"Bundle Discount %@" = "Ahorra un %@ frente a comprar por separado";
+"Bundle Hint" = "¿También en Mac? Pro para todos los dispositivos te conviene desde el principio.";

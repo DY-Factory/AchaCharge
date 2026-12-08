@@ -112,10 +112,22 @@ final class AppearanceTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-ACScreenshot", "YES", "-isSubscribed", "NO", "-ACPaywall", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
-        XCTAssertTrue(app.staticTexts["Lifetime Pro"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["paywall.card.bundle"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Upgrade to Pro"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["paywall.liveActivityPreview"].exists)
-        XCTAssertTrue(app.staticTexts["Pay once for lifetime access."].exists)
+        let bundle = app.buttons["paywall.card.bundle"]
+        let ios = app.buttons["paywall.card.ios"]
+        XCTAssertTrue(ios.waitForExistence(timeout: 5))
+        XCTAssertTrue(bundle.isSelected)
+        XCTAssertFalse(ios.isSelected)
+        for text in ["Recommended", "All Devices Pro", "Pay once for lifetime access.", "$6.99", "Save 29%"] {
+            XCTAssertTrue(bundle.label.contains(text), bundle.label)
+        }
+        XCTAssertTrue(ios.label.contains("$4.99"), ios.label)
+        for _ in 0..<4 where !ios.isHittable { app.swipeUp() }
+        ios.tap()
+        XCTAssertTrue(ios.isSelected)
+        XCTAssertFalse(bundle.isSelected)
         XCTAssertTrue(app.buttons["paywall.purchase"].isHittable)
         XCTAssertTrue(app.buttons["Restore Purchase"].exists)
         XCTAssertTrue(app.buttons["paywall.rewardedPass"].exists)
@@ -123,6 +135,20 @@ final class AppearanceTests: XCTestCase {
             XCTAssertFalse(app.buttons[plan].exists)
             XCTAssertFalse(app.staticTexts[plan].exists)
         }
+        app.terminate()
+    }
+
+    func testPaywallShowsOnlyBundleWithoutIOSProduct() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ACScreenshot", "YES", "-isSubscribed", "NO", "-ACPaywall", "YES", "-ACMockPrices", "bundle",
+                               "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        let bundle = app.buttons["paywall.card.bundle"]
+        XCTAssertTrue(bundle.waitForExistence(timeout: 10))
+        XCTAssertTrue(bundle.isSelected)
+        XCTAssertTrue(bundle.label.contains("$6.99"), bundle.label)
+        XCTAssertFalse(bundle.label.contains("Save"), bundle.label)
+        XCTAssertFalse(app.buttons["paywall.card.ios"].exists)
         app.terminate()
     }
 

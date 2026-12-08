@@ -112,3 +112,11 @@
 "Open Settings" = "Open Settings";
 "Live Activity Failed" = "Couldn't start Live Activity. Check your controller connection and iOS Settings.";
 "Free Pro Pass Desc" = "Watch one short ad to try charge alerts and Live Activities right away.";
+
+// MARK: - Two-Tier Paywall (1.5)
+"iOS Pro Plan" = "iPhone · iPad Pro";
+"All Devices Pro" = "All Devices Pro";
+"All Devices Platforms" = "iPhone · iPad · Mac";
+"Recommended" = "Recommended";
+"Bundle Discount %@" = "Save %@ vs. buying separately";
+"Bundle Hint" = "Want it on Mac too? All Devices Pro is the better deal from the start.";
