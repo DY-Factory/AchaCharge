@@ -42,6 +42,20 @@
 		B58A16E72DE46D98005CEA4F /* TriggerButtonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58A16E62DE46D98005CEA4F /* TriggerButtonView.swift */; };
 		B58AA1B32BFB4A7300EAC37F /* ControllerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58AA1B22BFB4A7300EAC37F /* ControllerView.swift */; };
 		ACDB0001000000000000A002 /* ConnectionGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACDB0001000000000000A001 /* ConnectionGuideView.swift */; };
+		AC2026120700000000000001 /* AchaChargeMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2026120700000000000011 /* AchaChargeMacApp.swift */; };
+		AC2026120700000000000002 /* MacNotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2026120700000000000012 /* MacNotificationManager.swift */; };
+		AC2026120700000000000003 /* MacControllerMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2026120700000000000013 /* MacControllerMonitor.swift */; };
+		AC2026120700000000000004 /* MenuBarContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2026120700000000000014 /* MenuBarContentView.swift */; };
+		AC2026120700000000000006 /* MacTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2026120700000000000015 /* MacTheme.swift */; };
+		AC2026120700000000000007 /* MacTesterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2026120700000000000016 /* MacTesterView.swift */; };
+		AC2026120700000000000008 /* MacSnapshotExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2026120700000000000017 /* MacSnapshotExporter.swift */; };
+		AC2026120700000000000009 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AC2026120700000000000018 /* PrivacyInfo.xcprivacy */; };
+		AC2026120700000000000031 /* DPadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58A16DC2DE46D19005CEA4F /* DPadView.swift */; };
+		AC2026120700000000000032 /* ThumbstickView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58A16DE2DE46D26005CEA4F /* ThumbstickView.swift */; };
+		AC2026120700000000000033 /* Direction.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58A16E02DE46D32005CEA4F /* Direction.swift */; };
+		AC2026120700000000000034 /* ControllerButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58A16E22DE46D43005CEA4F /* ControllerButton.swift */; };
+		AC2026120700000000000035 /* TriggerButtonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58A16E62DE46D98005CEA4F /* TriggerButtonView.swift */; };
+		AC2026120700000000000005 /* ControllerKit in Frameworks */ = {isa = PBXBuildFile; productRef = AC2026120700000000000021 /* ControllerKit */; };
 		B5BE54242BF9D992009BD3EF /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5BE54232BF9D992009BD3EF /* AppDelegate.swift */; };
 		B5BE54262BF9D992009BD3EF /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5BE54252BF9D992009BD3EF /* ViewController.swift */; };
 		B5BE54282BF9D993009BD3EF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B5BE54272BF9D993009BD3EF /* Assets.xcassets */; };
@@ -155,6 +169,14 @@
 		B58AA1B22BFB4A7300EAC37F /* ControllerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControllerView.swift; sourceTree = "<group>"; };
 		ACDB0001000000000000A001 /* ConnectionGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionGuideView.swift; sourceTree = "<group>"; };
 		B5BE54212BF9D992009BD3EF /* Controllers-macOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Controllers-macOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		AC2026120700000000000011 /* AchaChargeMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchaChargeMacApp.swift; sourceTree = "<group>"; };
+		AC2026120700000000000012 /* MacNotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacNotificationManager.swift; sourceTree = "<group>"; };
+		AC2026120700000000000013 /* MacControllerMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacControllerMonitor.swift; sourceTree = "<group>"; };
+		AC2026120700000000000014 /* MenuBarContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarContentView.swift; sourceTree = "<group>"; };
+		AC2026120700000000000015 /* MacTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacTheme.swift; sourceTree = "<group>"; };
+		AC2026120700000000000016 /* MacTesterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacTesterView.swift; sourceTree = "<group>"; };
+		AC2026120700000000000017 /* MacSnapshotExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSnapshotExporter.swift; sourceTree = "<group>"; };
+		AC2026120700000000000018 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		B5BE54232BF9D992009BD3EF /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		B5BE54252BF9D992009BD3EF /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
 		B5BE54272BF9D993009BD3EF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -230,6 +252,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AC2026120700000000000005 /* ControllerKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -296,10 +319,15 @@
 		B5BE54222BF9D992009BD3EF /* Controllers-macOS */ = {
 			isa = PBXGroup;
 			children = (
-				B5BE54232BF9D992009BD3EF /* AppDelegate.swift */,
-				B5BE54252BF9D992009BD3EF /* ViewController.swift */,
+				AC2026120700000000000011 /* AchaChargeMacApp.swift */,
+				AC2026120700000000000012 /* MacNotificationManager.swift */,
+				AC2026120700000000000013 /* MacControllerMonitor.swift */,
+				AC2026120700000000000014 /* MenuBarContentView.swift */,
+				AC2026120700000000000015 /* MacTheme.swift */,
+				AC2026120700000000000016 /* MacTesterView.swift */,
+				AC2026120700000000000017 /* MacSnapshotExporter.swift */,
+				AC2026120700000000000018 /* PrivacyInfo.xcprivacy */,
 				B5BE54272BF9D993009BD3EF /* Assets.xcassets */,
-				B5BE54292BF9D993009BD3EF /* Main.storyboard */,
 				B5BE542C2BF9D993009BD3EF /* Controllers_macOS.entitlements */,
 			);
 			path = "Controllers-macOS";
@@ -502,6 +530,9 @@
 			dependencies = (
 			);
 			name = "Controllers-macOS";
+			packageProductDependencies = (
+				AC2026120700000000000021 /* ControllerKit */,
+			);
 			productName = "Controllers-macOS";
 			productReference = B5BE54212BF9D992009BD3EF /* Controllers-macOS.app */;
 			productType = "com.apple.product-type.application";
@@ -638,7 +669,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B5BE54282BF9D993009BD3EF /* Assets.xcassets in Resources */,
-				B5BE542B2BF9D993009BD3EF /* Main.storyboard in Resources */,
+				AC2026120700000000000009 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -682,8 +713,18 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B5BE54262BF9D992009BD3EF /* ViewController.swift in Sources */,
-				B5BE54242BF9D992009BD3EF /* AppDelegate.swift in Sources */,
+				AC2026120700000000000001 /* AchaChargeMacApp.swift in Sources */,
+				AC2026120700000000000002 /* MacNotificationManager.swift in Sources */,
+				AC2026120700000000000003 /* MacControllerMonitor.swift in Sources */,
+				AC2026120700000000000004 /* MenuBarContentView.swift in Sources */,
+				AC2026120700000000000006 /* MacTheme.swift in Sources */,
+				AC2026120700000000000007 /* MacTesterView.swift in Sources */,
+				AC2026120700000000000008 /* MacSnapshotExporter.swift in Sources */,
+				AC2026120700000000000031 /* DPadView.swift in Sources */,
+				AC2026120700000000000032 /* ThumbstickView.swift in Sources */,
+				AC2026120700000000000033 /* Direction.swift in Sources */,
+				AC2026120700000000000034 /* ControllerButton.swift in Sources */,
+				AC2026120700000000000035 /* TriggerButtonView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -860,8 +901,11 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Ah Charge!";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				INFOPLIST_KEY_NSMainStoryboardFile = Main;
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -870,7 +914,7 @@
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.1;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.arex.Controllers-macOS";
+				PRODUCT_BUNDLE_IDENTIFIER = com.arex.achaCharge;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
@@ -894,8 +938,11 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Ah Charge!";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				INFOPLIST_KEY_NSMainStoryboardFile = Main;
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -904,7 +951,7 @@
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.1;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.arex.Controllers-macOS";
+				PRODUCT_BUNDLE_IDENTIFIER = com.arex.achaCharge;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1302,6 +1349,11 @@
 			productName = ControllerKit;
 		};
 		B5E2A1CD2DDF734800ED4327 /* ControllerKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B5E2A1CA2DDF733600ED4327 /* XCLocalSwiftPackageReference "ControllerKit" */;
+			productName = ControllerKit;
+		};
+		AC2026120700000000000021 /* ControllerKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = B5E2A1CA2DDF733600ED4327 /* XCLocalSwiftPackageReference "ControllerKit" */;
 			productName = ControllerKit;

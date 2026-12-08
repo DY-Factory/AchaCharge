@@ -69,7 +69,7 @@ public final class GameControllerManager {
     }
     
     public func setupControllerInputHandlers() {
-        guard let controller = GCController.current else { return }
+        guard let controller = GCController.current ?? GCController.controllers().first else { return }
         setupControllerInputHandlers(for: controller)
     }
 
@@ -292,7 +292,7 @@ extension GameControllerManager {
     }
     
     private static func readCurrentController() -> Controller? {
-        guard let controller = GCController.current else {
+        guard let controller = GCController.current ?? GCController.controllers().first else {
             return nil
         }
         
