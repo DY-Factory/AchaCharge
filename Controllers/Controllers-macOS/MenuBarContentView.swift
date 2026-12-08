@@ -5,6 +5,7 @@ struct MenuBarContentView: View {
     @ObservedObject var monitor: MacControllerMonitor
     var hidePermissionBanner: Bool = false
     @ObservedObject private var notifications = MacNotificationManager.shared
+    @ObservedObject private var overlay = MacOverlayManager.shared
     @Environment(\.openWindow) private var openWindow
 
     private let bgColor = Color(red: 0x15 / 255.0, green: 0x1A / 255.0, blue: 0x21 / 255.0)
@@ -17,6 +18,7 @@ struct MenuBarContentView: View {
             headerRow
             statusCard
             testerLaunchButton
+            overlayControlCard
             notificationCard
             footerRow
         }
@@ -181,6 +183,151 @@ struct MenuBarContentView: View {
             .overlay(RoundedRectangle(cornerRadius: 14).stroke(mintColor.opacity(0.28), lineWidth: 1))
         }
         .buttonStyle(.plain)
+    }
+
+    private var overlayControlCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Image(systemName: overlay.isVisible ? "macwindow.on.rectangle" : "rectangle.on.rectangle")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(mintColor)
+                    .frame(width: 28, height: 28)
+                    .background(mintColor.opacity(0.16), in: RoundedRectangle(cornerRadius: 8))
+
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text(MacCopy.isKorean ? "테스터 오버레이" : "Tester Overlay")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(.white)
+                        if overlay.isVisible && overlay.isClickThrough {
+                            Text(MacCopy.isKorean ? "잠금" : "Locked")
+                                .font(.system(size: 9, weight: .bold))
+                                .foregroundColor(.orange)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(Color.orange.opacity(0.16), in: Capsule())
+                        }
+                    }
+                    Text(MacCopy.isKorean ? "게임·전체 화면 위 반투명 HUD" : "Always-on-top translucent HUD")
+                        .font(.caption2)
+                        .foregroundColor(mutedColor)
+                }
+
+                Spacer()
+
+                Toggle("", isOn: Binding(
+                    get: { overlay.isVisible },
+                    set: { overlay.setVisible($0) }
+                ))
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .tint(mintColor)
+            }
+
+            if overlay.isVisible {
+                Divider().overlay(Color.white.opacity(0.08))
+
+                // 배경 투명도 슬라이더 (0% ~ 100%)
+                VStack(alignment: .leading, spacing: 5) {
+                    HStack {
+                        Text(MacCopy.isKorean ? "배경 투명도" : "Background Opacity")
+                            .font(.caption2.weight(.medium))
+                            .foregroundColor(mutedColor)
+                        Spacer()
+                        Text("\(overlay.opacityPercent)%")
+                            .font(.caption2.weight(.semibold))
+                            .monospacedDigit()
+                            .foregroundColor(.white)
+                    }
+                    HStack(spacing: 6) {
+                        Button {
+                            overlay.backgroundOpacity = 0.0
+                        } label: {
+                            Text("0%")
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundColor(overlay.opacityPercent == 0 ? Color(red: 0.04, green: 0.22, blue: 0.18) : mutedColor)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(overlay.opacityPercent == 0 ? mintColor : Color.white.opacity(0.08), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+
+                        Slider(value: $overlay.backgroundOpacity, in: 0.0...1.0)
+                            .controlSize(.small)
+                            .tint(mintColor)
+
+                        Button {
+                            overlay.backgroundOpacity = 1.0
+                        } label: {
+                            Text("100%")
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundColor(overlay.opacityPercent == 100 ? Color(red: 0.04, green: 0.22, blue: 0.18) : mutedColor)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(overlay.opacityPercent == 100 ? mintColor : Color.white.opacity(0.08), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+
+                // 크기 프리셋 (S / M / L) + 위치 초기화
+                HStack(spacing: 6) {
+                    Text(MacCopy.isKorean ? "크기" : "Size")
+                        .font(.caption2.weight(.medium))
+                        .foregroundColor(mutedColor)
+                    Spacer()
+                    ForEach(MacOverlaySizePreset.allCases) { preset in
+                        let selected = overlay.sizePreset == preset
+                        Button {
+                            overlay.sizePreset = preset
+                        } label: {
+                            Text(preset.shortLabel)
+                                .font(.caption2.weight(.semibold))
+                                .foregroundColor(selected ? Color(red: 0.04, green: 0.22, blue: 0.18) : mutedColor)
+                                .frame(width: 26, height: 20)
+                                .background(selected ? mintColor : Color.white.opacity(0.08), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    Button {
+                        overlay.resetPosition()
+                    } label: {
+                        Image(systemName: "arrow.counterclockwise")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundColor(mutedColor)
+                            .frame(width: 22, height: 20)
+                            .background(Color.white.opacity(0.08), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .help(MacCopy.isKorean ? "오버레이 위치 초기화" : "Reset overlay position")
+                }
+
+                // 클릭 투과 (Click-through) 토글 — 잠금 해제 안전장치
+                Toggle(isOn: $overlay.isClickThrough) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(MacCopy.isKorean ? "클릭 투과 (위치 잠금)" : "Click-through (Lock)")
+                            .font(.caption)
+                            .foregroundColor(.white)
+                        Text(MacCopy.isKorean
+                             ? "켜면 오버레이 아래 창을 그대로 클릭할 수 있어요."
+                             : "Clicks pass straight through to apps underneath.")
+                            .font(.system(size: 10))
+                            .foregroundColor(mutedColor)
+                    }
+                }
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .tint(overlay.isClickThrough ? .orange : mintColor)
+            }
+        }
+        .padding(12)
+        .background(cardColor, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(overlay.isVisible ? mintColor.opacity(0.32) : Color.white.opacity(0.08), lineWidth: 1)
+        )
     }
 
     private var notificationCard: some View {
