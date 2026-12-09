@@ -7,6 +7,9 @@
 
 import Foundation
 import StoreKit
+#if DEBUG
+import UIKit
+#endif
 
 public protocol InAppRequest: AnyObject {
     func start()
@@ -80,6 +83,28 @@ extension StoreKitManager {
         await refreshSubscriptionStatus()
         if isSubscribed { NotificationCenter.default.post(name: .proPassGranted, object: nil) }
     }
+
+#if DEBUG
+    /// Sandbox 환불 테스트용. iOS Pro를 여는 최근 거래에 Apple 환불 요청 창을 띄운다.
+    @MainActor
+    func debugRequestRefund(in scene: UIWindowScene) async -> String {
+        var latest: Transaction?
+        for await result in Transaction.currentEntitlements {
+            if case .verified(let transaction) = result, catalog.unlocksIOS(transaction.productID),
+               transaction.purchaseDate > (latest?.purchaseDate ?? .distantPast) {
+                latest = transaction
+            }
+        }
+        guard let latest else { return "환불할 Pro 거래 없음" }
+        do {
+            let status = try await Transaction.beginRefundRequest(for: latest.id, in: scene)
+            await refreshSubscriptionStatus()
+            return "\(latest.productID) 환불 요청: \(status == .success ? "제출됨" : "취소됨") / Pro: \(isSubscribed)"
+        } catch {
+            return "\(latest.productID) 환불 요청 실패: \(error.localizedDescription)"
+        }
+    }
+#endif
 
     /// 구매 화면에 표시할 평생 이용권들의 현지 가격. StoreKit에 없는 상품은 빠진다.
     func displayPrices() async -> [String: ProductPrice] {
