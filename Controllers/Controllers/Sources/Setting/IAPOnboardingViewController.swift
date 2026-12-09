@@ -367,9 +367,9 @@ extension IAPOnboardingViewController {
         ])
     }
 
-    private func donePurchases(completion: (() -> Void)? = nil) {
+    private func donePurchases(message: String = "Purchase is completed", completion: (() -> Void)? = nil) {
         let alert = UIAlertController(title: "Done".localized,
-                                      message: "Purchase is completed".localized,
+                                      message: message.localized,
                                       preferredStyle: .alert)
         let okAction = UIAlertAction(title: "Ok!".localized, style: .default) { _ in
             completion?()
@@ -434,7 +434,7 @@ extension IAPOnboardingViewController {
             do {
                 try await store.restoreSubscription()
                 if store.isSubscribed {
-                    donePurchases { [weak self] in self?.dismiss(animated: true) }
+                    donePurchases(message: "Purchases restored") { [weak self] in self?.dismiss(animated: true) }
                 } else {
                     showAlert(message: "No purchases to restore".localized)
                 }
