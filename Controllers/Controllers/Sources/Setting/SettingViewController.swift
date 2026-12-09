@@ -37,7 +37,7 @@ final class SettingViewController: UIViewController {
         Task { @MainActor in
             do {
                 try await StoreKitManager.shared.restoreSubscription()
-                showMessage((StoreKitManager.shared.isSubscribed ? "Purchase is completed" : "No purchases to restore").localized)
+                showMessage((StoreKitManager.shared.isSubscribed ? "Purchases restored" : "No purchases to restore").localized)
             } catch {
                 showMessage(error.localizedDescription)
             }
