@@ -9,7 +9,8 @@ final class SettingViewController: UIViewController {
         let content = SettingsContent(
             showPro: { [weak self] in self?.showPro() },
             restore: { [weak self] in self?.restore() },
-            showInfo: { [weak self] in self?.showInfo() }
+            showInfo: { [weak self] in self?.showInfo() },
+            debugRefund: { [weak self] in self?.debugRefund() }
         )
         let host = UIHostingController(rootView: content)
         host.view.backgroundColor = UIColor(named: "AppBackground")
@@ -44,6 +45,15 @@ final class SettingViewController: UIViewController {
         }
     }
 
+    private func debugRefund() {
+        #if DEBUG
+        guard let scene = view.window?.windowScene else { return }
+        Task { @MainActor in
+            showMessage(await StoreKitManager.shared.debugRequestRefund(in: scene))
+        }
+        #endif
+    }
+
     private func showMessage(_ text: String) {
         let alert = UIAlertController(title: nil, message: text, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Ok!".localized, style: .default))
@@ -61,6 +71,7 @@ private struct SettingsContent: View {
     let showPro: () -> Void
     let restore: () -> Void
     let showInfo: () -> Void
+    let debugRefund: () -> Void
     @AppStorage(StringKey.BATTERY_NOTIFICATION_THRESHOLD, store: UserDefaults.shared) private var threshold = 20
     @AppStorage(StringKey.CONTROLLER_CONNECTED, store: UserDefaults.shared) private var isConnected = false
     @AppStorage(StringKey.IS_SUBSCRIBED) private var subscribed = false
@@ -170,6 +181,11 @@ private struct SettingsContent: View {
                             .accessibilityIdentifier("settings.rate")
                         Divider().padding(.leading, 64)
                         settingsRow("App Info".localized, icon: "info.circle", value: Bundle.main.versionString, action: showInfo).accessibilityIdentifier("settings.info")
+                        #if DEBUG
+                        Divider().padding(.leading, 64)
+                        settingsRow("[DEBUG] Sandbox 환불 요청", icon: "arrow.uturn.backward", action: debugRefund)
+                            .accessibilityIdentifier("settings.debugRefund")
+                        #endif
                     }
                     .appCard()
                 }
