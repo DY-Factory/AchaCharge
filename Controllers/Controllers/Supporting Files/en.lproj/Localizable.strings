@@ -37,6 +37,9 @@
 "Pro Pass Granted %@" = "You can use Pro for %@.";
 "Ad Not Completed" = "Watch the whole ad to get the pass.";
 "Ad Not Available" = "No ad is available right now. Please try again later.";
+"Pro Pass Remaining %@" = "%@ free trials left";
+"Pro Pass Exhausted" = "You've used all your free trials. Get Pro to keep charge alerts and Live Activity.";
+"Pro Pass Used Up" = "All free trials used";
 "Ad Privacy Settings" = "Ad Privacy Settings";
 
 // MARK: - Pro Promotion
@@ -106,6 +109,7 @@
 "Live Activity Inactive Desc" = "Dismissed it on the Lock Screen? Restart it here anytime.";
 "Live Activity Disabled Desc" = "Allow Live Activities in iOS Settings.";
 "Live Activity Pro Desc %@" = "Turn on with Pro or a free %@ ad pass.";
+"Live Activity Pro Only Desc" = "Turn on with Pro.";
 "Live Activity Connect First" = "Connect a controller to start.";
 "Start Live Activity" = "Start";
 "Stop Live Activity" = "Turn Off";

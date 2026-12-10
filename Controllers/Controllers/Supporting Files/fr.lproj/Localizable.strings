@@ -24,6 +24,9 @@
 "Pro Pass Granted %@" = "Vous pouvez utiliser Pro pendant %@.";
 "Ad Not Completed" = "Regardez toute la pub pour obtenir le pass.";
 "Ad Not Available" = "Aucune pub disponible pour le moment. Réessayez plus tard.";
+"Pro Pass Remaining %@" = "Essais gratuits restants : %@";
+"Pro Pass Exhausted" = "Vous avez utilisé tous vos essais gratuits. Passez à Pro pour garder les alertes de charge et l’activité en direct.";
+"Pro Pass Used Up" = "Tous les essais gratuits utilisés";
 "Ad Privacy Settings" = "Confidentialité des pubs";
 "Pro Promo Title" = "Alertes de batterie pendant que vous jouez";
 "Pro Promo Message %@" = "Recevez une alerte lorsque la batterie de la manette descend à %@ ou moins. Suivez sa charge avec les activités en direct.";
@@ -87,6 +90,7 @@
 "Live Activity Inactive Desc" = "Supprimée de l’écran verrouillé ? Relancez-la ici à tout moment.";
 "Live Activity Disabled Desc" = "Autorisez les Activités en direct dans Réglages iOS.";
 "Live Activity Pro Desc %@" = "Activez-la avec Pro ou un pass gratuit de %@ via une pub.";
+"Live Activity Pro Only Desc" = "Activez-la avec Pro.";
 "Live Activity Connect First" = "Connectez une manette pour démarrer.";
 "Start Live Activity" = "Démarrer";
 "Stop Live Activity" = "Désactiver";

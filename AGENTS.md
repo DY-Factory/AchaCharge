@@ -75,6 +75,7 @@ swift test --package-path Controllers/ControllerKit
   - `-ACMockBattery 0.42` (`-1`이면 배터리 정보 없음), `-ACMockCharging YES`, `-ACMockVendor "<이름>"` (Xbox 포함 시 Xbox 배치), `-ACTab controller|tester|setting`, `-ACPaywall YES`, `-ACMockInput YES`, `-ACMockLiveActivity YES`
   - `-ACReviewTest YES`: 평가 요청 쿨다운(`REVIEW_NEXT_ALLOWED_DATE`)을 지우고 `batteryChecked` 모먼트를 한 번 실행. `-ACScreenshot` 없이 실행해야 시작 흐름이 끝나 시트가 뜬다. 로그 `Review requested (moment: batteryChecked)` 확인
   - `-ACScreenshot YES`는 모든 자동 평가 요청을 막는다(`-ACMockInput YES` 테스터 입력이 점검 완료 문턱 6개를 넘어도 요청하지 않음)
+- `-ACProPassUsed <n>` (DEBUG): 키체인의 광고 이용권 사용 횟수를 n으로 맞춘다(0이면 초기화, 최대 5). 시뮬레이터에서 키체인을 쓰려면 `CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES`로 빌드한다.
 - DEBUG 빌드 설정 화면의 **[DEBUG] Sandbox 환불 요청** 행(`settings.debugRefund`): iOS Pro를 여는 최근 거래로 `Transaction.beginRefundRequest` 창을 띄운다. 출시 빌드에는 없다.
 
 ### Sandbox 결제 테스트 (실기기)

@@ -16,6 +16,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var orientationLock = UIInterfaceOrientationMask.all
     private(set) var notificationAuthorizationTask: Task<Void, Never>?
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        #if DEBUG
+        // -ACProPassUsed <n>: 키체인의 광고 이용권 사용 횟수를 n으로 맞춘다(0이면 초기화).
+        if let used = UserDefaults.standard.string(forKey: "ACProPassUsed"), let count = Int(used) {
+            if count == 0 { PassCountStore.reset() } else { PassCountStore.usedCount = count }
+        }
+        #endif
         registBackgroundTask()
         StoreKitManager.shared.observeTransactionUpdates()
         // 결제 화면 카드 구성(원격 JSON)은 다음에 여는 결제 화면부터 반영된다.

@@ -30,12 +30,16 @@ final class RewardedPassManager: NSObject {
         case dismissedEarly
         /// 동의 거부, 광고 없음(no fill), 네트워크 오류 등으로 광고를 보여 주지 못함
         case unavailable
+        /// 이용권 횟수를 다 씀
+        case exhausted
     }
 
     static let shared = RewardedPassManager()
 
     /// 광고 1회 시청으로 주는 이용 시간
-    static let passDuration: TimeInterval = 3 * 60 * 60
+    static let passDuration: TimeInterval = 60 * 60
+    /// 기기당 받을 수 있는 이용권 총 횟수. 1.5.1 이전에 받은 이용권은 세지 않는다.
+    static let maxPassCount = 5
 
     #if DEBUG
     /// Google 테스트 보상형 광고 단위. 개발 중에는 실제 광고 단위를 쓰지 않는다.
@@ -69,7 +73,7 @@ extension RewardedPassManager {
         return expiration > Date()
     }
 
-    /// 예: "3시간", "3 hours", "3時間"
+    /// 예: "1시간", "1 hour", "1時間"
     static var passDurationText: String {
         let formatter = DateComponentsFormatter()
         formatter.unitsStyle = .full
@@ -77,10 +81,69 @@ extension RewardedPassManager {
         return formatter.string(from: passDuration) ?? ""
     }
 
+    /// 남은 이용권 횟수
+    static var remainingPassCount: Int {
+        max(0, maxPassCount - PassCountStore.usedCount)
+    }
+
+    /// 광고로 이용권을 더 받을 수 있으면 true
+    static var canEarnPass: Bool {
+        remainingPassCount > 0
+    }
+
+    /// 광고 버튼 아래에 보여 줄 남은 횟수. 예: "무료 체험 3회 남음"
+    static var remainingPassText: String {
+        "Pro Pass Remaining %@".localized(with: ["\(remainingPassCount)"])
+    }
+
     private func grantPass() {
+        PassCountStore.usedCount += 1
         let expiration = Date().addingTimeInterval(Self.passDuration)
         UserDefaults.standard.set(expiration, forKey: StringKey.PRO_PASS_EXPIRATION)
         NotificationCenter.default.post(name: .proPassGranted, object: nil)
+    }
+}
+
+// MARK: - Pass Count (Keychain)
+/// 받은 이용권 횟수를 키체인에 둔다. 앱을 지웠다 다시 깔아도 남아서 횟수를 다시 채울 수 없다.
+/// 기기 초기화나 새 기기 복원에서는 지워질 수 있다.
+enum PassCountStore {
+    private static let service = "com.arex.achaCharge.rewardedPass"
+    private static let account = "usedCount"
+
+    static var usedCount: Int {
+        get {
+            var query = baseQuery
+            query[kSecReturnData as String] = true
+            query[kSecMatchLimit as String] = kSecMatchLimitOne
+            var result: AnyObject?
+            guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
+                  let data = result as? Data,
+                  let text = String(data: data, encoding: .utf8) else { return 0 }
+            return Int(text) ?? 0
+        }
+        set {
+            let data = Data(String(newValue).utf8)
+            let status = SecItemUpdate(baseQuery as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+            if status == errSecItemNotFound {
+                var query = baseQuery
+                query[kSecValueData as String] = data
+                query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+                SecItemAdd(query as CFDictionary, nil)
+            }
+        }
+    }
+
+    #if DEBUG
+    static func reset() {
+        SecItemDelete(baseQuery as CFDictionary)
+    }
+    #endif
+
+    private static var baseQuery: [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword,
+         kSecAttrService as String: service,
+         kSecAttrAccount as String: account]
     }
 }
 
@@ -90,6 +153,7 @@ extension RewardedPassManager {
     @MainActor
     func showRewardedAd(from viewController: UIViewController) async -> Outcome {
         guard !PremiumAccess.isActive, !isShowingAd else { return .unavailable }
+        guard Self.canEarnPass else { return .exhausted }
         isShowingAd = true
         defer { isShowingAd = false }
         guard await AdConsentManager.shared.prepare(from: viewController) else { return .unavailable }
@@ -129,6 +193,10 @@ extension RewardedPassManager {
             indicatorView.removeFromSuperview()
             let alert = UIAlertController(title: nil, message: outcome.message, preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: "Ok!".localized, style: .default) { _ in
+                // 횟수를 다 쓴 사용자는 구매 화면으로 보낸다.
+                if outcome == .exhausted {
+                    IAPOnboardingViewController.present(from: presenter)
+                }
                 completion?(outcome)
             })
             presenter.present(alert, animated: true)
@@ -180,6 +248,8 @@ extension RewardedPassManager.Outcome {
             return "Ad Not Completed".localized
         case .unavailable:
             return "Ad Not Available".localized
+        case .exhausted:
+            return "Pro Pass Exhausted".localized
         }
     }
 }
