@@ -24,6 +24,9 @@
 "Pro Pass Granted %@" = "Pro'yu %@ boyunca kullanabilirsin.";
 "Ad Not Completed" = "Geçişi kazanmak için reklamın tamamını izle.";
 "Ad Not Available" = "Şu an gösterilecek reklam yok. Lütfen daha sonra tekrar dene.";
+"Pro Pass Remaining %@" = "%@ ücretsiz deneme kaldı";
+"Pro Pass Exhausted" = "Tüm ücretsiz denemelerini kullandın. Şarj uyarıları ve Canlı Etkinlik için Pro’ya geç.";
+"Pro Pass Used Up" = "Tüm ücretsiz denemeler kullanıldı";
 "Ad Privacy Settings" = "Reklam Gizliliği";
 "Pro Promo Title" = "Oynarken pil uyarıları al";
 "Pro Promo Message %@" = "Kumandanızın pil düzeyi %@ veya altına düştüğünde uyarı alın. Pil düzeyini Canlı Etkinlikler ile takip edin.";
@@ -87,6 +90,7 @@
 "Live Activity Inactive Desc" = "Kilit Ekranı'ndan kapattıysanız buradan yeniden başlatabilirsiniz.";
 "Live Activity Disabled Desc" = "iOS Ayarları'ndan Canlı Etkinliklere izin verin.";
 "Live Activity Pro Desc %@" = "Pro veya reklam izleyerek %@ ücretsiz geçişle açabilirsiniz.";
+"Live Activity Pro Only Desc" = "Pro ile açabilirsiniz.";
 "Live Activity Connect First" = "Başlatmak için bir kumanda bağlayın.";
 "Start Live Activity" = "Başlat";
 "Stop Live Activity" = "Kapat";

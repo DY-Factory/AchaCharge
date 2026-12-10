@@ -396,9 +396,15 @@ extension IAPOnboardingViewController {
         if RewardedPassManager.isPassActive, let expiration = RewardedPassManager.passExpirationDate {
             rewardedPassButton.configuration?.title = "Pro Pass Active %@".localized(with: [Self.expirationText(expiration)])
             rewardedPassButton.isEnabled = false
-        } else {
+            rewardedPassButton.configuration?.subtitle = nil
+        } else if RewardedPassManager.canEarnPass {
             rewardedPassButton.configuration?.title = "Watch Ad Pro Pass %@".localized(with: [RewardedPassManager.passDurationText])
+            rewardedPassButton.configuration?.subtitle = RewardedPassManager.remainingPassText
             rewardedPassButton.isEnabled = true
+        } else {
+            rewardedPassButton.configuration?.title = "Pro Pass Used Up".localized
+            rewardedPassButton.configuration?.subtitle = nil
+            rewardedPassButton.isEnabled = false
         }
         adPrivacyButton.isHidden = !AdConsentManager.shared.isPrivacyOptionsRequired
     }

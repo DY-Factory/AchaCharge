@@ -51,7 +51,7 @@
 | 기본 점검 체크리스트 & 공유 카드 이미지("Checked with Ah Charge!") | 예정 | **Free** | 중고거래·커뮤니티 바이럴 |
 | 백그라운드 저전력 알림 (`BGAppRefreshTask`, 기준값 10/20/30/50%) | **Pro** (또는 3시간 광고권) | **Pro** (`pro.ios.lifetime` 또는 `pro.lifetime`) | `PremiumAccess.isActive` 게이트 (`AppDelegate`) |
 | Live Activity / Dynamic Island (`LiveActivityManager`) | **Pro** (또는 3시간 광고권) | **Pro** | `PremiumAccess.isActive` 게이트 |
-| 보상형 광고 3시간 Pro 이용권 (`pro_pass_rewarded`) | Free 선택 옵션 | 리포트 1회권 Pivot 또는 제거 검토 | `bm-strategy-2026-12.md` §3.4 기준 |
+| 보상형 광고 Pro 이용권 (`pro_pass_rewarded`) | Free 선택 옵션 (3시간, 무제한) | **1시간 × 기기당 5회** (1.5.1, 2026-12-11 확정) | 횟수는 키체인(`PassCountStore`)에 저장해 재설치해도 유지. 1.5.1 이전 사용분은 세지 않음. 다 쓰면 광고 진입점을 숨기고 구매 화면으로 보냄. 값은 앱에 고정(필요하면 `PaywallConfig.json`으로 이전) |
 | 정밀 점검(스틱 오차·원형도·데드존·트리거 곡선·DualSense 진동/라이트바) | 예정 | **Pro** | Phase 2 확장 후보 |
 | 상세 리포트 내보내기(이미지/PDF) & 측정 기록 보관 | 예정 | **Pro** | Phase 2 확장 후보 |
 
