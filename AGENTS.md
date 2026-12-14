@@ -187,7 +187,8 @@ swift test --package-path Controllers/ControllerKit
      - Mac 전용 상품을 iOS 제출에 함께 넣었다면 심사 메모에 "macOS 앱에서만 판매"라고 적는다.
      - 버전 제출은 API로 가능하다: `POST /v1/reviewSubmissions`(platform) → `POST /v1/reviewSubmissionItems`(appStoreVersion) → `PATCH submitted=true`.
      - 거절 후 재제출(API): 문제를 고친 뒤 `PATCH /v1/reviewSubmissionItems/<id>` `resolved=true`(항목 `REJECTED`→`READY_FOR_REVIEW`) → 같은 제출에 `PATCH submitted=true`. 항목을 풀지 않으면 "Version is not ready to be submitted yet" 409가 난다.
-     - **앱 설명에 약관 링크 필수(모든 플랫폼·로케일)**: 앱 레코드에 승인된 자동 갱신 구독(`weekly` 등, 기존 구독자 보호용으로 유지 중)이 있어서, 결제를 붙인 버전의 설명에 이용 약관(EULA) 링크가 없으면 3.1.2 자동 거절된다(macOS 1.1, 2026-12-10). 설명 끝에 개인정보 처리방침·`https://dy-solution.kr/terms.html`·Apple 표준 EULA 링크를 둔다.
+     - 심사 대기 중 설명을 고치려면 제출 취소(API): `PATCH /v1/reviewSubmissions/<id>` `canceled=true` → 버전이 `DEVELOPER_REJECTED`로 풀린다. 함께 낸 IAP는 `READY_TO_SUBMIT`으로 빠진다. 새 제출 초안에 버전을 API로 넣은 뒤, IAP 상품 페이지 '심사에 추가' 메뉴에서 그 '<플랫폼> 제출 초안'을 고르면 다시 들어간다. 항목 수가 취소 전과 같은지 확인하고 `submitted=true`.
+     - **앱 설명에 약관 링크 필수(모든 플랫폼·로케일)**: 앱 레코드에 승인된 자동 갱신 구독(`weekly` 등, 기존 구독자 보호용으로 유지 중)이 있어서, 결제를 붙인 버전의 설명에 이용 약관(EULA) 링크가 없으면 3.1.2 자동 거절된다(macOS 1.1, 2026-12-10). iOS 1.5.0도 2026-12-14에 9개 언어 설명에 EULA 줄을 넣어 다시 제출했다(`docs/store-listing.md`). 설명 끝에 개인정보 처리방침·`https://dy-solution.kr/terms.html`·Apple 표준 EULA 링크를 둔다.
 5. **App Store 심사 제출 전 필수 프리플라이트 린트 (iOS / macOS 분리)**:
    - **iOS (`scripts/release_preflight.py`)**: 제출 전 `python3 scripts/release_preflight.py --local --asc <version>` **exit 0** 확인 필수.
      - `MARKETING_VERSION` 4곳 일치 및 UI 테스트 버전 어서션 일치
@@ -202,12 +203,12 @@ swift test --package-path Controllers/ControllerKit
    - 플랫폼 접두사 annotated tag 생성·푸시: iOS는 `ios-<version>` (예: `ios-1.4.1`, 기존 `1.4.0` 호환), macOS는 `macos-<version>` (예: `macos-1.0.0`)
    - 머지된 작업 브랜치 삭제, `MEMORY.md` 갱신.
 
-### 진행 중 출시 (2026-12-10 기준)
+### 진행 중 출시 (2026-12-14 기준)
 
 | 플랫폼 | 버전 (빌드) | 상태 | 포함 |
 |---|---|---|---|
-| iOS | 1.5.0 (26) | 심사 대기, 수동 출시 | 2-카드 페이월(`pro.ios.lifetime`·`pro.lifetime`), 복원 전용 문구, IAP `pro.ios.lifetime`·`pro.mac.lifetime` 함께 제출 |
-| macOS | 1.1 (2) | 12-10 3.1.2 자동 거절(설명에 약관 링크 없음) → 설명 ko·en-US에 약관·EULA 링크 추가 후 재제출, 심사 대기, 수동 출시 | 테스터 오버레이 HUD(Pro), Mac용 Pro·전체 기기 Pro 페이월, 지원 URL `https://dy-solution.kr/support.html` |
+| iOS | 1.5.0 (26) | 12-14 설명 9개 언어에 Apple 표준 EULA 링크를 넣으려고 제출 취소 → IAP 2개와 함께 재제출, 심사 대기, 수동 출시 | 2-카드 페이월(`pro.ios.lifetime`·`pro.lifetime`), 복원 전용 문구, IAP `pro.ios.lifetime`·`pro.mac.lifetime` 함께 제출 |
+| macOS | 1.1 (2) | 12-10 3.1.2 자동 거절(설명에 약관 링크 없음) → 설명 ko·en-US에 약관·EULA 링크 추가 후 재제출 → 12-14 취소 후 다시 제출, 심사 대기, 수동 출시 | 테스터 오버레이 HUD(Pro), Mac용 Pro·전체 기기 Pro 페이월, 지원 URL `https://dy-solution.kr/support.html` |
 
 - 두 버전 모두 Sandbox 실기기 테스트 통과(구매·복원·재설치·iOS 전용 구매의 Mac 무료 유지·환불).
 - 두 앱이 모두 판매되면 `pro.lifetime` 가격을 $6.99 / ₩8,800으로 올린다(사용자 승인 후).
@@ -216,4 +217,4 @@ swift test --package-path Controllers/ControllerKit
 
 ---
 
-*최종 갱신: 2026-12-10*
+*최종 갱신: 2026-12-14*
