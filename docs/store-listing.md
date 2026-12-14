@@ -47,6 +47,7 @@ Plans: weekly, monthly, yearly
 
 ◼ Privacy Policy: https://dy-solution.kr/privacy.html#acha-charge
 ◼ Terms of Use: https://dy-solution.kr/terms.html
+◼ Apple Standard EULA: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 
 ## ja — 일본어
@@ -85,6 +86,7 @@ Plans: weekly, monthly, yearly
 
 ◼ プライバシーポリシー: https://dy-solution.kr/privacy.html#acha-charge
 ◼ 利用規約: https://dy-solution.kr/terms.html
+◼ Apple標準使用許諾契約（EULA）: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 
 ## es-MX — 스페인어 (멕시코)
@@ -123,6 +125,7 @@ Planes: semanal, mensual y anual
 
 ◼ Aviso de privacidad: https://dy-solution.kr/privacy.html#acha-charge
 ◼ Términos de uso: https://dy-solution.kr/terms.html
+◼ EULA estándar de Apple: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 
 ## pt-BR — 포르투갈어 (브라질)
@@ -161,6 +164,7 @@ Planos: semanal, mensal e anual
 
 ◼ Política de Privacidade: https://dy-solution.kr/privacy.html#acha-charge
 ◼ Termos de Uso: https://dy-solution.kr/terms.html
+◼ EULA padrão da Apple: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 
 ## ru — 러시아어
@@ -199,6 +203,7 @@ Ah Charge! показывает уровень заряда геймпада, ч
 
 ◼ Политика конфиденциальности: https://dy-solution.kr/privacy.html#acha-charge
 ◼ Условия использования: https://dy-solution.kr/terms.html
+◼ Стандартное лицензионное соглашение Apple (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 
 ## tr — 튀르키예어
@@ -237,6 +242,7 @@ Planlar: haftalık, aylık, yıllık
 
 ◼ Gizlilik Politikası: https://dy-solution.kr/privacy.html#acha-charge
 ◼ Kullanım Koşulları: https://dy-solution.kr/terms.html
+◼ Apple Standart Son Kullanıcı Lisans Sözleşmesi (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 
 ## fr-FR — 프랑스어 (프랑스)
@@ -275,6 +281,7 @@ Formules : hebdomadaire, mensuelle, annuelle
 
 ◼ Politique de confidentialité: https://dy-solution.kr/privacy.html#acha-charge
 ◼ Conditions d'utilisation: https://dy-solution.kr/terms.html
+◼ CLUF standard d'Apple (EULA) : https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 
 ## de-DE — 독일어
@@ -313,6 +320,7 @@ Optionen: wöchentlich, monatlich, jährlich
 
 ◼ Datenschutzerklärung: https://dy-solution.kr/privacy.html#acha-charge
 ◼ Nutzungsbedingungen: https://dy-solution.kr/terms.html
+◼ Apple Standard-EULA: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 
 ## ko — 한국어 (개정안)
@@ -351,6 +359,7 @@ Optionen: wöchentlich, monatlich, jährlich
 
 ◼ 개인 정보 보호 정책: https://dy-solution.kr/privacy.html#acha-charge
 ◼ 이용 약관: https://dy-solution.kr/terms.html
+◼ Apple 표준 이용 약관(EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 
 ## ko 개정 요약 (현재 원문 대비)
