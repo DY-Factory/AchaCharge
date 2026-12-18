@@ -72,7 +72,9 @@ final class ProPromotionManager {
         let plansAction = UIAlertAction(title: "Explore Pro".localized, style: .default) { _ in
             IAPOnboardingViewController.present(from: viewController)
         }
-        alert.addAction(watchAdAction)
+        if RewardedPassManager.canEarnPass {
+            alert.addAction(watchAdAction)
+        }
         alert.addAction(plansAction)
         alert.addAction(UIAlertAction(title: "Not Now".localized, style: .cancel))
         viewController.present(alert, animated: true)

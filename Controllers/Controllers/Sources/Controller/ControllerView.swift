@@ -44,7 +44,7 @@ struct ControllerView: View {
                         ConnectionGuideView(onRefresh: model.updateControllerInfo)
                     }
                     if !hasProAccess {
-                        freeProPassCard
+                        if RewardedPassManager.canEarnPass { freeProPassCard }
                     } else if passActive && !subscribed, let expiry = RewardedPassManager.passExpirationDate {
                         activePassBanner(expiry: expiry)
                     }
@@ -190,6 +190,7 @@ struct ControllerView: View {
             return "Live Activity Active Desc".localized
         }
         if !hasProAccess {
+            guard RewardedPassManager.canEarnPass else { return "Live Activity Pro Only Desc".localized }
             return "Live Activity Pro Desc %@".localized(with: [RewardedPassManager.passDurationText])
         }
         return "Live Activity Inactive Desc".localized
@@ -267,7 +268,7 @@ struct ControllerView: View {
                             .font(.subheadline.weight(.semibold))
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text("Free Pro Pass Desc".localized)
+                    Text("Free Pro Pass Desc".localized + " · " + RewardedPassManager.remainingPassText)
                         .font(.caption)
                         .foregroundColor(AppTheme.muted)
                         .fixedSize(horizontal: false, vertical: true)

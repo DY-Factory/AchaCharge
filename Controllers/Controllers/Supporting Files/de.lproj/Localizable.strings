@@ -24,6 +24,9 @@
 "Pro Pass Granted %@" = "Du kannst Pro %@ lang nutzen.";
 "Ad Not Completed" = "Sieh dir die ganze Werbung an, um den Pass zu erhalten.";
 "Ad Not Available" = "Derzeit ist keine Werbung verfügbar. Bitte versuche es später erneut.";
+"Pro Pass Remaining %@" = "Noch %@ kostenlose Tests";
+"Pro Pass Exhausted" = "Du hast alle kostenlosen Tests genutzt. Hol dir Pro, um Ladewarnungen und Live-Aktivitäten weiter zu nutzen.";
+"Pro Pass Used Up" = "Alle kostenlosen Tests genutzt";
 "Ad Privacy Settings" = "Werbe-Datenschutz";
 "Pro Promo Title" = "Akku-Hinweise, während du spielst";
 "Pro Promo Message %@" = "Du erhältst eine Meldung, sobald der Akkustand deines Controllers auf %@ oder darunter fällt. Mit Live-Aktivitäten behältst du ihn im Blick.";
@@ -87,6 +90,7 @@
 "Live Activity Inactive Desc" = "Auf dem Sperrbildschirm weggewischt? Hier jederzeit neu starten.";
 "Live Activity Disabled Desc" = "Erlaube Live-Aktivitäten in den iOS-Einstellungen.";
 "Live Activity Pro Desc %@" = "Mit Pro oder %@ Gratis-Pass per kurzer Werbung einschalten.";
+"Live Activity Pro Only Desc" = "Mit Pro einschalten.";
 "Live Activity Connect First" = "Controller verbinden, um zu starten.";
 "Start Live Activity" = "Starten";
 "Stop Live Activity" = "Ausschalten";

@@ -24,6 +24,9 @@
 "Pro Pass Granted %@" = "Puedes usar Pro durante %@.";
 "Ad Not Completed" = "Mira el anuncio completo para obtener el pase.";
 "Ad Not Available" = "Ahora no hay anuncios disponibles. Inténtalo de nuevo más tarde.";
+"Pro Pass Remaining %@" = "Te quedan %@ pruebas gratis";
+"Pro Pass Exhausted" = "Ya usaste todas tus pruebas gratis. Hazte Pro para seguir usando las alertas de carga y la Actividad en vivo.";
+"Pro Pass Used Up" = "Usaste todas las pruebas gratis";
 "Ad Privacy Settings" = "Privacidad de anuncios";
 "Pro Promo Title" = "Avisos de batería mientras juegas";
 "Pro Promo Message %@" = "Recibe un aviso cuando la batería del mando baje al %@ o menos. Sigue el nivel con las actividades en directo.";
@@ -87,6 +90,7 @@
 "Live Activity Inactive Desc" = "¿La quitaste de la pantalla bloqueada? Vuelve a iniciarla aquí.";
 "Live Activity Disabled Desc" = "Activa las Actividades en vivo en Configuración de iOS.";
 "Live Activity Pro Desc %@" = "Actívala con Pro o un pase gratis de %@ viendo un anuncio.";
+"Live Activity Pro Only Desc" = "Actívala con Pro.";
 "Live Activity Connect First" = "Conecta un control para iniciar.";
 "Start Live Activity" = "Iniciar";
 "Stop Live Activity" = "Desactivar";

@@ -40,6 +40,9 @@
 "Pro Pass Granted %@" = "%@ 동안 Pro 기능을 쓸 수 있어요.";
 "Ad Not Completed" = "광고를 끝까지 봐야 이용권을 받을 수 있어요.";
 "Ad Not Available" = "지금은 광고를 불러올 수 없어요. 잠시 후 다시 시도해 주세요.";
+"Pro Pass Remaining %@" = "무료 체험 %@회 남음";
+"Pro Pass Exhausted" = "무료 체험을 모두 사용했어요. Pro로 충전 알림과 실시간 현황을 계속 써 보세요.";
+"Pro Pass Used Up" = "무료 체험을 모두 사용했어요";
 "Ad Privacy Settings" = "광고 개인정보 설정";
 
 // MARK: - Pro Promotion
@@ -106,6 +109,7 @@
 "Live Activity Inactive Desc" = "잠금 화면에서 지웠다면 여기서 다시 시작할 수 있어요.";
 "Live Activity Disabled Desc" = "iOS 설정에서 실시간 현황을 허용해 주세요.";
 "Live Activity Pro Desc %@" = "Pro 또는 광고 보고 %@ 무료 이용권으로 켤 수 있어요.";
+"Live Activity Pro Only Desc" = "Pro로 켤 수 있어요.";
 "Live Activity Connect First" = "컨트롤러를 연결하면 시작할 수 있어요.";
 "Start Live Activity" = "시작하기";
 "Stop Live Activity" = "끄기";

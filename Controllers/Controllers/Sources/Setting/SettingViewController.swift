@@ -119,7 +119,7 @@ private struct SettingsContent: View {
                     }
                     .accessibilityIdentifier("settings.pro")
 
-                    if !subscribed {
+                    if !subscribed && (passActive || RewardedPassManager.canEarnPass) {
                         Button {
                             RewardedPassManager.shared.presentRewardedAdFlow()
                         } label: {
@@ -309,6 +309,7 @@ private struct SettingsContent: View {
             return "Live Activity Active Desc".localized
         }
         if !hasProAccess {
+            guard RewardedPassManager.canEarnPass else { return "Live Activity Pro Only Desc".localized }
             return "Live Activity Pro Desc %@".localized(with: [RewardedPassManager.passDurationText])
         }
         if !isConnected {
