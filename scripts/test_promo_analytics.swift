@@ -77,6 +77,19 @@ struct Check {
         }
         let sent = events()
         precondition(sent.count == 10 && Set(sent.map(\.insert_id)).count == 10)
+        let allowedFields: Set<String> = ["event_type", "time", "device_id", "insert_id", "event_properties"]
+        let allowedProperties: Set<String> = ["build_channel", "variant", "source", "schema", "version",
+                                               "lockscreen_eligible", "plan_scope", "plans"]
+        for data in Recorder.requests {
+            let payload = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+            precondition(Set(payload.keys) == ["api_key", "events"])
+            for event in payload["events"] as! [[String: Any]] {
+                precondition(Set(event.keys) == allowedFields)
+                let properties = event["event_properties"] as! [String: String]
+                precondition(Set(properties.keys).isSubset(of: allowedProperties))
+            }
+        }
+        precondition(Set(sent.map(\.device_id)).count == 1)
         precondition(sent.filter { $0.event_type == "pro_promo_view" }.count == 3)
         precondition(sent.filter { $0.event_properties["lockscreen_eligible"] == "yes" }.count == 4)
         precondition(sent.allSatisfy { $0.event_properties["build_channel"] == "test" })
@@ -104,7 +117,26 @@ struct Check {
         precondition(defaults.data(forKey: queueKey) == nil && events().count == 12)
         a.setEnabled(false)
         precondition(!make().enabled)
-        print("PASS · consent, 3 impressions, 1 per choice, 4 paywall signals, attribution, retry, revoke")
+        // 철회 전에 대기한 이벤트는 앱을 다시 켜거나 재동의해도 보내지 않는다.
+        let revoked = make()
+        revoked.setEnabled(true)
+        Recorder.fail = true
+        let shownBeforeRevocation = revoked.prepare(eligible: false)
+        revoked.shown(shownBeforeRevocation)
+        try await Task.sleep(nanoseconds: 200_000_000)
+        precondition(defaults.data(forKey: queueKey) != nil && events().count == 13)
+        revoked.setEnabled(false)
+        precondition(defaults.data(forKey: queueKey) == nil && !make().enabled)
+        Recorder.fail = false
+        revoked.setEnabled(true)
+        revoked.selected(.explore, in: shownBeforeRevocation)
+        revoked.flush()
+        revoked.paywall(.view, from: .settings)
+        try await drain()
+        let final = events()
+        precondition(final.count == 14 && final[13].event_type == "paywall_view")
+        precondition(final[12].device_id != final[13].device_id && final[12].device_id != sent[0].device_id)
+        revoked.setEnabled(false)
+        print("PASS · consent, 3 impressions, 1 per choice, 4 paywall signals, attribution, retry, revoke, field allowlist, ID rotation")
     }
 }
-

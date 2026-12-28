@@ -210,4 +210,3 @@ private final class NoRedirect: NSObject, URLSessionTaskDelegate {
         completionHandler(nil)
     }
 }
-

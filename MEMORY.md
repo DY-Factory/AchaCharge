@@ -13,12 +13,14 @@
 
 iOS·macOS 상태는 2026-12-29에 ASC API로 확인했다(`READY_FOR_DISTRIBUTION`). 심사 중인 버전은 없다.
 
+[iOS·macOS 출시 소스 반영 #38](https://github.com/DY-Factory/AchaCharge/pull/38)에서 두 버전의 기준 커밋은 `43b5db8`이다. 버전별 태그는 [출시 이력](reports/release-history.md)에 있다.
+
 ## 2. 남은 일
 
-- iOS 1.5.0·macOS 1.1 마무리: `release` → `main` 머지, 태그 `ios-1.5.0`·`macos-1.1`.
 - `pro.lifetime` 가격 인상($4.99 → $6.99, ₩5,500 → ₩8,800): 두 앱이 모두 판매 중이어서 조건은 찼다. **사용자 승인 전에는 바꾸지 않는다.**
 - PR #34(광고 Pro 이용권 1시간·기기당 5회 제한)는 열려 있다. 현재 동작은 1회 3시간이다.
-- 실험: 001은 2026-12-29 이후 Mac 첫 주 자료를 확인한다. 002는 관찰 전이며 실기기 검증과 개인정보 고지 점검이 남았다. 이어 갈 때 [실험 기록](reports/experiment-log.md)을 먼저 읽는다.
+- [실험 001](reports/experiment-log.md)은 12월 30일 오후에 다시 확인한다. 28일 다운로드(UTC)와 판매(태평양 시간)가 모두 나오면 첫 주를 비교한다. 12월 22~27일 Mac 최초 다운로드는 4건이다. 같은 날짜의 전체 기기 Pro 구매 1건은 iPad에서 발생했다.
+- [실험 002](docs/promo-analytics.md)는 iPhone 12 Pro에서 연결을 모의해 화면과 동의 철회를 확인했다. 실물 컨트롤러와 테스트 채널 대조, IP 처리·서버 보관 및 삭제 절차 확인, 고지 승인 전까지 운영 수집은 꺼 둔다.
 - Android `feature/charcoal-mint-ui`(UI 개편, 평가 요청 개선)는 미커밋·미출시다.
 
 ## 3. 식별자
