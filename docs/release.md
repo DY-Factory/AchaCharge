@@ -33,7 +33,7 @@
 
 - `release` (또는 macOS 단독 배포 시 `develop`) → `main` PR 머지
 - 플랫폼 접두사 annotated tag 생성·푸시: iOS는 `ios-<version>` (예: `ios-1.4.1`, 기존 `1.4.0` 호환), macOS는 `macos-<version>` (예: `macos-1.0.0`)
-- 머지된 작업 브랜치 삭제, `MEMORY.md` 갱신(지난 버전은 [../reports/release-history.md](../reports/release-history.md)로 옮긴다).
+- 머지된 작업 브랜치를 로컬과 원격에서 삭제, `MEMORY.md` 갱신(지난 버전은 [../reports/release-history.md](../reports/release-history.md)로 옮긴다).
 
 ---
 

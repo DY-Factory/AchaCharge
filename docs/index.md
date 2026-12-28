@@ -24,6 +24,7 @@
 | [controller-illustration-prompt.txt](controller-illustration-prompt.txt) | 앱 컨트롤러 일러스트의 생성 도구·원본 프롬프트 | 개발자 · 디자이너 |
 | [experiment-loop.md](experiment-loop.md) | EBM 실험 루프와 가설 주도 개발(HDD)을 적용한 진행 방법과 기록 양식 | 기획 · 운영 · 개발 |
 | [promo-analytics.md](promo-analytics.md) | 002의 수집 이벤트, 동의 설정, Amplitude 합성 테스트 결과와 운영 준비 | iOS · 운영 |
+| [marketing.md](marketing.md) | Medium·Instagram 채널, Flow 영상 제작, 게시 순서 | 마케팅 · 에이전트 |
 | [release.md](release.md) | iOS·macOS 출시, 심사 제출, 프리플라이트, 태그 절차 | 운영 · 에이전트 |
 | [sandbox-testing.md](sandbox-testing.md) | 구매·복원·환불 실기기 테스트 절차 | 개발자 · 에이전트 |
 | [free-pro-boundary.md](free-pro-boundary.md) | iOS·macOS·Android 무료/유료(Pro) 기능 경계, 오버레이 유료화 방식, 3-SKU 상품·가격 정책 | 기획 · 운영 · 개발 |
