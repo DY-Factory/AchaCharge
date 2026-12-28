@@ -238,10 +238,16 @@ final class IAPOnboardingViewController: UIViewController {
     private var prices: [String: ProductPrice] = [:]
     private lazy var selectedProductID = defaultCard?.product ?? store.bundleProductID
 
+    private var entrySource: ExperimentAnalytics.Source = .other
+    private var seen = false
+    private var pricesSeen = false
+
     @MainActor
-    static func present(from viewController: UIViewController? = UIApplication.topViewController()) {
+    static func present(from viewController: UIViewController? = UIApplication.topViewController(),
+                        source: ExperimentAnalytics.Source = .other) {
         guard let presenter = viewController, !(presenter is IAPOnboardingViewController) else { return }
         let controller = IAPOnboardingViewController()
+        controller.entrySource = source
         controller.modalPresentationStyle = .overFullScreen
         presenter.present(controller, animated: true)
     }
@@ -251,6 +257,22 @@ final class IAPOnboardingViewController: UIViewController {
         initLayout()
         updateRewardedPassButton()
         Task { await loadPrice() }
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if !seen {
+            seen = true
+            ExperimentAnalytics.shared.paywall(.view, from: entrySource)
+        }
+        recordPricesIfVisible()
+    }
+
+    private func recordPricesIfVisible() {
+        let count = layout.cards.filter { prices[$0.product] != nil }.count
+        guard seen, viewIfLoaded?.window != nil, !pricesSeen, count > 0 else { return }
+        pricesSeen = true
+        ExperimentAnalytics.shared.paywall(.prices, from: entrySource, count: count)
     }
 
     private func loadPrice() async {
@@ -276,6 +298,7 @@ final class IAPOnboardingViewController: UIViewController {
 
         startPremiumButton.setTitle((prices.isEmpty ? "Retry Price" : "Buy Lifetime Pro").localized, for: .normal)
         startPremiumButton.isEnabled = true
+        recordPricesIfVisible()
     }
 
     /// 개별 구매 합계(기준 상품 가격 × multiplier, 기기별 전용가가 같다는 정책 전제) 대비 할인율.
@@ -486,6 +509,11 @@ extension IAPOnboardingViewController {
     private func tappedPlanCard(_ card: PlanCard) {
         guard let index = planCards.firstIndex(where: { $0 === card }) else { return }
         select(layout.cards[index].product)
+        ExperimentAnalytics.shared.paywall(.select, from: entrySource, iosOnly: selectedIOSOnly)
+    }
+
+    private var selectedIOSOnly: Bool {
+        !ProductScope.unlocks(selectedProductID, on: .mac, legacyAllDevices: [store.bundleProductID])
     }
 
     @objc
@@ -495,6 +523,7 @@ extension IAPOnboardingViewController {
             return
         }
         startIndicator()
+        ExperimentAnalytics.shared.paywall(.attempt, from: entrySource, iosOnly: selectedIOSOnly)
         SwiftyStoreKit.purchaseProduct(selectedProductID, quantity: 1, atomically: true) { result in
             Task { @MainActor in
                 defer { self.stopIndicator() }

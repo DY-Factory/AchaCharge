@@ -42,6 +42,7 @@
 | 출시, 심사 제출, 태그 | [docs/release.md](docs/release.md) |
 | 구매·복원·환불 실기기 테스트 | [docs/sandbox-testing.md](docs/sandbox-testing.md) |
 | 무료/Pro 경계, 상품, 가격, 결제 화면 카드 | [docs/free-pro-boundary.md](docs/free-pro-boundary.md) (정본) |
+| 실험을 이어가거나 측정 이벤트를 바꿈 | [reports/experiment-log.md](reports/experiment-log.md), [docs/promo-analytics.md](docs/promo-analytics.md) |
 | 블로그·인스타그램·영상 등 마케팅 | [docs/marketing.md](docs/marketing.md) |
 | 구조를 바꾸거나 이유를 확인 | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | 화면·색상 작업 | [DESIGN.md](DESIGN.md) |
@@ -69,6 +70,7 @@ xcrun simctl shutdown "$UDID"
 # ControllerKit 단위 테스트, 로컬 프리플라이트
 swift test --package-path Controllers/ControllerKit
 python3 scripts/release_preflight.py --local
+bash scripts/test_promo_analytics.sh   # 측정 이벤트 검증, 네트워크 차단
 python3 scripts/release_preflight_macos.py --local
 ```
 
@@ -76,7 +78,7 @@ python3 scripts/release_preflight_macos.py --local
 - `ControllersTests`는 `Controllers` scheme에 등록되어 있지 않다. 화면은 `Controllers-UI`, 패키지는 `ControllerKit` 테스트로 확인한다.
 - `ControllerKit`을 고치면 iOS 빌드, macOS 빌드, `swift test`를 **모두** 확인한다.
 - 시뮬레이터에서 App Group 공유를 확인하려면 `CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES`로 빌드한다.
-- CI([ios.yml](.github/workflows/ios.yml))는 `main`/`develop` push·PR에서 iOS 빌드, macOS 빌드, 두 프리플라이트, `ControllerKit` 테스트를 돌린다. UI 테스트는 돌리지 않는다.
+- CI([ios.yml](.github/workflows/ios.yml))는 `main`/`develop` push·PR에서 iOS 빌드, macOS 빌드, 두 프리플라이트, 측정 이벤트 검증, `ControllerKit` 테스트를 돌린다. UI 테스트는 돌리지 않는다.
 
 ### DEBUG 실행 인자
 
@@ -86,6 +88,7 @@ python3 scripts/release_preflight_macos.py --local
 - `-ACMockBattery 0.42`(`-1`은 정보 없음), `-ACMockCharging YES`, `-ACMockVendor "<이름>"`(Xbox가 들어가면 Xbox 배치), `-ACMockInput YES`, `-ACMockLiveActivity YES`
 - `-ACTab controller|tester|setting`, `-ACPaywall YES`, `-ACPaywallConfigURL <url>`
 - `-ACReviewTest YES`: 평가 요청 쿨다운을 지우고 `batteryChecked`를 한 번 실행한다. `-ACScreenshot` 없이 실행하고 로그 `Review requested (moment: batteryChecked)`를 확인한다.
+- `-ACAnalyticsTest YES`: Debug에서 측정 이벤트를 테스트 채널로 보낸다. `-ACScreenshot`과 함께 쓰면 수집하지 않는다.
 - `-ACMacPro YES`: macOS에서 Pro를 강제로 켠다.
 - 설정의 **[DEBUG] Sandbox 환불 요청**(`settings.debugRefund`)은 출시 빌드에 없다.
 - 백그라운드 알림(LLDB, 앱 일시정지 상태): `e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.controller.battery"]`

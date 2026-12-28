@@ -102,3 +102,6 @@
 "Bundle Discount %@" = "Ayrı ayrı almaya göre %@ indirim";
 "Bundle Hint" = "Mac’te de kullanacaksanız baştan Tüm Cihazlar Pro daha avantajlı.";
 "Purchases restored" = "Satın almalarınız geri yüklendi.";
+
+"Share Pro Interactions" = "Pro kullanım verilerini paylaş";
+"Share Pro Interactions Description" = "Pro’yu geliştirmek için tanıtım gösterimlerini ve seçimleri, plan görüntülemelerini, satın alma girişimlerini ve kilit ekranı özelliğinin kullanılabilirliğini her açılışta geçici bir kimlikle Amplitude’a göndeririz. Paylaşım isteğe bağlıdır. Buradan dilediğiniz zaman kapatabilirsiniz.";

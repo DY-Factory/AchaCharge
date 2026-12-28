@@ -233,7 +233,7 @@ struct ControllerView: View {
             return
         }
         if !hasProAccess {
-            IAPOnboardingViewController.present()
+            IAPOnboardingViewController.present(source: .liveActivity)
             return
         }
         let result = model.startLiveActivity()
@@ -241,7 +241,7 @@ struct ControllerView: View {
         case .started, .alreadyActive:
             break
         case .needsPremium:
-            IAPOnboardingViewController.present()
+            IAPOnboardingViewController.present(source: .liveActivity)
         case .disabledInSettings:
             if let url = URL(string: UIApplication.openSettingsURLString) {
                 UIApplication.shared.open(url)

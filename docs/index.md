@@ -15,12 +15,16 @@
 | [../DESIGN.md](../DESIGN.md) | Charcoal/Mint 디자인 토큰·화면 구성·검증 | 개발자 · 디자이너 |
 | [../README.md](../README.md) | 외부용 앱 소개, 지원 기기 | 외부 방문자 |
 | [../reports/](../reports/) | 시장·수요·지표·BM 분석 리포트, [출시 이력](../reports/release-history.md), [지표·이슈 기록](../reports/metrics-history.md) | 기획 · 운영 · 개발 |
+| [../reports/experiment-log.md](../reports/experiment-log.md) | 실험별 관찰 결과, 판단 근거와 다음 가설 | 기획 · 운영 · 개발 |
+| [Mac 1.1 6일 기록](../reports/mac-1.1-2026-12-29.md) | 실험 001의 Mac 다운로드와 구매 기기 확인 | 기획 · 운영 |
 
 ### `docs/` 디렉토리 (보조)
 
 | 파일 | 역할 | 주 독자 |
 |---|---|---|
 | [controller-illustration-prompt.txt](controller-illustration-prompt.txt) | 앱 컨트롤러 일러스트의 생성 도구·원본 프롬프트 | 개발자 · 디자이너 |
+| [experiment-loop.md](experiment-loop.md) | EBM 실험 루프와 가설 주도 개발(HDD)을 적용한 진행 방법과 기록 양식 | 기획 · 운영 · 개발 |
+| [promo-analytics.md](promo-analytics.md) | 002의 수집 이벤트, 동의 설정, Amplitude 합성 테스트 결과와 운영 준비 | iOS · 운영 |
 | [marketing.md](marketing.md) | Medium·Instagram 채널, Flow 영상 제작, 게시 순서 | 마케팅 · 에이전트 |
 | [release.md](release.md) | iOS·macOS 출시, 심사 제출, 프리플라이트, 태그 절차 | 운영 · 에이전트 |
 | [sandbox-testing.md](sandbox-testing.md) | 구매·복원·환불 실기기 테스트 절차 | 개발자 · 에이전트 |

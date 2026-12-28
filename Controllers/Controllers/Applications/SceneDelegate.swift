@@ -39,6 +39,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         if launchTask == nil {
             launchTask = Task { await runLaunchFlow() }
         }
+        ExperimentAnalytics.shared.flush()
         Task {
             if ProPromotionManager.shared.isLaunchFlowFinished {
                 await StoreKitManager.shared.refreshSubscriptionStatus()

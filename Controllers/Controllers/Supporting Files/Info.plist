@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>ACAnalyticsEnabled</key>
+	<string>$(ACHA_ANALYTICS_ENABLED)</string>
+	<key>ACAmplitudeKey</key>
+	<string>$(ACHA_AMPLITUDE_API_KEY)</string>
+	<key>ACAmplitudeTestKey</key>
+	<string>$(ACHA_AMPLITUDE_TEST_KEY)</string>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>com.controller.battery</string>
