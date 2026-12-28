@@ -30,6 +30,7 @@
 | [sandbox-testing.md](sandbox-testing.md) | 구매·복원·환불 실기기 테스트 절차 | 개발자 · 에이전트 |
 | [free-pro-boundary.md](free-pro-boundary.md) | iOS·macOS·Android 무료/유료(Pro) 기능 경계, 오버레이 유료화 방식, 3-SKU 상품·가격 정책 | 기획 · 운영 · 개발 |
 | [handoff-macos-tester-overlay.md](handoff-macos-tester-overlay.md) | macOS 최상위 반투명 컨트롤러 테스터 오버레이 HUD 기능 스펙·구현 핸드오프 | 개발자 |
+| [tasks/macos-1.1-first-week.md](tasks/macos-1.1-first-week.md) | 실험 001의 Mac 첫 주 다운로드·Pro 구매 확인 작업 지시 | 에이전트 |
 | [tasks/macos-pro-paywall.md](tasks/macos-pro-paywall.md) | macOS 1.1 StoreKit 2 Pro 권한·페이월·오버레이 잠금 작업 지시 | 개발자 · 에이전트 |
 | [tasks/ios-pro-two-tier-paywall.md](tasks/ios-pro-two-tier-paywall.md) | iOS 1.5 `pro.ios.lifetime` 권한·2-카드 페이월 작업 지시 | 개발자 · 에이전트 |
 | [store-listing.md](store-listing.md) | App Store 등록 정보 현지화 초안 (로케일별 이름·부제·키워드·설명, 영어 스크린샷 문구) | 운영자 |
