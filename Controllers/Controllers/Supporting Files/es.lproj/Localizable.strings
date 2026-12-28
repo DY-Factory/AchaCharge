@@ -102,3 +102,6 @@
 "Bundle Discount %@" = "Ahorra un %@ frente a comprar por separado";
 "Bundle Hint" = "¿También en Mac? Pro para todos los dispositivos te conviene desde el principio.";
 "Purchases restored" = "Se restauraron tus compras.";
+
+"Share Pro Interactions" = "Compartir datos de uso de Pro";
+"Share Pro Interactions Description" = "Para mejorar Pro, enviamos a Amplitude las vistas y opciones del aviso, las vistas de planes, los intentos de compra y la disponibilidad de la función de pantalla bloqueada con un ID temporal por inicio. Es opcional y puedes desactivarlo aquí cuando quieras.";

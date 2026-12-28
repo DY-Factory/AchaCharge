@@ -7,7 +7,7 @@ final class SettingViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = UIColor(named: "AppBackground")
         let content = SettingsContent(
-            showPro: { [weak self] in self?.showPro() },
+            showPro: { [weak self] source in self?.showPro(source: source) },
             restore: { [weak self] in self?.restore() },
             showInfo: { [weak self] in self?.showInfo() },
             debugRefund: { [weak self] in self?.debugRefund() }
@@ -26,12 +26,12 @@ final class SettingViewController: UIViewController {
         host.didMove(toParent: self)
     }
 
-    private func showPro() {
+    private func showPro(source: ExperimentAnalytics.Source) {
         guard !StoreKitManager.shared.isSubscribed else {
             showMessage("Already Pro".localized)
             return
         }
-        IAPOnboardingViewController.present(from: self)
+        IAPOnboardingViewController.present(from: self, source: source)
     }
 
     private func restore() {
@@ -68,7 +68,8 @@ final class SettingViewController: UIViewController {
 }
 
 private struct SettingsContent: View {
-    let showPro: () -> Void
+    let showPro: (ExperimentAnalytics.Source) -> Void
+    @State private var analyticsAllowed = ExperimentAnalytics.shared.enabled
     let restore: () -> Void
     let showInfo: () -> Void
     let debugRefund: () -> Void
@@ -107,7 +108,7 @@ private struct SettingsContent: View {
                         }
                     }
                     Text("Pro Summary".localized).font(.subheadline).foregroundColor(AppTheme.muted)
-                    Button(action: showPro) {
+                    Button(action: { showPro(.settings) }) {
                         HStack {
                             Spacer()
                             Text((subscribed ? "Pro Active" : "Explore Pro").localized).font(.headline)
@@ -188,6 +189,21 @@ private struct SettingsContent: View {
                         #endif
                     }
                     .appCard()
+                }
+                if ExperimentAnalytics.shared.available {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Toggle("Share Pro Interactions".localized, isOn: Binding(
+                            get: { analyticsAllowed },
+                            set: { allowed in
+                                ExperimentAnalytics.shared.setEnabled(allowed)
+                                analyticsAllowed = allowed
+                            }
+                        ))
+                        .accessibilityIdentifier("settings.analytics")
+                        Text("Share Pro Interactions Description".localized)
+                            .font(.footnote).foregroundColor(AppTheme.muted).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding().appCard()
                 }
                 VStack(spacing: 10) {
                     Image(systemName: "gamecontroller.fill").font(.title).foregroundColor(.accentColor)
@@ -353,7 +369,7 @@ private struct SettingsContent: View {
             return
         }
         if !hasProAccess {
-            showPro()
+            showPro(.liveActivity)
             return
         }
 
@@ -390,7 +406,7 @@ private struct SettingsContent: View {
         case .started, .alreadyActive:
             break
         case .needsPremium:
-            showPro()
+            showPro(.liveActivity)
         case .disabledInSettings:
             if let url = URL(string: UIApplication.openSettingsURLString) {
                 UIApplication.shared.open(url)

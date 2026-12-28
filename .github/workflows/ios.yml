@@ -32,6 +32,9 @@ jobs:
       - name: Release Preflight Lint (Local)
         run: python3 scripts/release_preflight.py --local
 
+      - name: Test Pro analytics without network access
+        run: bash scripts/test_promo_analytics.sh
+
       - name: List project schemes
         run: xcodebuild -list -project "$PROJECT_PATH"
 

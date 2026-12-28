@@ -121,3 +121,6 @@
 "Bundle Discount %@" = "Save %@ vs. buying separately";
 "Bundle Hint" = "Want it on Mac too? All Devices Pro is the better deal from the start.";
 "Purchases restored" = "Your purchases have been restored.";
+
+"Share Pro Interactions" = "Share Pro usage data";
+"Share Pro Interactions Description" = "To improve Pro, we send Amplitude prompt views, choices, plan views, purchase attempts and Lock Screen feature availability with a temporary ID for each launch. Sharing is optional. Turn it off here anytime.";

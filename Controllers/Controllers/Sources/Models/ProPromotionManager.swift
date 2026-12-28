@@ -22,11 +22,13 @@ final class ProPromotionManager {
     private var isPending = false
     /// 이번 실행에서 이미 처리했으면 true. 앱을 완전히 종료했다 켜면 다시 띄운다.
     private var isDone = false
+    private var hasBatteryInfo = false
 
     private init() {}
 
-    func controllerDidConnect() {
+    func controllerDidConnect(hasBatteryInfo: Bool) {
         guard !isDone else { return }
+        self.hasBatteryInfo = hasBatteryInfo
         // 평가 요청 차례인 실행에서는 Pro 팝업을 건너뛴다. 한 실행에 두 가지를 같이 띄우지 않는다.
         if ReviewPromptManager.shared.isDue {
             NSLog("Pro promo skipped for review request")
@@ -61,20 +63,29 @@ final class ProPromotionManager {
     }
 
     private func presentAlert(from viewController: UIViewController) {
+        let analytics = ExperimentAnalytics.shared
+        let impression = analytics.prepare(eligible: UIDevice.current.userInterfaceIdiom == .phone
+            && hasBatteryInfo && LiveActivityManager.shared.areActivitiesEnabled)
         let threshold = "\(UserDefaults.shared.batteryNotificationThreshold)%"
         let alert = UIAlertController(title: "Pro Promo Title".localized,
                                       message: "Pro Promo Message %@".localized(with: [threshold]),
                                       preferredStyle: .alert)
         let watchAdAction = UIAlertAction(title: "Watch Ad Pro Pass %@".localized(with: [RewardedPassManager.passDurationText]),
                                           style: .default) { _ in
+            analytics.selected(.ad, in: impression)
             RewardedPassManager.shared.presentRewardedAdFlow(from: viewController)
         }
         let plansAction = UIAlertAction(title: "Explore Pro".localized, style: .default) { _ in
-            IAPOnboardingViewController.present(from: viewController)
+            analytics.selected(.explore, in: impression)
+            IAPOnboardingViewController.present(from: viewController, source: .promo)
         }
         alert.addAction(watchAdAction)
         alert.addAction(plansAction)
-        alert.addAction(UIAlertAction(title: "Not Now".localized, style: .cancel))
-        viewController.present(alert, animated: true)
+        alert.addAction(UIAlertAction(title: "Not Now".localized, style: .cancel) { _ in
+            analytics.selected(.later, in: impression)
+        })
+        viewController.present(alert, animated: true) {
+            analytics.shown(impression)
+        }
     }
 }

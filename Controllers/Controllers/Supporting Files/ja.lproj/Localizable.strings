@@ -121,3 +121,6 @@
 "Bundle Discount %@" = "個別購入の合計より%@お得";
 "Bundle Hint" = "Macでも使うなら、最初から全デバイス Proがお得です。";
 "Purchases restored" = "購入を復元しました。";
+
+"Share Pro Interactions" = "Pro の利用状況を共有";
+"Share Pro Interactions Description" = "Pro の改善のため、案内の表示と選択、プラン表示、購入の試行、ロック画面機能の利用可否を起動ごとの一時 ID とともに Amplitude に送ります。共有は任意で、いつでもここで停止できます。";

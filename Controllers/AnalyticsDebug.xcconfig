@@ -1,0 +1,3 @@
+// Only the iOS Debug target includes the local project ingestion key.
+// Without a local file, telemetry stays off.
+#include? "Analytics.local.xcconfig"

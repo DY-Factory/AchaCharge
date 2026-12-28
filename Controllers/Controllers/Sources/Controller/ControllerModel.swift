@@ -128,7 +128,7 @@ extension ControllerModel: GameControllerDelegate {
             if !hasBatteryInfo { review.sawUnsupportedController = true }
             else if count >= 2 { review.record(.batteryChecked) }
             // 평가 차례(isDue)가 먼저 정해진 뒤, 유료 기능을 쓰지 않는 사용자에게 Pro 소개 팝업을 띄울지 정한다.
-            ProPromotionManager.shared.controllerDidConnect()
+            ProPromotionManager.shared.controllerDidConnect(hasBatteryInfo: hasBatteryInfo)
         }
     }
 

@@ -15,12 +15,15 @@
 | [../DESIGN.md](../DESIGN.md) | Charcoal/Mint 디자인 토큰·화면 구성·검증 | 개발자 · 디자이너 |
 | [../README.md](../README.md) | 외부용 앱 소개, 지원 기기 | 외부 방문자 |
 | [../reports/](../reports/) | 시장·수요·지표·BM 분석 리포트 | 기획 · 운영 · 개발 |
+| [../reports/experiment-log.md](../reports/experiment-log.md) | 실험별 관찰 결과, 판단 근거와 다음 가설 | 기획 · 운영 · 개발 |
 
 ### `docs/` 디렉토리 (보조)
 
 | 파일 | 역할 | 주 독자 |
 |---|---|---|
 | [controller-illustration-prompt.txt](controller-illustration-prompt.txt) | 앱 컨트롤러 일러스트의 생성 도구·원본 프롬프트 | 개발자 · 디자이너 |
+| [experiment-loop.md](experiment-loop.md) | EBM 실험 루프와 가설 주도 개발(HDD)을 적용한 진행 방법과 기록 양식 | 기획 · 운영 · 개발 |
+| [promo-analytics.md](promo-analytics.md) | 002의 수집 이벤트, 동의 설정, Amplitude 합성 테스트 결과와 운영 준비 | iOS · 운영 |
 | [free-pro-boundary.md](free-pro-boundary.md) | iOS·macOS·Android 무료/유료(Pro) 기능 경계, 오버레이 유료화 방식, 3-SKU 상품·가격 정책 | 기획 · 운영 · 개발 |
 | [handoff-macos-tester-overlay.md](handoff-macos-tester-overlay.md) | macOS 최상위 반투명 컨트롤러 테스터 오버레이 HUD 기능 스펙·구현 핸드오프 | 개발자 |
 | [tasks/macos-pro-paywall.md](tasks/macos-pro-paywall.md) | macOS 1.1 StoreKit 2 Pro 권한·페이월·오버레이 잠금 작업 지시 | 개발자 · 에이전트 |
@@ -88,4 +91,4 @@
 
 ---
 
-*기준 브랜치: `Feature/charcoal-mint-ui` · 최종 갱신: 2026-12-05*
+*기준 브랜치: `develop` · 최종 갱신: 2026-12-23*
