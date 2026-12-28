@@ -108,14 +108,15 @@ GCController 알림 (.GCControllerDidConnect / DidDisconnect)
 
 ## 결정 #5 — 모듈 구조: 단일 .xcodeproj + 로컬 패키지 `ControllerKit`
 
-**결정**: Tuist 미사용. 하나의 `Controllers.xcodeproj`에 4개 타깃을 두고, 앱·위젯·macOS가 공유하는 GameController 코드는 로컬 SPM 패키지 `ControllerKit`으로 분리한다.
+**결정**: Tuist 미사용. 하나의 `Controllers.xcodeproj`에 5개 타깃을 두고, 앱·위젯·macOS가 공유하는 GameController 코드는 로컬 SPM 패키지 `ControllerKit`으로 분리한다.
 
 | 타깃 / 패키지 | 설명 | 배포 타깃 |
 |---|---|---|
 | `Controllers` | iOS 메인 앱 | iOS 15.0 |
 | `ControllersWidgetExtension` | 홈 화면 위젯 + Live Activity | iOS 15.0 |
-| `Controllers-macOS` | macOS 앱 (템플릿 상태) | macOS 14.1 |
+| `Controllers-macOS` | macOS 메뉴 막대 앱(배터리·테스터·오버레이 HUD·StoreKit 2 Pro) | macOS 14.1 |
 | `ControllersTests` | 단위 테스트 (IAP) | iOS 16.4 |
+| `ControllersUITests` | 화면 UI 테스트 | iOS 15.0 |
 | `ControllerKit` (로컬 SPM) | `GameControllerManager`, `ControllerInput` | iOS 14.0 / macOS 14.1 |
 
 **근거**:
@@ -126,7 +127,7 @@ GCController 알림 (.GCControllerDidConnect / DidDisconnect)
 - 패키지 밖에서 쓰는 API는 `public` 선언 필요
 - 앱 전용 코드(IAP, Live Activity)는 여전히 앱 타깃에 있어 macOS와 공유되지 않음
 
-**외부 의존성**: SwiftyStoreKit 0.16.4 (SPM, 결정 #7).
+**외부 의존성**: SwiftyStoreKit 0.16.4(결정 #7), Google Mobile Ads 13.x·UMP 3.x(결정 #12). 모두 SPM이며 iOS 앱 타깃만 쓴다.
 
 ---
 
@@ -166,7 +167,7 @@ GCController 알림 (.GCControllerDidConnect / DidDisconnect)
 | 구독 화면 가격 | `StoreKitManager.displayPrices()` — `Product.displayPrice` (현지 통화) |
 | 상품 ID | `StoreKitManager` — `ProductIDs.plist` 로드 |
 
-**상품 ID**: `pro.lifetime`, `weekly`, `monthly.10percent`, `yearly.25percent` — [ProductIDs.plist](Controllers/Controllers/Supporting%20Files/ProductIDs.plist)
+**상품 ID**: `pro.lifetime`, `pro.ios.lifetime`, `pro.mac.lifetime`, `weekly`, `monthly.10percent`, `yearly.25percent` — [ProductIDs.plist](Controllers/Controllers/Supporting%20Files/ProductIDs.plist)
 
 **근거**:
 - 도입 당시 iOS 14 배포 타깃 → StoreKit 2(iOS 15+) 사용 불가. 1.1.0에서 iOS 15로 올라가 이 제약은 해소됨
@@ -350,13 +351,11 @@ iOS 구매 화면에서 비소모성 평생 이용권 하나를 판매한다. �
 
 다음 항목은 의사결정이 보류되었거나 미해결 상태입니다. 작업이 시작될 때 신규 "결정 #N"으로 승격하세요.
 
-- **macOS 타깃 분기 전략**: ControllerKit 공유까지는 완료. 앱 레이어는 `Feature/macOSTarget`에서 진행 중이며 develop에는 템플릿만 있음
 - **AccessorySetupKit 도입 여부**: 결정 #9 참조
 - **구매까지 StoreKit 2로 통합 + SwiftyStoreKit 제거**: 결정 #7 — 구독 판정·복원·가격 표시는 전환 완료, 구매만 남음
-- **영수증 검증**: 현재 없음. 클라이언트 단독 vs 서버 사이드 결정 필요
 - **기존 단위 테스트 scheme 미등록**: `Controllers`의 기존 `ControllersTests`는 여전히 미등록. 새 화면 검증은 별도 `Controllers-UI` scheme의 `ControllersUITests`로 실행한다. CI test 단계는 별도 연결이 필요하다.
 - **오타**: `TabType.controlelr`, `getControlelrInfo()` — 별도 리팩토링 작업
 
 ---
 
-*기준: `develop` + PR #15 + `Feature/charge-alert-enhancements` 작업 트리 · 최종 갱신: 2026-10-04*
+*기준 브랜치: `develop` · 최종 갱신: 2026-12-29*
