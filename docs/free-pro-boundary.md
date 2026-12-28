@@ -26,9 +26,9 @@
 
 ### 2.1 macOS (`Controllers-macOS`)
 
-> macOS 1.0은 StoreKit 없이 전체 무료로 2026-12-08 출시됨. **macOS 1.1+**부터 StoreKit 2 기반 유니버설 Pro를 연동해 오버레이 HUD를 유료화한다.
+> macOS 1.0은 StoreKit 없이 전체 무료로 2026-12-08 출시됐다. 2026-12-22에 출시한 **macOS 1.1**부터 StoreKit 2 기반 Pro로 오버레이 HUD를 유료화했다.
 
-| 기능 | macOS 1.0 (라이브) | macOS 1.1+ (목표) | 비고 |
+| 기능 | macOS 1.0 | macOS 1.1 (라이브) 이후 | 비고 |
 |---|---|---|---|
 | 메뉴 막대 실시간 배터리 `%` & 아이콘 | Free | **Free** | 핵심 획득·상주 훅 |
 | 연결 · 저전력(10/20/30/50%) · 연결 해제 우측 상단 알림 | Free | **Free** | 1.0 기제공 기능 유지 |
@@ -43,7 +43,7 @@
 
 ### 2.2 iOS / iPadOS (`Controllers`)
 
-| 기능 | iOS 1.4.1 (현재) | iOS 1.5+ (목표) | 비고 |
+| 기능 | iOS 1.4.1 | iOS 1.5.0 (라이브) 이후 | 비고 |
 |---|---|---|---|
 | 실시간 컨트롤러 배터리 · 충전 상태 확인 | Free | **Free** | DualSense 공식, Xbox 확장 예정 |
 | 홈 화면 / 잠금 화면 위젯 (`ControllersWidgetExtension`) | Free | **Free** | 습관·리텐션 담당 |
@@ -51,7 +51,7 @@
 | 기본 점검 체크리스트 & 공유 카드 이미지("Checked with Ah Charge!") | 예정 | **Free** | 중고거래·커뮤니티 바이럴 |
 | 백그라운드 저전력 알림 (`BGAppRefreshTask`, 기준값 10/20/30/50%) | **Pro** (또는 3시간 광고권) | **Pro** (`pro.ios.lifetime` 또는 `pro.lifetime`) | `PremiumAccess.isActive` 게이트 (`AppDelegate`) |
 | Live Activity / Dynamic Island (`LiveActivityManager`) | **Pro** (또는 3시간 광고권) | **Pro** | `PremiumAccess.isActive` 게이트 |
-| 보상형 광고 3시간 Pro 이용권 (`pro_pass_rewarded`) | Free 선택 옵션 | 리포트 1회권 Pivot 또는 제거 검토 | `bm-strategy-2026-12.md` §3.4 기준 |
+| 보상형 광고 3시간 Pro 이용권 (`pro_pass_rewarded`) | Free 선택 옵션 | 유지 중(3시간). 리포트 1회권 Pivot 또는 제거 검토 | `bm-strategy-2026-12.md` §3.4 기준 |
 | 정밀 점검(스틱 오차·원형도·데드존·트리거 곡선·DualSense 진동/라이트바) | 예정 | **Pro** | Phase 2 확장 후보 |
 | 상세 리포트 내보내기(이미지/PDF) & 측정 기록 보관 | 예정 | **Pro** | Phase 2 확장 후보 |
 
@@ -79,13 +79,15 @@
 
 ## 4. 상품 구성과 가격 (3-SKU 번들 앵커링)
 
-### 4.1 확정 구조 (2026-12-08)
+### 4.1 확정 구조 (2026-12-08, 상태는 2026-12-29 ASC 조회)
+
+`pro.lifetime`의 표 가격은 **목표가**다. 실제 판매가는 ASC 상태 칸을 본다.
 
 | 상품 ID | 이름 | 여는 범위 | 미국 | 한국 | 판매 화면 | ASC 상태 |
 |---|---|---|---:|---:|---|---|
-| `pro.ios.lifetime` | iPhone · iPad Pro (평생) | iOS · iPadOS | $4.99 | ₩5,500 | iOS 페이월 | 등록됨(Apple ID `6844487153`), 제출 준비 중: iOS 1.5.0과 함께 심사 |
-| `pro.mac.lifetime` | Mac용 Pro (평생) | macOS | $4.99 | ₩5,500 | macOS 페이월 | 등록됨(Apple ID `6844487337`), 제출 준비 중: macOS 1.1과 함께 심사 |
-| `pro.lifetime` | 전체 기기 Pro (iPhone · iPad · Mac, 평생) | iOS · iPadOS · macOS | **$6.99** | **₩8,800** | iOS·macOS 페이월(추천 배지) | 승인됨, 현재 $4.99 / ₩5,500 |
+| `pro.ios.lifetime` | iPhone · iPad Pro (평생) | iOS · iPadOS | $4.99 | ₩5,500 | iOS 페이월 | 승인됨(Apple ID `6844487153`), iOS 1.5.0부터 판매 |
+| `pro.mac.lifetime` | Mac용 Pro (평생) | macOS | $4.99 | ₩5,500 | macOS 페이월 | 승인됨(Apple ID `6844487337`), macOS 1.1부터 판매 |
+| `pro.lifetime` | 전체 기기 Pro (iPhone · iPad · Mac, 평생) | iOS · iPadOS · macOS | **$6.99** | **₩8,800** | iOS·macOS 페이월(추천 배지) | 승인됨, 현재 $4.99 / ₩5,500(목표가로 인상 전) |
 
 - 개별 합계 $9.98 대비 번들 $6.99(약 30% 할인)로 보이게 해, 가격 인상이 아니라 번들 혜택으로 읽히게 한다.
 - 각 페이월은 **2개 카드**만 보여 준다: iOS는 `pro.ios.lifetime` + `pro.lifetime`, macOS는 `pro.mac.lifetime` + `pro.lifetime`. 번들 카드에 추천 배지와 "개별 구매 시 합계" 대비 할인 문구를 둔다. 할인율·합계는 두 상품의 `Product.price`로 계산하고 하드코딩하지 않는다.
@@ -143,10 +145,10 @@ macOS 1.1에서 오버레이를 Pro 기능으로 묶기 위해 필요한 작업 
   - `store.isProActive == true`면 기존과 동일하게 즉시 오버레이 ON/OFF 및 투명도·크기·클릭 투과 제어
 - [x] **오버레이 복원 가드 (`MacOverlayManager.restoreIfNeeded()`)**:
   - 앱 실행 시 StoreKit 2 권한 확인 후 `isProActive == true`일 때만 이전 오버레이 상태를 자동 복원
-- [ ] **심사 전 검증**:
+- [x] **심사 전 검증** (Sandbox 실기기 테스트 통과, macOS 1.1 출시):
   - Xcode StoreKit Configuration(`.storekit`) + Apple Sandbox 계정으로 구매/복원/재실행 유지 검증
   - `python3 scripts/release_preflight_macos.py --local` 및 `python3 scripts/release_preflight.py --local` 통과
 
 ---
 
-*기준 브랜치: `Feature/macos-tester-overlay` · 최종 갱신: 2026-12-08*
+*기준 브랜치: `develop` · 최종 갱신: 2026-12-29*
