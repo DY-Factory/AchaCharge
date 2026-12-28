@@ -68,7 +68,7 @@ final class ControllersTests: XCTestCase {
         do {
             let data = try Data(contentsOf: url)
             let catalog = try PropertyListDecoder().decode(ProductIdentifiers.self, from: data)
-            return .success(catalog.all)
+            return .success(catalog.iosEntitlements)
         } catch let error as NSError {
             return .failure(error)
         }

@@ -18,6 +18,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         registBackgroundTask()
         StoreKitManager.shared.observeTransactionUpdates()
+        // 결제 화면 카드 구성(원격 JSON)은 다음에 여는 결제 화면부터 반영된다.
+        Task { await StoreKitManager.shared.paywallConfig.refresh() }
         SwiftyStoreKit.completeTransactions(atomically: true) { purchases in
             for purchase in purchases {
                 switch purchase.transaction.transactionState {

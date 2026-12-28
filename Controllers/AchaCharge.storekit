@@ -10,12 +10,10 @@
     ]
   },
   "identifier" : "58D51462",
-  "nonRenewingSubscriptions" : [
-
-  ],
+  "nonRenewingSubscriptions" : [],
   "products" : [
     {
-      "displayPrice" : "4.99",
+      "displayPrice" : "6.99",
       "familyShareable" : false,
       "internalID" : "3287A2F1",
       "localizations" : [
@@ -68,6 +66,46 @@
       "productID" : "pro.lifetime",
       "referenceName" : "AchaCharge Pro Lifetime",
       "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : false,
+      "internalID" : "3287A2F2",
+      "localizations" : [
+        {
+          "description" : "Lifetime Pro on iPhone and iPad",
+          "displayName" : "iPhone & iPad Pro",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "iPhone · iPad 평생 Pro",
+          "displayName" : "iPhone · iPad Pro",
+          "locale" : "ko"
+        }
+      ],
+      "productID" : "pro.ios.lifetime",
+      "referenceName" : "AchaCharge iPhone iPad Pro Lifetime",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : false,
+      "internalID" : "3287A2F3",
+      "localizations" : [
+        {
+          "description" : "Lifetime Pro on Mac",
+          "displayName" : "Pro for Mac",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "Mac 평생 Pro",
+          "displayName" : "Mac용 Pro",
+          "locale" : "ko"
+        }
+      ],
+      "productID" : "pro.mac.lifetime",
+      "referenceName" : "AchaCharge Mac Pro Lifetime",
+      "type" : "NonConsumable"
     }
   ],
   "settings" : {
@@ -78,18 +116,14 @@
     "_developerTeamID" : "FL4QTRRKMD",
     "_disableDialogs" : false,
     "_failTransactionsEnabled" : false,
-    "_lastSynchronizedDate" : 812752431.95089698,
+    "_lastSynchronizedDate" : 812752431.950897,
     "_locale" : "en_US",
     "_renewalBillingIssuesEnabled" : false,
     "_storefront" : "USA",
-    "_storeKitErrors" : [
-
-    ],
+    "_storeKitErrors" : [],
     "_timeRate" : 0
   },
-  "subscriptionBundleGroups" : [
-
-  ],
+  "subscriptionBundleGroups" : [],
   "subscriptionGroups" : [
     {
       "id" : "21395338",
@@ -108,9 +142,7 @@
       "name" : "아차 충전 ! 프리미엄 - 스탠다드",
       "subscriptions" : [
         {
-          "adHocOffers" : [
-
-          ],
+          "adHocOffers" : [],
           "billingPlans" : [
             {
               "billingPlanType" : "BILLED_UPFRONT",
@@ -120,16 +152,12 @@
               "isEnabled" : true
             }
           ],
-          "codeOffers" : [
-
-          ],
+          "codeOffers" : [],
           "displayPrice" : "29.99",
           "familyShareable" : false,
           "groupNumber" : 3,
           "internalID" : "6468592754",
-          "introductoryOffers" : [
-
-          ],
+          "introductoryOffers" : [],
           "localizations" : [
             {
               "description" : "이제는 충전 까먹지 마세요!",
@@ -142,14 +170,10 @@
           "referenceName" : "아차 충전 ! 프리미엄 스탠다드 - 연간 구독",
           "subscriptionGroupID" : "21395338",
           "type" : "RecurringSubscription",
-          "winbackOffers" : [
-
-          ]
+          "winbackOffers" : []
         },
         {
-          "adHocOffers" : [
-
-          ],
+          "adHocOffers" : [],
           "billingPlans" : [
             {
               "billingPlanType" : "BILLED_UPFRONT",
@@ -159,16 +183,12 @@
               "isEnabled" : true
             }
           ],
-          "codeOffers" : [
-
-          ],
+          "codeOffers" : [],
           "displayPrice" : "2.99",
           "familyShareable" : false,
           "groupNumber" : 4,
           "internalID" : "6468592649",
-          "introductoryOffers" : [
-
-          ],
+          "introductoryOffers" : [],
           "localizations" : [
             {
               "description" : "이제는 충전 까먹지 마세요!",
@@ -181,14 +201,10 @@
           "referenceName" : "아차 충전 ! 프리미엄 스탠다드 - 월간 구독",
           "subscriptionGroupID" : "21395338",
           "type" : "RecurringSubscription",
-          "winbackOffers" : [
-
-          ]
+          "winbackOffers" : []
         },
         {
-          "adHocOffers" : [
-
-          ],
+          "adHocOffers" : [],
           "billingPlans" : [
             {
               "billingPlanType" : "BILLED_UPFRONT",
@@ -198,16 +214,12 @@
               "isEnabled" : true
             }
           ],
-          "codeOffers" : [
-
-          ],
+          "codeOffers" : [],
           "displayPrice" : "0.99",
           "familyShareable" : false,
           "groupNumber" : 5,
           "internalID" : "6468592558",
-          "introductoryOffers" : [
-
-          ],
+          "introductoryOffers" : [],
           "localizations" : [
             {
               "description" : "이제는 충전 까먹지 마세요!",
@@ -220,16 +232,12 @@
           "referenceName" : "아차 충전 ! 프리미엄 스탠다드 - 주간 구독",
           "subscriptionGroupID" : "21395338",
           "type" : "RecurringSubscription",
-          "winbackOffers" : [
-
-          ]
+          "winbackOffers" : []
         }
       ]
     }
   ],
-  "subscriptionSuiteGroups" : [
-
-  ],
+  "subscriptionSuiteGroups" : [],
   "version" : {
     "major" : 6,
     "minor" : 3

@@ -142,7 +142,7 @@ swift test --package-path Controllers/ControllerKit
 - 시뮬레이터에서 App Group 공유 확인 시 `CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES` 필요. 위젯 → 앱 통신/푸시 발송 재도입 금지.
 
 ### IAP · 광고 · 평가 요청
-- **IAP**: 구매는 SwiftyStoreKit(SK1), 평생 구매·기존 구독 판정, 복원·현지 가격은 StoreKit 2([StoreKitManager.swift](Controllers/Controllers/Sources/Models/StoreKitManager.swift)). 상품 ID 하드코딩 금지(`ProductIDs.plist` 사용), 가격 하드코딩 금지(`Product.displayPrice` 사용). 유료 권한 판정은 반드시 **`PremiumAccess.isActive`** 사용.
+- **IAP**: 구매는 SwiftyStoreKit(SK1), 평생 구매·기존 구독 판정, 복원·현지 가격은 StoreKit 2([StoreKitManager.swift](Controllers/Controllers/Sources/Models/StoreKitManager.swift)). 상품 ID 하드코딩 금지(`ProductIDs.plist` 사용), 가격 하드코딩 금지(`Product.displayPrice` 사용). 유료 권한 판정은 반드시 **`PremiumAccess.isActive`** 사용. 상품이 여는 기기 범위는 ID 규칙(`pro.all.*`/`pro.ios.*`/`pro.mac.*`, `ProductScope`)으로 정하고, 결제 화면 카드 구성은 `PaywallConfig.json`(원격 `https://dy-solution.kr/config/achacharge/paywall.json`)을 따른다 ([docs/free-pro-boundary.md](docs/free-pro-boundary.md) §4.4).
 - **광고 (AdMob)**: `!PremiumAccess.isActive` 사용자에게만 노출.
   - 시작 시 알림 권한 응답과 StoreKit 권한 갱신 후 Pro 소개를 허용한다. 앱 오프닝 광고는 1.3.0에서 제거했다.
   - 사용자가 보상형 광고 버튼을 누르면 UMP 동의 → ATT → SDK 시작 → 광고 로드 순으로 진행한다.

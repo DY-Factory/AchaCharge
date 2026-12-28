@@ -3,6 +3,8 @@ import GameController
 import ControllerKit
 
 final class MacTesterModel: ObservableObject {
+    static let shared = MacTesterModel()
+
     @Published var isConnected: Bool = false
     @Published var batteryLevel: Float = 0.0
     @Published var vendorName: String = ""
@@ -38,30 +40,52 @@ final class MacTesterModel: ObservableObject {
     @Published var buttonHome: Bool = false
 
     private let manager = GameControllerManager.shared
+    private let connectsToManager: Bool
+    private var activeConsumers: Int = 0
 
-    init() {
+    init(connectsToManager: Bool = true) {
+        self.connectsToManager = connectsToManager
+        guard connectsToManager else { return }
         GCController.shouldMonitorBackgroundEvents = true
         manager.addDelegate(self)
         manager.inputDelegate = self
-        startListening()
+        syncConnectedControllerState()
     }
 
     func startListening() {
+        guard connectsToManager else { return }
+        activeConsumers += 1
+        GCController.shouldMonitorBackgroundEvents = true
         manager.allowsSystemGestures = false
         manager.inputDelegate = self
         manager.setupControllerInputHandlers()
-        if manager.getControlelrInfo() != nil {
-            didConnectedController()
-        }
+        syncConnectedControllerState()
     }
 
     func stopListening() {
-        manager.allowsSystemGestures = true
+        guard connectsToManager else { return }
+        activeConsumers = max(0, activeConsumers - 1)
+        if activeConsumers == 0 {
+            manager.allowsSystemGestures = true
+        }
+    }
+
+    private func syncConnectedControllerState() {
+        if let controller = manager.getControlelrInfo() {
+            isConnected = true
+            vendorName = controller.vendorName
+            batteryLevel = controller.batteryLevel
+            hasBatteryInfo = !(controller.batteryState == .unknown && controller.batteryLevel == 0)
+            layout = controller.layout
+        } else {
+            isConnected = false
+            resetAllButtonStates()
+        }
     }
 
     #if DEBUG
     static func snapshotMock(xbox: Bool) -> MacTesterModel {
-        let m = MacTesterModel()
+        let m = MacTesterModel(connectsToManager: false)
         m.isConnected = true
         m.vendorName = xbox ? "Xbox Wireless Controller" : "DualSense Wireless Controller"
         m.batteryLevel = 0.72
@@ -193,11 +217,11 @@ extension MacTesterModel: ControllerInputDelegate {
 }
 
 struct MacTesterView: View {
-    @StateObject private var model: MacTesterModel
+    @ObservedObject private var model: MacTesterModel
     private let isSnapshot: Bool
 
     init(model: MacTesterModel? = nil) {
-        _model = StateObject(wrappedValue: model ?? MacTesterModel())
+        self._model = ObservedObject(wrappedValue: model ?? .shared)
         self.isSnapshot = model != nil
     }
 
@@ -215,7 +239,7 @@ struct MacTesterView: View {
             let extent = min((size.height - origin.y) / scale, TesterLayout.hintY + 24)
 
             ZStack(alignment: .topLeading) {
-                diagram(scale: scale, extent: extent)
+                MacControllerDiagramView(model: model, scale: scale, extent: extent)
                     .frame(width: TesterLayout.width * scale, height: extent * scale, alignment: .topLeading)
                     .offset(x: origin.x, y: origin.y)
 
@@ -326,10 +350,17 @@ struct MacTesterView: View {
                 .foregroundColor(abs(y) > 0.05 ? AppTheme.mint : .white.opacity(0.85))
         }
     }
+}
 
-    private func diagram(scale s: CGFloat, extent: CGFloat) -> some View {
+struct MacControllerDiagramView: View {
+    @ObservedObject var model: MacTesterModel
+    let scale: CGFloat
+    let extent: CGFloat
+
+    var body: some View {
+        let s = scale
         let xbox = model.layout == .xbox
-        return ZStack(alignment: .topLeading) {
+        ZStack(alignment: .topLeading) {
             MacTesterBody(layout: model.layout, extent: extent)
                 .frame(width: TesterLayout.width * s, height: extent * s)
             TriggerButtonView(label: xbox ? "LT" : "L2", value: model.triggerL2, scale: s)

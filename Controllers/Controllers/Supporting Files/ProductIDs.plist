@@ -4,6 +4,10 @@
 <dict>
 	<key>lifetime</key>
 	<string>pro.lifetime</string>
+	<key>iosLifetime</key>
+	<string>pro.ios.lifetime</string>
+	<key>macLifetime</key>
+	<string>pro.mac.lifetime</string>
 	<key>subscriptions</key>
 	<array>
 		<string>yearly.25percent</string>

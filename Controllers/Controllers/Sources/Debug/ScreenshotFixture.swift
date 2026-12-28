@@ -7,7 +7,7 @@
 //
 //  xcrun simctl launch <UDID> com.arex.achaCharge -ACScreenshot YES \
 //      -ACMockBattery 0.42 -ACMockCharging YES -ACMockVendor "DualSense Wireless Controller" \
-//      -ACTab controller|tester|setting -ACPaywall YES
+//      -ACTab controller|tester|setting -ACPaywall YES -ACMockPrices both|same|bundle|store
 //
 
 #if DEBUG
@@ -46,6 +46,25 @@ enum ScreenshotFixture {
     /// 켜져 있으면 실행하자마자 구매 화면을 띄운다.
     static var showsPaywall: Bool {
         isEnabled && arguments.bool(forKey: "ACPaywall")
+    }
+
+    /// 스크린샷 모드의 구매 화면 가격. 스킴에 StoreKit 구성이 없어도 카드 구성을 볼 수 있게 하는 가짜 값이다.
+    /// `-ACMockPrices bundle` 은 전용 상품이 아직 없는 상태, `store` 는 실제 StoreKit 조회다.
+    static func mockPrices(iosID: String, bundleID: String) -> [String: ProductPrice]? {
+        let mode = arguments.string(forKey: "ACMockPrices") ?? "both"
+        guard isEnabled, mode != "store" else { return nil }
+        let isKorean = Locale.preferredLanguages.first?.hasPrefix("ko") == true
+        // `same` 은 번들 가격 인상 전(번들 = 전용가) 상태다. 상품 심사용 스크린샷에 쓴다.
+        var prices = mode == "same"
+            ? [bundleID: isKorean ? ProductPrice(displayPrice: "₩5,500", price: 5500)
+                                  : ProductPrice(displayPrice: "$4.99", price: Decimal(499) / 100)]
+            : [bundleID: isKorean ? ProductPrice(displayPrice: "₩8,800", price: 8800)
+                                  : ProductPrice(displayPrice: "$6.99", price: Decimal(699) / 100)]
+        if mode != "bundle" {
+            prices[iosID] = isKorean ? ProductPrice(displayPrice: "₩5,500", price: 5500)
+                                     : ProductPrice(displayPrice: "$4.99", price: Decimal(499) / 100)
+        }
+        return prices
     }
 
     /// 켜져 있으면 Live Activity가 활성(On)인 상태로 표시한다.
