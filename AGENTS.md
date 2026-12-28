@@ -12,6 +12,14 @@
 5. **실제 광고 단위를 클릭하지 않는다.** DEBUG 빌드는 Google 테스트 광고 단위를 쓴다.
 6. **비밀번호·토큰·키 내용을 저장소에 적지 않는다.**
 
+## 맡은 권한
+
+사용자는 이 앱의 일을 에이전트에게 맡겼다(2026-12-29). 스스로 정하고 끝까지 진행한 뒤 결과를 보고한다. 되묻느라 멈추지 않는다.
+
+- **맡은 일**: 기획, 구현, 문서, PR 생성, CI 통과 후 `develop` 머지, 브랜치 정리, 출시와 심사 제출([docs/release.md](docs/release.md)의 검증을 모두 통과했을 때), 마케팅 기획과 원고·이미지·영상 제작([docs/marketing.md](docs/marketing.md)).
+- **사용자에게 묻는 일**: 판매 가격 변경, 돈이 드는 결제, 되돌릴 수 없는 삭제(앱·상품·사용자 데이터), 약관·개인정보 고지처럼 법적 책임이 생기는 공개 문구.
+- **사용자만 할 수 있는 일**: 본인 계정 로그인·이중 인증·Touch ID, 콘텐츠 데스크의 승인과 게시.
+
 ## 프로젝트
 
 무선 게임 컨트롤러의 배터리 잔량을 알려 주고 버튼·스틱·트리거 입력을 점검하는 앱. 표시명은 ko `아차 충전 !` / en `Ah Charge!` / ja `忘れないで！`.
@@ -33,6 +41,7 @@
 | 출시, 심사 제출, 태그 | [docs/release.md](docs/release.md) |
 | 구매·복원·환불 실기기 테스트 | [docs/sandbox-testing.md](docs/sandbox-testing.md) |
 | 무료/Pro 경계, 상품, 가격, 결제 화면 카드 | [docs/free-pro-boundary.md](docs/free-pro-boundary.md) (정본) |
+| 블로그·인스타그램·영상 등 마케팅 | [docs/marketing.md](docs/marketing.md) |
 | 구조를 바꾸거나 이유를 확인 | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | 화면·색상 작업 | [DESIGN.md](DESIGN.md) |
 | 그 밖의 문서 찾기, 문서 쓰기 | [docs/index.md](docs/index.md) |
@@ -119,6 +128,7 @@ python3 scripts/release_preflight_macos.py --local
 ## 브랜치와 커밋
 
 - `develop`이 통합 브랜치이자 기본 브랜치다. `Feature/*`, `fix/*`, `docs/*`에서 `develop`으로 PR을 연다.
+- PR이 머지되면 작업 브랜치를 **로컬과 원격에서 모두** 지운다(`gh pr merge --merge --delete-branch`). 끝 커밋이 `develop`에 들어갔는지 먼저 확인하고, `main`·`develop`·`release`와 열린 PR의 브랜치는 지우지 않는다.
 - 소문자 `feature/`는 쓰지 않는다(macOS 파일시스템이 대소문자를 구분하지 않아 ref가 깨진다). Orca가 소문자로 만들면 `Feature/`로 바꾼다.
 - 커밋 메시지에 플랫폼 스코프를 적는다: `feat(iOS):`, `feat(macOS):`, `fix(ControllerKit):`.
 - iOS(앱+위젯)와 macOS의 `MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`은 따로 관리한다.
