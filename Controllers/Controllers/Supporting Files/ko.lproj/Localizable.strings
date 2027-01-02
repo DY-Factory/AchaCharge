@@ -84,6 +84,11 @@
 "Tester Hint" = "버튼을 누르면 입력이 표시돼요";
 "Touchpad" = "터치패드";
 "Rate App" = "앱 평가하기";
+"Contact Us" = "문의하기";
+"Contact Mail Prompt" = "어떤 문제가 있었는지 적어 주세요.";
+"Contact Mail Diagnostics" = "아래 정보는 원인을 찾는 데 쓰여요. 원하지 않으면 지워도 돼요.";
+"Contact Mail Unavailable" = "메일 앱을 열 수 없어요. 이 주소로 메일을 보내 주세요.";
+"Copy Email" = "주소 복사";
 "Lifetime Pro" = "Pro 평생 이용권";
 "One-Time Purchase Forever" = "한 번 구매하면 평생 사용할 수 있어요.";
 "Pro Benefits" = "배터리가 10%, 20%, 30%, 50% 중 선택한 잔량에 도달하면 알려 드려요. 잠금 화면과 Dynamic Island에서도 실시간 현황으로 잔량을 확인하세요.";

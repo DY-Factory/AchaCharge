@@ -48,6 +48,27 @@ final class AppearanceTests: XCTestCase {
         app.terminate()
     }
 
+    /// 시뮬레이터에는 메일 앱이 없어 주소 안내가 떠야 한다.
+    func testContactShowsAddressWithoutMailApp() {
+        let app = launch(tab: "setting")
+        let contact = app.buttons["settings.contact"]
+        XCTAssertTrue(contact.waitForExistence(timeout: 10))
+        for _ in 0..<5 {
+            if contact.isHittable { break }
+            app.swipeUp()
+        }
+        contact.tap()
+        let alert = app.alerts["contact@dy-solution.kr"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(alert.buttons["Copy Address"].exists)
+        alert.buttons["Copy Address"].tap()
+        XCTAssertFalse(alert.exists)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.lifetime = .keepAlways
+        add(shot)
+        app.terminate()
+    }
+
     func testThresholdSyncBetweenSettingsAndController() {
         let app = launch(tab: "controller", battery: "0.72")
         XCTAssertTrue(app.buttons["controller.threshold"].waitForExistence(timeout: 10))

@@ -72,7 +72,11 @@ struct ControllerView: View {
         } message: {
             Text(liveActivityAlertMessage ?? "")
         }
-        .onReceive(timer) { now = $0 }
+        .onReceive(timer) {
+            now = $0
+            // 화면을 켜 둔 동안에도 잔량이 바뀌도록 다시 읽는다.
+            if model.isConnected { model.updateControllerInfo() }
+        }
         .onReceive(NotificationCenter.default.publisher(for: .proPassGranted)) { _ in
             now = Date()
             liveActivity.refreshStatus()

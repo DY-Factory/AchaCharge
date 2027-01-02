@@ -65,6 +65,11 @@
 "Tester Hint" = "Drücke eine Taste, um die Eingabe zu sehen";
 "Touchpad" = "Touchpad";
 "Rate App" = "App bewerten";
+"Contact Us" = "Kontakt";
+"Contact Mail Prompt" = "Bitte beschreibe, was nicht funktioniert hat.";
+"Contact Mail Diagnostics" = "Die Angaben unten helfen uns, die Ursache zu finden. Du kannst sie löschen.";
+"Contact Mail Unavailable" = "Es konnte keine Mail-App geöffnet werden. Bitte schreib uns an diese Adresse.";
+"Copy Email" = "Adresse kopieren";
 "Lifetime Pro" = "Pro auf Lebenszeit";
 "One-Time Purchase Forever" = "Einmal kaufen und dauerhaft nutzen.";
 "Pro Benefits" = "Wähle eine Akkuwarnung bei 10 %, 20 %, 30 % oder 50 %. Mit Live-Aktivitäten siehst du den Akkustand deines Controllers auf dem Sperrbildschirm und in der Dynamic Island.";
