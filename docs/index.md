@@ -16,6 +16,7 @@
 | [../README.md](../README.md) | 외부용 앱 소개, 지원 기기 | 외부 방문자 |
 | [../reports/](../reports/) | 시장·수요·지표·BM 분석 리포트, [출시 이력](../reports/release-history.md), [지표·이슈 기록](../reports/metrics-history.md) | 기획 · 운영 · 개발 |
 | [../reports/experiment-log.md](../reports/experiment-log.md) | 실험별 관찰 결과, 판단 근거와 다음 가설 | 기획 · 운영 · 개발 |
+| [Mac 1.1 첫 주 성적표](../reports/mac-1.1-first-week-2027-01-02.md) | 실험 001의 첫 주 결과, iOS Pro 판매와 평점 | 기획 · 운영 |
 | [Mac 1.1 6일 기록](../reports/mac-1.1-2026-12-29.md) | 실험 001의 Mac 다운로드와 구매 기기 확인 | 기획 · 운영 |
 
 ### `docs/` 디렉토리 (보조)
@@ -30,6 +31,7 @@
 | [sandbox-testing.md](sandbox-testing.md) | 구매·복원·환불 실기기 테스트 절차 | 개발자 · 에이전트 |
 | [free-pro-boundary.md](free-pro-boundary.md) | iOS·macOS·Android 무료/유료(Pro) 기능 경계, 오버레이 유료화 방식, 3-SKU 상품·가격 정책 | 기획 · 운영 · 개발 |
 | [handoff-macos-tester-overlay.md](handoff-macos-tester-overlay.md) | macOS 최상위 반투명 컨트롤러 테스터 오버레이 HUD 기능 스펙·구현 핸드오프 | 개발자 |
+| [tasks/macos-1.1-first-week.md](tasks/macos-1.1-first-week.md) | 실험 001의 Mac 첫 주 다운로드·Pro 구매 확인 작업 지시 | 에이전트 |
 | [tasks/macos-pro-paywall.md](tasks/macos-pro-paywall.md) | macOS 1.1 StoreKit 2 Pro 권한·페이월·오버레이 잠금 작업 지시 | 개발자 · 에이전트 |
 | [tasks/ios-pro-two-tier-paywall.md](tasks/ios-pro-two-tier-paywall.md) | iOS 1.5 `pro.ios.lifetime` 권한·2-카드 페이월 작업 지시 | 개발자 · 에이전트 |
 | [store-listing.md](store-listing.md) | App Store 등록 정보 현지화 초안 (로케일별 이름·부제·키워드·설명, 영어 스크린샷 문구) | 운영자 |
