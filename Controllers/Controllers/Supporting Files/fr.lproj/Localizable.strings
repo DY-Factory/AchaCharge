@@ -65,6 +65,11 @@
 "Tester Hint" = "Appuyez sur un bouton pour voir son entrée";
 "Touchpad" = "Pavé tactile";
 "Rate App" = "Noter l’app";
+"Contact Us" = "Nous contacter";
+"Contact Mail Prompt" = "Dites-nous ce qui n’a pas fonctionné.";
+"Contact Mail Diagnostics" = "Les informations ci-dessous nous aident à trouver la cause. Vous pouvez les supprimer.";
+"Contact Mail Unavailable" = "Impossible d’ouvrir une app de messagerie. Écrivez-nous à cette adresse.";
+"Copy Email" = "Copier l’adresse";
 "Lifetime Pro" = "Pro à vie";
 "One-Time Purchase Forever" = "Payez une seule fois pour un accès à vie.";
 "Pro Benefits" = "Choisissez un seuil d’alerte de 10 %, 20 %, 30 % ou 50 %. Suivez la batterie de la manette sur l’écran verrouillé et dans la Dynamic Island grâce aux activités en direct.";

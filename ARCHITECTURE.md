@@ -20,6 +20,7 @@
 | 광고 이용권 | AdMob 보상형 광고 → 기기 안에서 시간제 Pro | [RewardedPassManager.swift](Controllers/Controllers/Sources/Models/RewardedPassManager.swift) |
 | Pro 소개 | 첫 컨트롤러 연결 시 평생 구매 또는 보상형 이용권 안내 | [ProPromotionManager.swift](Controllers/Controllers/Sources/Models/ProPromotionManager.swift) |
 | 평가 요청 | 긍정 모먼트 + 날짜 쿨다운 + Pro 팝업 양보, 설정 수동 평가 링크 | [ReviewPromptManager.swift](Controllers/Controllers/Sources/Models/ReviewPromptManager.swift) |
+| 문의 | `mailto:` 초안(앱·OS·기기·컨트롤러·배터리 원래 값), 메일 앱이 없으면 주소 복사. 서버 전송 없음 | [SupportMail.swift](Controllers/Controllers/Sources/Models/SupportMail.swift) |
 
 ---
 

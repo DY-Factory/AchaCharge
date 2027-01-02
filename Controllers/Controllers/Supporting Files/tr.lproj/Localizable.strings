@@ -65,6 +65,11 @@
 "Tester Hint" = "Girdiyi görmek için bir düğmeye basın";
 "Touchpad" = "Dokunmatik yüzey";
 "Rate App" = "Uygulamayı Değerlendir";
+"Contact Us" = "Bize Ulaşın";
+"Contact Mail Prompt" = "Lütfen neyin ters gittiğini yazın.";
+"Contact Mail Diagnostics" = "Aşağıdaki bilgiler nedeni bulmamıza yardımcı olur. İsterseniz silebilirsiniz.";
+"Contact Mail Unavailable" = "E-posta uygulaması açılamadı. Lütfen bu adrese yazın.";
+"Copy Email" = "Adresi Kopyala";
 "Lifetime Pro" = "Ömür Boyu Pro";
 "One-Time Purchase Forever" = "Bir kez ödeyin, ömür boyu kullanın.";
 "Pro Benefits" = "Düşük pil uyarısı için %10, %20, %30 veya %50’yi seçin. Canlı Etkinlikler ile kumandanın pilini Kilitli Ekran’da ve Dynamic Island’da takip edin.";

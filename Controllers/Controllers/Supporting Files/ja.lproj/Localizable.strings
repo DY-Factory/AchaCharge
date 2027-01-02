@@ -84,6 +84,11 @@
 "Tester Hint" = "ボタンを押すと入力が表示されます";
 "Touchpad" = "タッチパッド";
 "Rate App" = "アプリを評価する";
+"Contact Us" = "お問い合わせ";
+"Contact Mail Prompt" = "どのような問題があったかお書きください。";
+"Contact Mail Diagnostics" = "以下の情報は原因の確認に使います。不要な場合は削除してかまいません。";
+"Contact Mail Unavailable" = "メールアプリを開けませんでした。このアドレスにメールをお送りください。";
+"Copy Email" = "アドレスをコピー";
 "Lifetime Pro" = "Pro 永久ライセンス";
 "One-Time Purchase Forever" = "一度の購入でずっと使えます。";
 "Pro Benefits" = "バッテリー残量が10%、20%、30%、50%のうち選んだ値まで減ると通知します。ライブアクティビティで、ロック画面やDynamic Islandからも残量を確認できます。";

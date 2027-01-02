@@ -84,6 +84,11 @@
 "Tester Hint" = "Press a button to see its input";
 "Touchpad" = "Touchpad";
 "Rate App" = "Rate the App";
+"Contact Us" = "Contact Us";
+"Contact Mail Prompt" = "Please tell us what went wrong.";
+"Contact Mail Diagnostics" = "The details below help us find the cause. You can delete them if you like.";
+"Contact Mail Unavailable" = "Couldn’t open a mail app. Please email us at this address.";
+"Copy Email" = "Copy Address";
 "Lifetime Pro" = "Lifetime Pro";
 "One-Time Purchase Forever" = "Pay once for lifetime access.";
 "Pro Benefits" = "Choose a low-battery alert at 10%, 20%, 30%, or 50%. Check your controller’s battery on the Lock Screen or in the Dynamic Island with Live Activities.";

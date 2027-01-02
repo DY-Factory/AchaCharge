@@ -65,6 +65,11 @@
 "Tester Hint" = "Pulsa un botón para ver la entrada";
 "Touchpad" = "Panel táctil";
 "Rate App" = "Valorar la app";
+"Contact Us" = "Contáctanos";
+"Contact Mail Prompt" = "Cuéntanos qué ha fallado.";
+"Contact Mail Diagnostics" = "Los datos de abajo nos ayudan a encontrar la causa. Puedes borrarlos si quieres.";
+"Contact Mail Unavailable" = "No se pudo abrir una app de correo. Escríbenos a esta dirección.";
+"Copy Email" = "Copiar dirección";
 "Lifetime Pro" = "Pro de por vida";
 "One-Time Purchase Forever" = "Un único pago para disfrutar de Pro de por vida.";
 "Pro Benefits" = "Elige un aviso de batería baja al 10 %, 20 %, 30 % o 50 %. Consulta la batería del mando en la pantalla de bloqueo y en la Dynamic Island con las actividades en directo.";

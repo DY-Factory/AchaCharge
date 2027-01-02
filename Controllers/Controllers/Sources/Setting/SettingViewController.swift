@@ -1,6 +1,7 @@
 import UIKit
 import SwiftUI
 import ControllerKit
+import GameController
 
 final class SettingViewController: UIViewController {
     override func viewDidLoad() {
@@ -10,6 +11,7 @@ final class SettingViewController: UIViewController {
             showPro: { [weak self] source in self?.showPro(source: source) },
             restore: { [weak self] in self?.restore() },
             showInfo: { [weak self] in self?.showInfo() },
+            contact: { [weak self] in self?.contact() },
             debugRefund: { [weak self] in self?.debugRefund() }
         )
         let host = UIHostingController(rootView: content)
@@ -54,6 +56,36 @@ final class SettingViewController: UIViewController {
         #endif
     }
 
+    private func contact() {
+        let device = UIDevice.current
+        var model = utsname()
+        uname(&model)
+        let machine = withUnsafeBytes(of: &model.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+        var lines = ["App: \(Bundle.main.versionString) (\(build))", "OS: \(device.systemName) \(device.systemVersion)", "Device: \(machine)"]
+        if let controller = GCController.current ?? GCController.controllers().first {
+            lines.append("Controller: \(controller.vendorName ?? "-") / \(controller.productCategory)")
+            // 표시값이 아니라 시스템이 준 원래 값을 적는다. 100% 고정 같은 문의의 원인을 가르는 값이다.
+            let battery = controller.battery.map { "\($0.batteryLevel), state \($0.batteryState.rawValue)" }
+            lines.append("Battery: \(battery ?? "nil")")
+        } else {
+            lines.append("Controller: none")
+        }
+        let body = "\("Contact Mail Prompt".localized)\n\n\n\n---\n\("Contact Mail Diagnostics".localized)\n" + lines.joined(separator: "\n")
+        guard let url = SupportMail.url(subject: "[\("Controllers".localized)] \("Contact Us".localized)", body: body) else { return }
+        UIApplication.shared.open(url) { [weak self] opened in
+            if !opened { self?.showContactAddress() }
+        }
+    }
+
+    /// 메일 앱이 없으면 주소를 보여 주고 복사할 수 있게 한다.
+    private func showContactAddress() {
+        let alert = UIAlertController(title: SupportMail.address, message: "Contact Mail Unavailable".localized, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Copy Email".localized, style: .default) { _ in UIPasteboard.general.string = SupportMail.address })
+        alert.addAction(UIAlertAction(title: "Ok!".localized, style: .cancel))
+        present(alert, animated: true)
+    }
+
     private func showMessage(_ text: String) {
         let alert = UIAlertController(title: nil, message: text, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Ok!".localized, style: .default))
@@ -72,6 +104,7 @@ private struct SettingsContent: View {
     @State private var analyticsAllowed = ExperimentAnalytics.shared.enabled
     let restore: () -> Void
     let showInfo: () -> Void
+    let contact: () -> Void
     let debugRefund: () -> Void
     @AppStorage(StringKey.BATTERY_NOTIFICATION_THRESHOLD, store: UserDefaults.shared) private var threshold = 20
     @AppStorage(StringKey.CONTROLLER_CONNECTED, store: UserDefaults.shared) private var isConnected = false
@@ -177,6 +210,9 @@ private struct SettingsContent: View {
                     Text("Purchases and Info".localized).font(.title3.bold())
                     VStack(spacing: 0) {
                         settingsRow("restorepurchase".localized, icon: "arrow.clockwise", action: restore).accessibilityIdentifier("settings.restore")
+                        Divider().padding(.leading, 64)
+                        settingsRow("Contact Us".localized, icon: "envelope", action: contact)
+                            .accessibilityIdentifier("settings.contact")
                         Divider().padding(.leading, 64)
                         settingsRow("Rate App".localized, icon: "star", action: { ReviewPromptManager.shared.openWriteReview() })
                             .accessibilityIdentifier("settings.rate")

@@ -65,6 +65,11 @@
 "Tester Hint" = "Pressione um botão para ver a entrada";
 "Touchpad" = "Painel tátil";
 "Rate App" = "Avaliar o app";
+"Contact Us" = "Fale conosco";
+"Contact Mail Prompt" = "Conte o que deu errado.";
+"Contact Mail Diagnostics" = "Os dados abaixo nos ajudam a encontrar a causa. Você pode apagá-los se quiser.";
+"Contact Mail Unavailable" = "Não foi possível abrir um app de e-mail. Escreva para este endereço.";
+"Copy Email" = "Copiar endereço";
 "Lifetime Pro" = "Pro vitalício";
 "One-Time Purchase Forever" = "Pague uma vez e use para sempre.";
 "Pro Benefits" = "Escolha um alerta de bateria fraca em 10%, 20%, 30% ou 50%. Veja a carga do controle na Tela Bloqueada e na Dynamic Island com as Atividades ao Vivo.";
