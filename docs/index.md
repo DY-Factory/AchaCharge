@@ -16,6 +16,7 @@
 | [../README.md](../README.md) | 외부용 앱 소개, 지원 기기 | 외부 방문자 |
 | [../reports/](../reports/) | 시장·수요·지표·BM 분석 리포트, [출시 이력](../reports/release-history.md), [지표·이슈 기록](../reports/metrics-history.md) | 기획 · 운영 · 개발 |
 | [../reports/experiment-log.md](../reports/experiment-log.md) | 실험별 관찰 결과, 판단 근거와 다음 가설 | 기획 · 운영 · 개발 |
+| [Mac 1.1 첫 주 성적표](../reports/mac-1.1-first-week-2027-01-02.md) | 실험 001의 첫 주 결과, iOS Pro 판매와 평점 | 기획 · 운영 |
 | [Mac 1.1 6일 기록](../reports/mac-1.1-2026-12-29.md) | 실험 001의 Mac 다운로드와 구매 기기 확인 | 기획 · 운영 |
 
 ### `docs/` 디렉토리 (보조)
